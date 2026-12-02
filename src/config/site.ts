@@ -34,7 +34,7 @@ export const siteConfig = {
  */
 export const navItems = [
   { label: "Diet Plans", href: "/diet-plans", group: "primary", live: true, phase: 1, hint: "Ready-made plans for every goal" },
-  { label: "Workout Programs", href: "/workout-programs", group: "primary", live: false, phase: 1, hint: "Follow-along video programs" },
+  { label: "Workout Programs", href: "/workout-programs", group: "primary", live: true, phase: 1, hint: "Follow-along video programs" },
   { label: "Membership", href: "/membership", group: "primary", live: false, phase: 1, hint: "Full library, every month" },
   { label: "Consultation", href: "/book-consultation", group: "primary", live: false, phase: 3, hint: "Book a 1:1 video session" },
   { label: "Transformations", href: "/transformations", group: "more", live: false, phase: 4, hint: "Real client results" },

@@ -35,7 +35,7 @@ export function ProgramCard({ program, index }: { program: Program; index: numbe
     >
       {/* Trailer thumbnail */}
       <Link
-        href="/workout-programs"
+        href={`/workout-programs/${program.id}`}
         aria-label={`Watch the trailer: ${program.name}`}
         className="group relative block aspect-video overflow-hidden"
       >
@@ -126,7 +126,7 @@ export function ProgramCard({ program, index }: { program: Program; index: numbe
             </p>
             <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#ef7873]">Save {saving(program)}%</p>
           </div>
-          <Link href="/workout-programs" className="btn-brick !min-h-11 !px-4 md:shrink-0">
+          <Link href={`/workout-programs/${program.id}`} className="btn-brick !min-h-11 !px-4 md:shrink-0">
             View program <ArrowRight width={15} height={15} />
           </Link>
         </div>
