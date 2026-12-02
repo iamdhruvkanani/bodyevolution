@@ -4,7 +4,7 @@ import { Hero } from "@/components/home/Hero";
 import { PlansSection } from "@/components/home/PlansSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { MembershipTeaser } from "@/components/home/MembershipTeaser";
-import { Programs } from "@/components/home/Programs";
+import { ProgramsSection } from "@/components/home/ProgramsSection";
 import { StatsBand } from "@/components/home/StatsBand";
 import { Testimonials } from "@/components/home/Testimonials";
 import { ToolsTeaser } from "@/components/home/ToolsTeaser";
@@ -20,7 +20,7 @@ export default function Home() {
       <VerseStatement verse={statements.open} tone="surface" />
       <StatsBand />
       <PlansSection />
-      <Programs />
+      <ProgramsSection />
       <HowItWorks />
       <VerseStatement verse={statements.mid} tone="panel" />
       <Transformations />

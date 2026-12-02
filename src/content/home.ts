@@ -10,12 +10,6 @@ export const sampleStats = [
   { value: "4.9/5", label: "Average rating" },
 ];
 
-export const samplePrograms = [
-  { name: "Home Starter", level: "Beginner", where: "Home", weeks: 6, equipment: "No equipment" },
-  { name: "Strength Builder", level: "Intermediate", where: "Gym", weeks: 8, equipment: "Gym" },
-  { name: "Athlete Engine", level: "Advanced", where: "Gym", weeks: 12, equipment: "Gym" },
-];
-
 export const sampleTransformations = [
   { name: "Client A", result: "-12 kg in 16 weeks", note: "Fat loss, 12-Week plan" },
   { name: "Client B", result: "+5 kg lean mass in 12 weeks", note: "Muscle gain, Strength Builder" },
