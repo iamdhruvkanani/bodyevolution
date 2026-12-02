@@ -48,8 +48,10 @@ export const hero = {
 
   // Optional trainer photo. Leave undefined to show the brand artwork instead.
   // Put the file in /public and set e.g.  photo: "/images/trainer.jpg"
-  photo: undefined as string | undefined,
-  photoAlt: "Your coach, mid-workout",
+  // Now a STOCK PLACEHOLDER (Pexels, see docs/IMAGE-CREDITS.md): replace with a photo of your own coach.
+  photo: "/images/stock/hero-coach.jpg" as string | undefined,
+  photoPosition: "50% 30%",
+  photoAlt: "A coach guiding a client through a workout in the gym",
 
   // The example dashboard cards (decorative)
   preview: {

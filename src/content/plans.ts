@@ -9,6 +9,8 @@
  * To remove a plan: delete its entry.
  * Photo: put a file in /public/images and set  photo: "/images/plan.jpg"
  * (leave it out to show the designed cover with the big week number).
+ * The photos now set are STOCK PLACEHOLDERS from Pexels (see docs/IMAGE-CREDITS.md);
+ * replace them with your own food photos before launch.
  */
 export type GoalId = "fat-loss" | "muscle-gain" | "pcos" | "diabetes";
 
@@ -37,6 +39,8 @@ export type Plan = {
   was: number;
   tag?: string;
   photo?: string;
+  /** Which part of a photo stays in view when it is cropped, e.g. "50% 40%" (default centre) */
+  photoPosition?: string;
   /** One example day, shown under "See a sample day" */
   sampleDay: Meal[];
 };
@@ -44,6 +48,8 @@ export type Plan = {
 export const plans: Plan[] = [
   {
     id: "12-week-fat-loss",
+    photo: "/images/stock/plan-12-week-fat-loss.jpg",
+    photoPosition: "50% 50%",
     name: "12-Week Fat Loss",
     goal: "fat-loss",
     weeks: 12,
@@ -63,6 +69,8 @@ export const plans: Plan[] = [
   },
   {
     id: "4-week-kickstart",
+    photo: "/images/stock/plan-4-week-kickstart.jpg",
+    photoPosition: "50% 58%",
     name: "4-Week Kickstart",
     goal: "fat-loss",
     weeks: 4,
@@ -81,6 +89,8 @@ export const plans: Plan[] = [
   },
   {
     id: "8-week-lean-muscle",
+    photo: "/images/stock/plan-8-week-lean-muscle.jpg",
+    photoPosition: "50% 50%",
     name: "8-Week Lean Muscle",
     goal: "muscle-gain",
     weeks: 8,
@@ -99,6 +109,8 @@ export const plans: Plan[] = [
   },
   {
     id: "veg-muscle-builder",
+    photo: "/images/stock/plan-veg-muscle-builder.jpg",
+    photoPosition: "50% 50%",
     name: "Vegetarian Muscle Builder",
     goal: "muscle-gain",
     weeks: 8,
@@ -117,6 +129,8 @@ export const plans: Plan[] = [
   },
   {
     id: "pcos-reset",
+    photo: "/images/stock/plan-pcos-reset.jpg",
+    photoPosition: "50% 55%",
     name: "PCOS Reset",
     goal: "pcos",
     weeks: 8,
@@ -136,6 +150,8 @@ export const plans: Plan[] = [
   },
   {
     id: "diabetes-balance",
+    photo: "/images/stock/plan-diabetes-balance.jpg",
+    photoPosition: "50% 50%",
     name: "Diabetes-Friendly Balance",
     goal: "diabetes",
     weeks: 8,

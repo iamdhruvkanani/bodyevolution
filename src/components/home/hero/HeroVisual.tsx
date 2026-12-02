@@ -40,7 +40,7 @@ export function HeroVisual() {
         />
         {hero.photo ? (
           <>
-            <Image src={hero.photo} alt="" fill priority sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover" />
+            <Image src={hero.photo} alt={hero.photoAlt} fill priority sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover" style={{ objectPosition: hero.photoPosition }} />
             <div className="absolute inset-0 bg-gradient-to-t from-[#071c37]/70 via-transparent to-transparent" />
           </>
         ) : (

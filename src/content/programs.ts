@@ -8,6 +8,8 @@
  * To add a program: copy an entry and change the id and fields.
  * To remove one: delete its entry.
  * Thumbnail: put an image in /public/images and set  photo: "/images/x.jpg".
+ * The photos now set are STOCK PLACEHOLDERS from Pexels (see docs/IMAGE-CREDITS.md);
+ * replace them with your own training footage stills before launch.
  * Trailer: when the video platform is connected, `trailer` will hold the video id.
  */
 export type Level = "beginner" | "intermediate" | "advanced";
@@ -38,12 +40,16 @@ export type Program = {
   /** A new week unlocks each Monday, keeping clients on track (optional feature) */
   weeklyUnlock?: boolean;
   photo?: string;
+  /** Which part of the photo stays in view when cropped, e.g. "50% 40%" */
+  photoPosition?: string;
   trailer?: string;
 };
 
 export const programs: Program[] = [
   {
     id: "home-starter",
+    photo: "/images/stock/program-home-starter.jpg",
+    photoPosition: "50% 50%",
     name: "Home Starter",
     level: "beginner",
     where: "home",
@@ -60,6 +66,8 @@ export const programs: Program[] = [
   },
   {
     id: "gym-foundations",
+    photo: "/images/stock/program-gym-foundations.jpg",
+    photoPosition: "50% 40%",
     name: "Gym Foundations",
     level: "beginner",
     where: "gym",
@@ -75,6 +83,8 @@ export const programs: Program[] = [
   },
   {
     id: "dumbbell-home",
+    photo: "/images/stock/program-dumbbell-home.jpg",
+    photoPosition: "50% 18%",
     name: "Dumbbell at Home",
     level: "intermediate",
     where: "home",
@@ -90,6 +100,8 @@ export const programs: Program[] = [
   },
   {
     id: "strength-builder",
+    photo: "/images/stock/program-strength-builder.jpg",
+    photoPosition: "50% 24%",
     name: "Strength Builder",
     level: "intermediate",
     where: "gym",
@@ -106,6 +118,8 @@ export const programs: Program[] = [
   },
   {
     id: "athlete-engine",
+    photo: "/images/stock/program-athlete-engine.jpg",
+    photoPosition: "50% 40%",
     name: "Athlete Engine",
     level: "advanced",
     where: "gym",
@@ -121,6 +135,8 @@ export const programs: Program[] = [
   },
   {
     id: "calisthenics-pro",
+    photo: "/images/stock/program-calisthenics-pro.jpg",
+    photoPosition: "50% 42%",
     name: "Calisthenics Pro",
     level: "advanced",
     where: "home",

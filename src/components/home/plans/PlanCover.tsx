@@ -21,8 +21,11 @@ export function PlanCover({ plan }: { plan: Plan }) {
     <div className="relative aspect-[16/10] overflow-hidden bg-panel">
       {plan.photo ? (
         <>
-          <Image src={plan.photo} alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#071c37]/75 via-transparent to-[#071c37]/30" />
+          <Image src={plan.photo} alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw" className="object-cover" style={{ objectPosition: plan.photoPosition }} />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071c37]/80 via-transparent to-[#071c37]/35" />
+          <p className="absolute bottom-4 left-5 font-display text-xs font-extrabold uppercase tracking-[0.22em] text-white">
+            {plan.weeks} {plan.weeks === 1 ? "week" : "weeks"}
+          </p>
         </>
       ) : (
         <>

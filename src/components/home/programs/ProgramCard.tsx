@@ -40,7 +40,7 @@ export function ProgramCard({ program, index }: { program: Program; index: numbe
         className="group relative block aspect-video overflow-hidden"
       >
         {program.photo ? (
-          <Image src={program.photo} alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 90vw" className="object-cover" />
+          <Image src={program.photo} alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 90vw" className="object-cover" style={{ objectPosition: program.photoPosition }} />
         ) : (
           <div
             aria-hidden="true"
