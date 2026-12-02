@@ -609,6 +609,17 @@ body {
 .alogo--out {
   opacity: 0;
 }
+/* A still, finished logo (footer): no entrance, no loop */
+.alogo--still *,
+.alogo--still *::before {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.alogo--still .lg-draw,
+.alogo--still .lg-shine {
+  display: none;
+}
 .alogo .lg-ink {
   fill: var(--logo-ink);
 }

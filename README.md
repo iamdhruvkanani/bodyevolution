@@ -22,6 +22,7 @@ npm run build
 | FAQ (questions by topic) | `src/content/faq.ts` |
 | Free tools (words) / calculator maths | `src/content/tools.ts` / `src/lib/calculators.ts` |
 | Final call to action (words, buttons) | `src/content/final-cta.ts` |
+| Footer links, legal pages, payment and medical notes | `src/config/site.ts` (`footerGroups`, `legalRoutes`, `paymentNote`, `medicalNote`) |
 | Hero words, goal buttons, trainer photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |

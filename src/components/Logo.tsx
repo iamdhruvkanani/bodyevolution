@@ -60,7 +60,19 @@ const FADE_OUT = 0.7;
  * users get a still, finished logo. Colours follow the theme (--logo-ink,
  * --accent). `id` must be unique per instance on a page.
  */
-export function Logo({ className = "", id = "hl" }: { className?: string; id?: string }) {
+export function Logo({
+  className = "",
+  id = "hl",
+  animate = true,
+  onDark = false,
+}: {
+  className?: string;
+  id?: string;
+  /** false = a still, finished logo (used in the footer) */
+  animate?: boolean;
+  /** true = white lettering, for use on a dark panel in either theme */
+  onDark?: boolean;
+}) {
   const label = `${siteConfig.name}: ${siteConfig.tagline}`;
   const maskId = `${id}-mask`;
   const gradId = `${id}-grad`;
@@ -68,7 +80,7 @@ export function Logo({ className = "", id = "hl" }: { className?: string; id?: s
   const [out, setOut] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // First cycle starts after the splash; later cycles start immediately.
     const delay =
       cycle === 0
@@ -83,13 +95,13 @@ export function Logo({ className = "", id = "hl" }: { className?: string; id?: s
       clearTimeout(fade);
       clearTimeout(next);
     };
-  }, [cycle]);
+  }, [cycle, animate]);
 
   return (
     <svg
       key={cycle}
-      className={`alogo ${out ? "alogo--out" : ""} ${className}`}
-      style={cycle > 0 ? ({ ["--logo-delay" as string]: "0s" } as React.CSSProperties) : undefined}
+      className={`alogo ${out ? "alogo--out" : ""} ${animate ? "" : "alogo--still"} ${className}`}
+      style={{ ...(cycle > 0 ? { ["--logo-delay" as string]: "0s" } : {}), ...(onDark ? { ["--logo-ink" as string]: "#ffffff" } : {}) } as React.CSSProperties}
       viewBox={HLOGO_VIEWBOX}
       role="img"
       aria-label={label}

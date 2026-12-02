@@ -10,6 +10,10 @@ export const siteConfig = {
 
   copyrightYear: 2026,
 
+  /** Footer notes. Keep them true: payments are through Razorpay (see docs/PLAN.md). */
+  paymentNote: "Secure checkout with Razorpay: UPI, cards, net banking and wallets.",
+  medicalNote: "Plans and sessions are coaching guidance, not medical advice. If you have a medical condition, check with your doctor first.",
+
   announcement: "Instant access after payment · UPI, cards & net banking",
   announcementShort: "Instant access · UPI, cards & net banking",
 
@@ -49,10 +53,31 @@ export const utilityRoutes = [
   { label: "Cart", href: "/cart", live: false },
 ] as const;
 
+/**
+ * Legal pages linked from the footer. Not built yet: each needs your decisions
+ * and a lawyer's check (see docs/PLAN.md, Phase 4).
+ */
+export const legalRoutes = [
+  { label: "Privacy Policy", href: "/privacy", live: false },
+  { label: "Terms of Service", href: "/terms", live: false },
+  { label: "Refund Policy", href: "/refund-policy", live: false },
+  { label: "Medical Disclaimer", href: "/medical-disclaimer", live: false },
+] as const;
+
 /** Routes that exist in the real site map but are not built yet. */
 export const placeholderRoutes = [
   ...navItems.filter((i) => !i.live),
   ...utilityRoutes.filter((i) => !i.live),
+  ...legalRoutes.filter((i) => !i.live),
+];
+
+const hrefs = (list: readonly string[]) => list.map((h) => navItems.find((i) => i.href === h)!);
+
+/** The three link groups in the footer */
+export const footerGroups = [
+  { title: "Shop", links: hrefs(["/diet-plans", "/workout-programs", "/membership", "/book-consultation"]).map((i) => ({ label: i.label, href: i.href })) },
+  { title: "Company", links: hrefs(["/about", "/transformations", "/free-tools", "/blog", "/contact"]).map((i) => ({ label: i.label, href: i.href })) },
+  { title: "Help", links: [{ label: "FAQ", href: "/#faq" }, { label: "Log in", href: "/login" }, { label: "Cart", href: "/cart" }] },
 ];
 
 /** Home is always live; the rest join the sitemap once `live` is true. */
