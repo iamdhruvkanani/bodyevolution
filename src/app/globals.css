@@ -375,6 +375,28 @@ body {
   .btn-brick:hover svg {
     transform: translateX(4px);
   }
+  /* Buttons on a coral block: a white one, and an outlined one. The fill wipes across on hover. */
+  .btn-brick--light {
+    background: #fff;
+    color: #071c37;
+  }
+  .btn-brick--light::before {
+    background: #071c37;
+  }
+  .btn-brick--light:hover {
+    color: #fff;
+  }
+  .btn-brick--ghost-light {
+    background: transparent;
+    color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7);
+  }
+  .btn-brick--ghost-light::before {
+    background: #fff;
+  }
+  .btn-brick--ghost-light:hover {
+    color: #071c37;
+  }
   .btn-brick--outline {
     background: transparent;
     color: var(--foreground);

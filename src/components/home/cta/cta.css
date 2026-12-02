@@ -1,0 +1,42 @@
+/* Final CTA artwork: the logo's B outline draws and its bricks build once, when the block scrolls into view. */
+.cta-art .ca-outline {
+  stroke-dasharray: 1 10;
+  stroke-dashoffset: 1;
+}
+.cta-art[data-in="true"] .ca-outline {
+  animation: ca-draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+}
+.cta-art .ca-brick {
+  transform-box: fill-box;
+  transform-origin: left center;
+  opacity: 0;
+}
+.cta-art[data-in="true"] .ca-brick {
+  animation: ca-brick 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(0.3s + var(--i) * 0.12s);
+}
+@keyframes ca-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ca-brick {
+  from {
+    opacity: 0;
+    transform: translateX(-3px) scaleX(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-art .ca-outline {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .cta-art .ca-brick {
+    animation: none !important;
+    opacity: 1;
+  }
+}
