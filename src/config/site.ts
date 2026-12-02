@@ -50,7 +50,7 @@ export const moreNav = navItems.filter((i) => i.group === "more");
 /** Account pages reached from header icons (Phase 1). */
 export const utilityRoutes = [
   { label: "Log in", href: "/login", live: false },
-  { label: "Cart", href: "/cart", live: false },
+  { label: "Cart", href: "/cart", live: true },
 ] as const;
 
 /**

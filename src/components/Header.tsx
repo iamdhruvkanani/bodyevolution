@@ -7,11 +7,10 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowRight, Bag, User } from "@/components/ui/Icons";
 import { moreNav, primaryNav, siteConfig } from "@/config/site";
+import { useCart } from "@/lib/cart-store";
 
 type MenuState = "closed" | "open" | "closing";
 
-/** Cart count. Wired to the real cart in Phase 1. */
-const cartCount = 0;
 
 /**
  * Header = a text-only strip (scrolls away), then a flat, sticky main bar.
@@ -20,6 +19,7 @@ const cartCount = 0;
  */
 export function Header() {
   const pathname = usePathname();
+  const cartCount = useCart().items.length;
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<MenuState>("closed");
   const [menuTop, setMenuTop] = useState(0);
