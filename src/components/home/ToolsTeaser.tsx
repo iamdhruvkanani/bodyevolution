@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "@/components/ui/Icons";
 
 export function ToolsTeaser() {
@@ -8,7 +9,7 @@ export function ToolsTeaser() {
           <p className="eyebrow">Free tools</p>
           <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">Know your numbers first.</h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted md:text-lg">Quick BMI, calorie and protein calculators. Get your result in seconds and a coach follows up if you want help.</p>
-          <span className="btn btn-primary mt-8" aria-disabled="true">Try the calculators <ArrowRight width={18} height={18} /></span>
+          <Link href="/free-tools" className="btn btn-primary mt-8">Try the calculators <ArrowRight width={18} height={18} /></Link>
         </div>
         {/* Static preview of the BMI calculator card */}
         <div className="rounded-3xl border border-line bg-card p-6 shadow-card md:p-8" aria-hidden="true">

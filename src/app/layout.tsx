@@ -53,7 +53,7 @@ export const viewport: Viewport = {
  */
 const initScript = `(function(){var d=document.documentElement;try{
 d.dataset.theme=localStorage.getItem('be-theme')==='dark'?'dark':'light';
-if(sessionStorage.getItem('be-splash-seen')&&!/[?&]splash\\b/.test(location.search))d.dataset.splash='done';
+if(sessionStorage.getItem('be-splash-seen')&&!/[?&]splash\\b/.test(location.search)){d.dataset.splash='done';d.dataset.splashSeen='1'}
 var m=document.querySelector('meta[name="theme-color"]');
 if(m&&d.dataset.theme==='dark')m.setAttribute('content','#071c37');
 }catch(e){d.dataset.theme='light'}})();`;

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { goals } from "@/content/home";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Chart, Dumbbell, Heart, Leaf } from "@/components/ui/Icons";
@@ -13,10 +14,12 @@ export function Goals() {
           {goals.map((g) => {
             const Icon = icons[g.icon];
             return (
-              <li key={g.title} className="group rounded-2xl border border-line bg-card p-6 shadow-card transition hover:-translate-y-1 hover:border-accent">
+              <li key={g.title}>
+              <Link href="/diet-plans" className="group block h-full rounded-2xl border border-line bg-card p-6 shadow-card transition hover:-translate-y-1 hover:border-accent">
                 <span className="grid size-12 place-items-center rounded-xl bg-accent text-on-accent"><Icon width={22} height={22} /></span>
                 <h3 className="mt-5 font-display text-lg font-bold">{g.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{g.body}</p>
+              </Link>
               </li>
             );
           })}

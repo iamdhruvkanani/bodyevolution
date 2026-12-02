@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { samplePlans } from "@/content/home";
 import { Badge } from "@/components/ui/Badge";
 import { Photo } from "@/components/ui/Photo";
@@ -27,7 +28,7 @@ export function FeaturedPlans() {
                     <span className="font-display text-3xl font-extrabold">₹{p.price.toLocaleString("en-IN")}</span>
                     <span className="ml-2 text-sm text-muted line-through">₹{p.was.toLocaleString("en-IN")}</span>
                   </p>
-                  <span className="btn btn-primary !min-h-11 !px-5" aria-disabled="true">View plan</span>
+                  <Link href="/diet-plans" className="btn btn-primary !min-h-11 !px-5">View plan</Link>
                 </div>
               </div>
             </li>

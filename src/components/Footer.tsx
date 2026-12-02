@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="border-t border-line bg-surface">
       <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Logo className="h-7 w-auto" />
+          <Link href="/" aria-label="Body Evolution home" className="alogo-link inline-block"><Logo className="h-7 w-auto" id="hl-footer" /></Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{siteConfig.description}</p>
         </div>
 

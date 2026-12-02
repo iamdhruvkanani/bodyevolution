@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { membershipBenefits, sampleMemberships } from "@/content/home";
 import { Check } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -19,7 +20,7 @@ export function MembershipTeaser() {
                   <li key={b} className="flex items-start gap-2"><Check width={18} height={18} className="mt-0.5 shrink-0" />{b}</li>
                 ))}
               </ul>
-              <span aria-disabled="true" className={`btn mt-8 w-full ${m.featured ? "bg-white !text-[#071c37]" : "btn-primary"}`}>Choose {m.name}</span>
+              <Link href="/membership" className={`btn mt-8 w-full ${m.featured ? "bg-white !text-[#071c37] hover:bg-white/90" : "btn-primary"}`}>Choose {m.name}</Link>
             </div>
           ))}
         </div>

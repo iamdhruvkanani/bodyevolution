@@ -75,6 +75,7 @@ export function Splash() {
     // Page content stops waiting for the splash as soon as it is skipped.
     // (The splash itself fades out, then onAnimationEnd marks it as seen.)
     document.documentElement.style.setProperty("--splash-offset", "0s");
+    document.documentElement.style.setProperty("--logo-delay", "0s");
     setSkipped(true);
   }
 

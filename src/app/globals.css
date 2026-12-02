@@ -20,6 +20,8 @@
   --logo-ink: #071c37; /* splash + logo drawings */
   --glow-1: rgb(219 70 66 / 0.12);
   --glow-2: rgb(219 70 66 / 0.06);
+  /* Header logo animation waits for the splash. 0s on return visits (see layout init script). */
+  --logo-delay: 3.3s;
   --shadow: 0 1px 2px rgb(7 28 55 / 0.05), 0 12px 32px -12px rgb(7 28 55 / 0.18);
 }
 
@@ -43,6 +45,18 @@
 }
 
 @theme inline {
+  --animate-pop-in: pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -57,6 +71,10 @@
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;
   --shadow-card: var(--shadow);
+}
+
+html[data-splash-seen] {
+  --logo-delay: 0s;
 }
 
 html {
@@ -82,6 +100,22 @@ body {
   border-radius: 4px;
 }
 
+/* Clickable things always show the pointer (Tailwind v4 resets buttons to the default cursor). */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  [type="submit"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 /* Theme-specific images: only the matching one is displayed */
 :root[data-theme="dark"] .theme-light-only,
 :root:not([data-theme="dark"]) .theme-dark-only {
@@ -91,6 +125,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  :root {
+    --logo-delay: 0s;
   }
   .splash {
     display: none; /* no animated splash for people who prefer reduced motion */
@@ -157,5 +194,174 @@ body {
   }
   .btn-ghost:hover {
     border-color: var(--accent);
+  }
+
+  .icon-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    color: var(--foreground);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .icon-btn:hover {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+
+  /* Header call to action: coral pill, arrow chip that nudges, slow shimmer */
+  .btn-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.3rem 0.25rem 1.15rem;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition:
+      background-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+    box-shadow: 0 8px 20px -8px rgb(219 70 66 / 0.7);
+  }
+  .btn-cta:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgb(219 70 66 / 0.8);
+  }
+  .btn-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: cta-shimmer 5s ease-in-out 4s infinite;
+  }
+  .btn-cta__chip {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--accent-hover);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-cta:hover .btn-cta__chip {
+    transform: translateX(2px) rotate(-45deg);
+  }
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menu-rise {
+  opacity: 0;
+  animation: menu-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cta-shimmer {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* ------------------------------ animated header logo ------------------------------ */
+.alogo {
+  display: block;
+  overflow: visible;
+}
+.alogo .lg-ink {
+  fill: var(--logo-ink);
+}
+.alogo .lg-brick {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: left center;
+  opacity: 0;
+  transform: translateX(-10px) scaleX(0.2);
+  animation: lg-brick 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)
+    calc(var(--logo-delay) + var(--i) * 0.09s) forwards;
+}
+.alogo .lg-mark {
+  opacity: 0;
+  animation: lg-fade 0.5s ease calc(var(--logo-delay) + 0.05s) forwards;
+}
+.alogo .lg-letter {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: lg-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1)
+    calc(var(--logo-delay) + 0.35s + var(--i) * 0.035s) forwards;
+}
+.alogo .lg-tag {
+  opacity: 0;
+  animation: lg-fade 0.5s ease calc(var(--logo-delay) + 0.9s + var(--i) * 0.02s) forwards;
+}
+.alogo .lg-shine {
+  transform: skewX(-20deg);
+}
+.alogo .lg-shine-intro {
+  animation: lg-shine 0.9s ease-in-out calc(var(--logo-delay) + 1.3s) forwards;
+}
+/* Hover: bricks rebuild one by one and the shine sweeps again */
+.alogo-link:hover .lg-hover-brick {
+  animation: lg-nudge 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.06s) both;
+}
+.alogo-link:hover .lg-shine-hover {
+  animation: lg-shine 0.8s ease-in-out both;
+}
+@keyframes lg-brick {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lg-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lg-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lg-nudge {
+  0% {
+    transform: translateX(-6px);
+    opacity: 0.35;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lg-shine {
+  to {
+    transform: translateX(260px) skewX(-20deg);
   }
 }
