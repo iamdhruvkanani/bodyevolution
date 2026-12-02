@@ -79,6 +79,15 @@ export const membershipNotes = [
   "Access pauses if a payment fails",
 ];
 
+/** "Billing, plainly" on the Membership page. Keep it true to how billing really works. */
+export const billingSteps = [
+  { title: "You choose a plan", body: "Monthly, quarterly or yearly. You can switch later." },
+  { title: "You pay securely", body: "Through Razorpay. Your card details never touch our website." },
+  { title: "We remind you before every renewal", body: "An email before each charge, so nothing surprises you." },
+  { title: "You change or cancel yourself", body: "From your account, any time. No emails or phone calls needed." },
+];
+export const billingFootnote = "If a renewal payment fails, access pauses until it goes through. We will remind you so you can fix it quickly.";
+
 export const perMonth = (t: Tier) => Math.round(t.price / t.months);
 export const monthlyPrice = () => tiers.find((t) => t.id === "monthly")!.price;
 /** Saving against paying the monthly price for the same number of months */

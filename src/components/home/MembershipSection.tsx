@@ -1,8 +1,8 @@
-import { PricingCards } from "@/components/home/membership/PricingCards";
+import { MembershipPricing } from "@/components/home/membership/MembershipPricing";
 import { Calendar, Chart, Heart, Leaf, Play, Shield } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { benefits, membershipNotes, trial } from "@/content/membership";
+import { benefits } from "@/content/membership";
 import { whispers } from "@/content/quotes";
 
 const icons = { play: Play, calendar: Calendar, leaf: Leaf, chart: Chart, heart: Heart, shield: Shield };
@@ -41,25 +41,7 @@ export function MembershipSection() {
         </ul>
       </div>
 
-      {trial.enabled && (
-        <p className="mt-12 flex items-center gap-3 rounded-[3px] border border-[#ef7873]/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-white md:mt-14">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-[1px] bg-accent" />
-          {trial.text}
-        </p>
-      )}
-
-      <div className="mt-8">
-        <PricingCards />
-      </div>
-
-      <ul className="mt-10 grid gap-x-6 gap-y-3 text-sm text-white/65 sm:grid-cols-2 lg:grid-cols-4">
-        {membershipNotes.map((n) => (
-          <li key={n} className="flex items-start gap-2.5">
-            <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-[1px] bg-[#ef7873]" />
-            {n}
-          </li>
-        ))}
-      </ul>
+      <MembershipPricing className="mt-12 md:mt-14" />
     </Section>
   );
 }

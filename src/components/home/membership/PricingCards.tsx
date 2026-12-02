@@ -58,7 +58,7 @@ function TierCard({ tier, visible }: { tier: Tier; visible: boolean }) {
 
       <div className="mt-auto pt-8">
       <Link
-        href={`/membership?plan=${tier.id}`}
+        href={`/cart?membership=${tier.id}`}
         className={`btn-brick !min-h-12 w-full ${featured ? "!bg-white !text-[#071c37] [&::before]:!bg-[#071c37] hover:!text-white" : ""}`}
       >
         Join {tier.name.toLowerCase()} <ArrowRight width={16} height={16} />
