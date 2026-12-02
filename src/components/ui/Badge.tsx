@@ -4,7 +4,7 @@ const tones = {
   neutral: "bg-foreground/[0.07] text-foreground",
   accent: "bg-accent text-on-accent",
   soft: "bg-accent/12 text-accent-text",
-  dark: "bg-[#071c37] text-white",
+  dark: "bg-panel text-white",
 } as const;
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: keyof typeof tones }) {

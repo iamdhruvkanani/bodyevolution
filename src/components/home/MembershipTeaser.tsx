@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function MembershipTeaser() {
   return (
-    <section id="membership" className="scroll-mt-20 bg-[#071c37] py-16 text-white md:py-24">
+    <section id="membership" className="scroll-mt-20 bg-panel py-16 text-white md:py-24">
       <div className="container-page">
         <SectionHeading invert eyebrow="Membership" title="Everything, every month." intro="The full video library, new monthly content and member-only plans. Renews automatically; cancel any time." />
         <div className="mt-10 grid gap-6 md:grid-cols-3">

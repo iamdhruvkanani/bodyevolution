@@ -2,285 +2,215 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ComponentType, type MouseEvent, type FocusEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  ArrowRight, Bag, Book, Calculator, ChevronDown, Info, Mail, Sparkle, User,
-} from "@/components/ui/Icons";
-import { Bricks } from "@/components/ui/Bricks";
+import { ArrowRight, Bag, User } from "@/components/ui/Icons";
 import { moreNav, primaryNav, siteConfig } from "@/config/site";
 
-const moreIcons: Record<string, ComponentType<{ width?: number; height?: number }>> = {
-  "/transformations": Sparkle,
-  "/free-tools": Calculator,
-  "/blog": Book,
-  "/about": Info,
-  "/contact": Mail,
-};
-
-type Pill = { left: number; width: number } | null;
+type MenuState = "closed" | "open" | "closing";
 
 /** Cart count. Wired to the real cart in Phase 1. */
 const cartCount = 0;
 
+/**
+ * Header = a text-only strip (scrolls away), then a flat, sticky main bar.
+ * Square corners and the coral bar echo the logo's bricks. Every colour comes
+ * from theme tokens, so light and dark are styled separately in globals.css.
+ */
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [menu, setMenu] = useState<MenuState>("closed");
   const [menuTop, setMenuTop] = useState(0);
-  const [hoverPill, setHoverPill] = useState<Pill>(null);
-  const [activePill, setActivePill] = useState<Pill>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const moreRef = useRef<HTMLDivElement>(null);
-  const islandRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const moreActive = moreNav.some((i) => isActive(i.href));
-  const pill = hoverPill ?? activePill;
-  const pillIsHover = hoverPill !== null;
 
-  // Sliding highlight: remember where the active link is.
   useEffect(() => {
-    const sync = () => {
-      const el = navRef.current?.querySelector<HTMLElement>('[data-active="true"]');
-      setActivePill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
-    };
-    sync();
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
-  }, [pathname]);
-
-  // Compact island once scrolled.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // "More": close on outside click / Escape.
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onDown = (e: globalThis.MouseEvent) => {
-      if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [moreOpen]);
+  function closeMenu() {
+    if (menu !== "open") return;
+    setMenu("closing");
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMenu("closed"), 300);
+  }
 
-  // Mobile menu: lock page scroll, close on Escape.
+  function toggleMenu() {
+    if (menu === "open") return closeMenu();
+    // The panel starts right under the bar, wherever the strip has scrolled to.
+    setMenuTop(barRef.current?.getBoundingClientRect().bottom ?? 0);
+    clearTimeout(closeTimer.current);
+    setMenu("open");
+  }
+
+  // Menu open: lock page scroll, close on Escape.
   useEffect(() => {
-    if (!menuOpen) return;
+    if (menu !== "open") return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenu("closing");
+        clearTimeout(closeTimer.current);
+        closeTimer.current = setTimeout(() => setMenu("closed"), 300);
+      }
+    };
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen]);
+  }, [menu]);
 
-  const closeAll = () => {
-    setMenuOpen(false);
-    setMoreOpen(false);
-  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  function toggleMenu() {
-    // Menu content starts below the island, wherever the announcement bar has scrolled to.
-    setMenuTop((islandRef.current?.getBoundingClientRect().bottom ?? 0) + 8);
-    setMenuOpen((v) => !v);
-  }
-
-  const aim = (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) =>
-    setHoverPill({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth });
-
-  const linkBase =
-    "relative z-10 flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition-colors";
+  const menuVisible = menu !== "closed";
+  const menuIsOpen = menu === "open";
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 pt-2 xl:pt-3">
-        <div className="container-page !max-w-[80rem]">
-          <div
-            ref={islandRef}
-            className={`pointer-events-auto grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-full border pl-5 pr-2 backdrop-blur-xl transition-[height,box-shadow,background-color,border-color] duration-300 xl:pl-7 ${
-              scrolled || menuOpen
-                ? "h-14 border-line-strong bg-background shadow-[0_18px_40px_-18px_rgb(7_28_55/0.45)] xl:h-[3.75rem]"
-                : "h-14 border-line bg-background/65 shadow-[0_10px_30px_-20px_rgb(7_28_55/0.35)] xl:h-16"
-            }`}
-          >
-            <Link href="/" aria-label="Body Evolution home" onClick={closeAll} className="alogo-link shrink-0">
-              <Logo className="h-6 w-auto xl:h-7" id="hl-header" />
-            </Link>
+      {/* Strip: announcement + secondary links. Scrolls away with the page. */}
+      <div className="bg-panel text-white">
+        <div className="container-page flex h-9 !max-w-[80rem] items-center justify-center gap-6 xl:justify-between">
+          <p className="flex items-center gap-2.5 whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-[0.1em]">
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-[1px] bg-accent" />
+            <span className="sm:hidden">{siteConfig.announcementShort}</span>
+            <span className="hidden sm:inline">{siteConfig.announcement}</span>
+          </p>
+          <ul className="hidden items-center gap-6 xl:flex">
+            {moreNav.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="strip-link pb-0.5 whitespace-nowrap">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li aria-hidden="true" className="h-3.5 w-px bg-white/25" />
+            <li>
+              <Link href="/login" className="strip-link flex items-center gap-1.5 pb-0.5 whitespace-nowrap !text-white">
+                <User width={14} height={14} /> Log in
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
 
-            {/* Desktop navigation with a sliding highlight */}
-            <nav
-              ref={navRef}
-              aria-label="Main"
-              onMouseLeave={() => setHoverPill(null)}
-              className="relative hidden items-center justify-self-center xl:flex"
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute inset-y-0 rounded-full transition-[left,width,opacity,background-color] duration-300 ease-out ${
-                  pill ? "opacity-100" : "opacity-0"
-                } ${pillIsHover && !(hoverPill && activePill && hoverPill.left === activePill.left) ? "bg-foreground/[0.07]" : "bg-accent/15"}`}
-                style={{ left: pill?.left ?? 0, width: pill?.width ?? 0 }}
-              />
+      {/* Main bar */}
+      <header
+        ref={barRef}
+        className={`sticky top-0 z-40 border-b border-line bg-background transition-shadow duration-300 ${
+          scrolled || menuVisible ? "shadow-[0_12px_24px_-18px_rgb(7_28_55/0.5)]" : ""
+        }`}
+      >
+        <div className="container-page flex h-16 !max-w-[80rem] items-center xl:h-20">
+          <Link href="/" aria-label="Body Evolution home" onClick={closeMenu} className="shrink-0">
+            <Logo className="h-7 w-auto xl:h-8" id="hl-header" />
+          </Link>
+
+          {/* Desktop navigation */}
+          <nav aria-label="Main" className="ml-14 hidden h-full xl:block">
+            <ul className="flex h-full items-center gap-10">
               {primaryNav.map((item) => {
                 const active = isActive(item.href);
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    data-active={active}
-                    aria-current={active ? "page" : undefined}
-                    onMouseEnter={aim}
-                    onFocus={aim}
-                    onBlur={() => setHoverPill(null)}
-                    className={`${linkBase} ${active ? "text-accent-text" : "text-foreground/75 hover:text-foreground"}`}
-                  >
-                    {item.label}
-                  </Link>
+                  <li key={item.href} data-active={active} className="nav-item relative flex h-full items-center">
+                    <Link href={item.href} aria-current={active ? "page" : undefined} className="nav-link">
+                      <span data-text={item.label}>{item.label}</span>
+                    </Link>
+                    <i aria-hidden="true" className="nav-bar" />
+                  </li>
                 );
               })}
+            </ul>
+          </nav>
 
-              <div ref={moreRef} data-active={moreActive} className="relative" onMouseEnter={aim}>
-                <button
-                  type="button"
-                  aria-expanded={moreOpen}
-                  aria-haspopup="true"
-                  onClick={() => setMoreOpen((v) => !v)}
-                  className={`${linkBase} ${moreActive ? "text-accent-text" : "text-foreground/75 hover:text-foreground"}`}
-                >
-                  More
-                  <ChevronDown width={16} height={16} className={`transition-transform duration-300 ${moreOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {moreOpen && (
-                  <div className="animate-pop-in absolute left-1/2 top-full z-50 mt-5 w-[30rem] -translate-x-1/2 overflow-hidden rounded-3xl border border-line-strong bg-background shadow-[0_30px_60px_-20px_rgb(7_28_55/0.45)]">
-                    <ul className="grid grid-cols-2 gap-1 p-2">
-                      {moreNav.map((item) => {
-                        const Icon = moreIcons[item.href] ?? Info;
-                        return (
-                          <li key={item.href}>
-                            <Link
-                              href={item.href}
-                              onClick={closeAll}
-                              aria-current={isActive(item.href) ? "page" : undefined}
-                              className="group flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-surface"
-                            >
-                              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-text transition-colors group-hover:bg-accent group-hover:text-on-accent">
-                                <Icon width={19} height={19} />
-                              </span>
-                              <span>
-                                <span className="block text-sm font-bold">{item.label}</span>
-                                <span className="block text-xs leading-snug text-muted">{item.hint}</span>
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className="flex items-center justify-between gap-4 border-t border-line bg-surface px-5 py-3.5">
-                      <p className="text-xs font-semibold text-muted">Not sure where to start?</p>
-                      <Link href="/contact" onClick={closeAll} className="flex items-center gap-1.5 text-xs font-extrabold text-accent-text hover:underline">
-                        Talk to us <ArrowRight width={14} height={14} />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </nav>
-
-            {/* Actions */}
-            <div className="flex items-center gap-0.5 justify-self-end xl:gap-1">
-              <ThemeToggle />
-              <Link href="/login" aria-label="Log in" className="icon-btn hidden sm:grid">
-                <User width={19} height={19} />
-              </Link>
-              <Link href="/cart" aria-label={cartCount ? `Cart, ${cartCount} items` : "Cart"} className="icon-btn">
-                <Bag width={19} height={19} />
-                {cartCount > 0 && (
-                  <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-extrabold text-white">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-              <Link href="/book-consultation" className="btn-cta ml-2 hidden md:inline-flex">
-                <span className="xl:hidden">Book a call</span>
-                <span className="hidden xl:inline">Book consultation</span>
-                <span className="btn-cta__chip"><ArrowRight width={16} height={16} /></span>
-              </Link>
-              <button
-                type="button"
-                className="icon-btn ml-1 xl:hidden"
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                onClick={toggleMenu}
-              >
-                <span aria-hidden="true" className="relative block h-3.5 w-5">
-                  <i className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 ${menuOpen ? "top-1.5 rotate-45" : "top-0"}`} />
-                  <i className={`absolute left-0 top-1.5 h-0.5 w-5 rounded bg-current transition-opacity duration-200 ${menuOpen ? "opacity-0" : ""}`} />
-                  <i className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 ${menuOpen ? "top-1.5 -rotate-45" : "top-3"}`} />
+          {/* Right cluster */}
+          <div className="ml-auto flex items-center gap-1">
+            <Link href="/cart" aria-label={cartCount ? `Cart, ${cartCount} items` : "Cart"} className="icon-btn">
+              <Bag width={20} height={20} />
+              {cartCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-[2px] bg-accent text-[10px] font-extrabold text-white">
+                  {cartCount}
                 </span>
-              </button>
-            </div>
+              )}
+            </Link>
+            <ThemeToggle />
+
+            <Link href="/book-consultation" className="btn-brick ml-3 hidden md:inline-flex">
+              Book consultation <ArrowRight width={16} height={16} />
+            </Link>
+
+            <button
+              type="button"
+              aria-expanded={menuIsOpen}
+              aria-controls="mobile-menu"
+              onClick={toggleMenu}
+              className="ml-1 flex h-10 items-center gap-3 rounded-[3px] border border-line-strong px-3 font-display text-[0.72rem] font-extrabold uppercase tracking-[0.1em] transition-colors hover:border-accent xl:hidden"
+            >
+              <span className="hidden w-9 text-left sm:block">{menuIsOpen ? "Close" : "Menu"}</span>
+              <span aria-hidden="true" className="relative block h-3 w-5">
+                <i className={`absolute right-0 block h-0.5 rounded-full bg-current transition-all duration-300 ${menuIsOpen ? "top-[5px] w-5 rotate-45" : "top-0 w-5"}`} />
+                <i className={`absolute right-0 block h-0.5 rounded-full bg-current transition-all duration-300 ${menuIsOpen ? "top-[5px] w-5 -rotate-45" : "top-2.5 w-3"}`} />
+              </span>
+              <span className="sr-only">{menuIsOpen ? "Close menu" : "Open menu"}</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile menu: full-screen navy panel under the island */}
-      {menuOpen && (
+      {/* Mobile menu. Uses theme tokens: light panel in light mode, dark in dark mode. */}
+      {menuVisible && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="fixed inset-0 z-30 overflow-y-auto bg-[#071c37] text-white xl:hidden"
-          style={{ paddingTop: menuTop }}
+          data-state={menu}
+          style={{ top: menuTop }}
+          className="menu-panel fixed inset-x-0 bottom-0 z-30 overflow-y-auto xl:hidden"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(28rem 22rem at 100% 0%, rgb(219 70 66 / 0.35), transparent 70%)" }}
-          />
-          <div className="container-page relative flex min-h-full flex-col pb-8 pt-6">
+          <div className="container-page flex min-h-full flex-col pb-8 pt-2">
             <ul>
-              {primaryNav.map((item, i) => (
-                <li key={item.href} className="menu-rise" style={{ animationDelay: `${i * 70 + 60}ms` }}>
-                  <Link
-                    href={item.href}
-                    onClick={closeAll}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className="group flex items-center gap-4 border-b border-white/10 py-4"
-                  >
-                    <span className="w-6 shrink-0 font-display text-xs font-bold text-[#ef7873]">0{i + 1}</span>
-                    <span className="flex-1">
-                      <span className={`block font-display text-2xl font-extrabold leading-tight ${isActive(item.href) ? "text-[#ef7873]" : ""}`}>{item.label}</span>
-                      <span className="block text-xs text-white/55">{item.hint}</span>
-                    </span>
-                    <ArrowRight width={20} height={20} className="text-white/40 transition group-hover:translate-x-1 group-hover:text-white" />
-                  </Link>
-                </li>
-              ))}
+              {primaryNav.map((item, i) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href} className="border-b border-line">
+                    <Link
+                      href={item.href}
+                      onClick={closeMenu}
+                      aria-current={active ? "page" : undefined}
+                      className="group flex items-end justify-between py-5"
+                    >
+                      <span className="menu-line">
+                        <span
+                          style={{ ["--i" as string]: i }}
+                          className={`font-display text-[2rem] font-extrabold uppercase leading-none tracking-tight transition-colors group-hover:text-accent-text sm:text-5xl ${active ? "text-accent-text" : ""}`}
+                        >
+                          {item.label}
+                        </span>
+                      </span>
+                      <span style={{ ["--i" as string]: i }} className="menu-fade pb-1 font-display text-xs font-bold text-accent-text">
+                        0{i + 1}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
 
-            <p className="menu-rise eyebrow mt-8 !text-[#ef7873]" style={{ animationDelay: "380ms" }}>More</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <p className="menu-fade eyebrow mt-8" style={{ ["--i" as string]: 4 }}>Explore</p>
+            <ul className="mt-2 grid grid-cols-2 gap-x-6">
               {moreNav.map((item, i) => (
-                <li key={item.href} className="menu-rise" style={{ animationDelay: `${420 + i * 45}ms` }}>
+                <li key={item.href} className="menu-fade" style={{ ["--i" as string]: 5 + i }}>
                   <Link
                     href={item.href}
-                    onClick={closeAll}
-                    className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold transition-colors hover:border-[#db4642] hover:bg-[#db4642]"
+                    onClick={closeMenu}
+                    className="block border-b border-line py-3.5 text-[0.95rem] font-semibold text-muted transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -288,19 +218,13 @@ export function Header() {
               ))}
             </ul>
 
-            <div className="menu-rise mt-auto grid gap-3 pt-10" style={{ animationDelay: "650ms" }}>
-              <Bricks className="mb-2 opacity-90" />
-              <Link href="/book-consultation" onClick={closeAll} className="btn btn-primary">
-                Book consultation <ArrowRight width={18} height={18} />
+            <div className="menu-fade mt-auto grid gap-3 pt-10" style={{ ["--i" as string]: 8 }}>
+              <Link href="/book-consultation" onClick={closeMenu} className="btn-brick !min-h-12">
+                Book consultation <ArrowRight width={16} height={16} />
               </Link>
-              <Link href="/login" onClick={closeAll} className="btn border border-white/25 text-white hover:border-white">
-                <User width={18} height={18} /> Log in
+              <Link href="/login" onClick={closeMenu} className="btn-brick btn-brick--outline !min-h-12">
+                <User width={17} height={17} /> Log in
               </Link>
-              {siteConfig.contactEmail && (
-                <a href={`mailto:${siteConfig.contactEmail}`} className="pt-1 text-center text-sm text-white/60 hover:text-white">
-                  {siteConfig.contactEmail}
-                </a>
-              )}
             </div>
           </div>
         </nav>

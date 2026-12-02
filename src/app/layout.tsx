@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
-import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Footer } from "@/components/Footer";
 import { Splash } from "@/components/splash/Splash";
 import { Header } from "@/components/Header";
@@ -71,7 +70,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <Splash />
-        <AnnouncementBar />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

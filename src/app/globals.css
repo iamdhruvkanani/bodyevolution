@@ -17,6 +17,10 @@
   --accent-text: #c0332f; /* small text on this background */
   --on-accent: #ffffff;
   --ink: #071c37;
+  --panel: #071c37; /* inverse blocks: always a dark surface, text on it is white */
+  --panel-line: rgb(255 255 255 / 0.14);
+  --wipe: #071c37; /* header button hover fill */
+  --wipe-text: #ffffff;
   --logo-ink: #071c37; /* splash + logo drawings */
   --glow-1: rgb(219 70 66 / 0.12);
   --glow-2: rgb(219 70 66 / 0.06);
@@ -37,6 +41,10 @@
   --accent-hover: #e5605c;
   --accent-text: #ef7873;
   --ink: #ffffff;
+  --panel: #0e2d54; /* a step lighter than the page so dark blocks still read as blocks */
+  --panel-line: rgb(255 255 255 / 0.16);
+  --wipe: #ffffff;
+  --wipe-text: #071c37;
   --logo-ink: #ffffff;
   --glow-1: rgb(219 70 66 / 0.2);
   --glow-2: rgb(255 255 255 / 0.04);
@@ -68,6 +76,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
+  --color-panel: var(--panel);
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;
   --shadow-card: var(--shadow);
@@ -132,9 +141,21 @@ body {
   .splash {
     display: none; /* no animated splash for people who prefer reduced motion */
   }
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Logo: show the finished logo, no loop */
+  .alogo * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .alogo .lg-shine {
+    display: none;
   }
 }
 
@@ -195,101 +216,268 @@ body {
   .btn-ghost:hover {
     border-color: var(--accent);
   }
-
+  /* Square-cornered icon button (echoes the logo's bricks) */
   .icon-btn {
     position: relative;
     display: grid;
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 9999px;
+    border-radius: 3px;
     color: var(--foreground);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
+    transition: background-color 0.2s;
   }
   .icon-btn:hover {
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 
-  /* Header call to action: coral pill, arrow chip that nudges, slow shimmer */
-  .btn-cta {
+  /* Brick button: coral block, sharp corners, a dark fill wipes across on hover */
+  .btn-brick {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.6rem;
     white-space: nowrap;
     min-height: 2.75rem;
-    padding: 0.25rem 0.3rem 0.25rem 1.15rem;
-    border-radius: 9999px;
+    padding: 0 1.25rem;
+    border-radius: 3px;
     background: var(--accent);
     color: var(--on-accent);
     font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 700;
-    transition:
-      background-color 0.2s,
-      transform 0.2s,
-      box-shadow 0.2s;
-    box-shadow: 0 8px 20px -8px rgb(219 70 66 / 0.7);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    transition: color 0.3s;
   }
-  .btn-cta:hover {
-    background: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgb(219 70 66 / 0.8);
-  }
-  .btn-cta::after {
+  .btn-brick::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
-    transform: translateX(-120%);
-    animation: cta-shimmer 5s ease-in-out 4s infinite;
+    background: var(--wipe);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
   }
-  .btn-cta__chip {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 9999px;
-    background: #fff;
-    color: var(--accent-hover);
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  .btn-brick:hover {
+    color: var(--wipe-text);
   }
-  .btn-cta:hover .btn-cta__chip {
-    transform: translateX(2px) rotate(-45deg);
+  .btn-brick:hover::before {
+    transform: scaleX(1);
+  }
+  .btn-brick svg {
+    transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .btn-brick:hover svg {
+    transform: translateX(4px);
+  }
+  .btn-brick--outline {
+    background: transparent;
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+
+  /* Header nav: label rolls up to a coral copy on hover; a bar marks the page */
+  .nav-link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--foreground);
+  }
+  .nav-link > span {
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .nav-link > span::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    color: var(--accent-text);
+  }
+  .nav-item:hover .nav-link > span,
+  .nav-link:focus-visible > span {
+    transform: translateY(-100%);
+  }
+  .nav-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .nav-item:hover .nav-bar,
+  .nav-item[data-active="true"] .nav-bar {
+    transform: scaleX(1);
+  }
+  .nav-item[data-active="true"] .nav-link {
+    color: var(--accent-text);
+  }
+
+  /* Small text links in the top strip */
+  .strip-link {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.72);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition:
+      color 0.2s,
+      background-size 0.3s;
+  }
+  .strip-link:hover {
+    color: #fff;
+    background-size: 100% 1px;
+  }
+
+  /* Mobile menu panel: follows the theme (light panel in light mode, dark in dark mode) */
+  .menu-panel {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .menu-line {
+    display: block;
+    overflow: hidden;
+  }
+  .menu-line > span {
+    display: block;
+    transform: translateY(110%);
+  }
+  .menu-panel[data-state="open"] .menu-line > span {
+    animation: menu-line-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(0.12s + var(--i, 0) * 0.06s);
+  }
+  .menu-panel[data-state="closing"] .menu-line > span {
+    transform: none;
+  }
+  .menu-fade {
+    opacity: 0;
+  }
+  .menu-panel[data-state="open"] .menu-fade {
+    animation: menu-fade 0.5s ease forwards;
+    animation-delay: calc(0.3s + var(--i, 0) * 0.05s);
+  }
+  .menu-panel[data-state="closing"] .menu-fade {
+    opacity: 1;
   }
 }
 
-@keyframes menu-rise {
+.menu-panel[data-state="open"] {
+  animation: menu-in 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.menu-panel[data-state="closing"] {
+  animation: menu-out 0.3s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes menu-in {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    clip-path: inset(0 0 100% 0);
   }
   to {
-    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes menu-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes menu-line-up {
+  to {
     transform: none;
   }
 }
-.menu-rise {
-  opacity: 0;
-  animation: menu-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes menu-fade {
+  to {
+    opacity: 1;
+  }
 }
 
-@keyframes cta-shimmer {
-  0%,
-  60% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
+/* ------------------------------ theme toggle ------------------------------ */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 3px;
+  color: var(--foreground);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.theme-toggle:hover {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--accent-text);
+}
+.theme-toggle:active {
+  transform: scale(0.9);
+}
+.tt-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+/* Sun (light) morphs into a crescent moon (dark); rays spin away */
+.tt-core {
+  transform-origin: 12px 12px;
+  transform: scale(0.625);
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.tt-moon-cut {
+  transform: translate(14px, -14px);
+  transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.tt-rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.4s ease;
+}
+:root[data-theme="dark"] .tt-core {
+  transform: scale(1);
+}
+:root[data-theme="dark"] .tt-moon-cut {
+  transform: translate(0, 0);
+}
+:root[data-theme="dark"] .tt-rays {
+  transform: rotate(90deg) scale(0.3);
+  opacity: 0;
+}
+
+/* Circular reveal between themes (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 /* ------------------------------ animated header logo ------------------------------ */
+/* Entrance (after the splash), then it keeps moving: the five bricks do a wave
+   like reps, and a light sweep crosses the logo. One 4.5s loop, forever. */
 .alogo {
   display: block;
   overflow: visible;
@@ -320,18 +508,12 @@ body {
   opacity: 0;
   animation: lg-fade 0.5s ease calc(var(--logo-delay) + 0.9s + var(--i) * 0.02s) forwards;
 }
+.alogo .lg-wave {
+  animation: lg-wave 4s ease-in-out calc(var(--logo-delay) + 1.8s + var(--i) * 0.12s) infinite;
+}
 .alogo .lg-shine {
   transform: skewX(-20deg);
-}
-.alogo .lg-shine-intro {
-  animation: lg-shine 0.9s ease-in-out calc(var(--logo-delay) + 1.3s) forwards;
-}
-/* Hover: bricks rebuild one by one and the shine sweeps again */
-.alogo-link:hover .lg-hover-brick {
-  animation: lg-nudge 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.06s) both;
-}
-.alogo-link:hover .lg-shine-hover {
-  animation: lg-shine 0.8s ease-in-out both;
+  animation: lg-shine 4s ease-in-out calc(var(--logo-delay) + 1.8s) infinite;
 }
 @keyframes lg-brick {
   to {
@@ -350,18 +532,28 @@ body {
     transform: none;
   }
 }
-@keyframes lg-nudge {
+@keyframes lg-wave {
   0% {
-    transform: translateX(-6px);
-    opacity: 0.35;
+    transform: none;
   }
+  9% {
+    transform: translateX(4.6px);
+  }
+  18% {
+    transform: translateX(-0.8px);
+  }
+  26%,
   100% {
     transform: none;
-    opacity: 1;
   }
 }
 @keyframes lg-shine {
-  to {
+  0%,
+  30% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  62%,
+  100% {
     transform: translateX(260px) skewX(-20deg);
   }
 }

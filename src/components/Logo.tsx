@@ -27,12 +27,12 @@ function MaskShapes() {
 
 /**
  * The Body Evolution logo as inline SVG so its parts can animate:
- *  - entrance: bricks slide in, the B fades in, letters rise, a shine sweeps
- *    across (waits for the splash via --logo-delay, see globals.css)
- *  - hover (when wrapped in an element with class "alogo-link"): the bricks
- *    rebuild and the shine sweeps again
- * Colours follow the theme (--logo-ink and --accent), so one component serves
- * light and dark. `id` must be unique per instance on a page.
+ *  - entrance (after the splash, see --logo-delay): bricks slide in, the B
+ *    fades in, letters rise
+ *  - then it keeps going on a 4s loop: the bricks do a wave, like reps, and
+ *    a light sweep crosses the logo. Reduced-motion users get a still logo.
+ * Colours follow the theme (--logo-ink, --accent). `id` must be unique per
+ * instance on a page.
  */
 export function Logo({ className = "", id = "hl" }: { className?: string; id?: string }) {
   const label = `${siteConfig.name}: ${siteConfig.tagline}`;
@@ -53,7 +53,7 @@ export function Logo({ className = "", id = "hl" }: { className?: string; id?: s
       </defs>
 
       {HLOGO_BRICKS.map((b, i) => (
-        <g key={i} className="lg-hover-brick" style={{ ["--i" as string]: i }}>
+        <g key={i} className="lg-wave" style={{ ["--i" as string]: i }}>
           <rect className="lg-brick" style={{ ["--i" as string]: i }} x={b.x} y={b.y} width={b.w} height={b.h} />
         </g>
       ))}
@@ -67,8 +67,7 @@ export function Logo({ className = "", id = "hl" }: { className?: string; id?: s
       ))}
 
       <g mask={`url(#${maskId})`}>
-        <rect className="lg-shine lg-shine-intro" x="-40" y="-6" width="34" height="44" fill={`url(#${gradId})`} />
-        <rect className="lg-shine lg-shine-hover" x="-40" y="-6" width="34" height="44" fill={`url(#${gradId})`} />
+        <rect className="lg-shine" x="-40" y="-6" width="34" height="44" fill={`url(#${gradId})`} />
       </g>
     </svg>
   );

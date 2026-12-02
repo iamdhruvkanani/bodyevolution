@@ -11,6 +11,7 @@ export const siteConfig = {
   copyrightYear: 2026,
 
   announcement: "Instant access after payment · UPI, cards & net banking",
+  announcementShort: "Instant access · UPI, cards & net banking",
 
   contactEmail: "", // e.g. "hello@yourdomain.com"
   whatsapp: "", // international format without +, e.g. "919876543210"

@@ -18,7 +18,7 @@ export function ToolsTeaser() {
             <div><p className="text-xs font-semibold text-muted">Height (cm)</p><div className="mt-1 rounded-xl border border-line-strong px-4 py-3 font-semibold">170</div></div>
             <div><p className="text-xs font-semibold text-muted">Weight (kg)</p><div className="mt-1 rounded-xl border border-line-strong px-4 py-3 font-semibold">72</div></div>
           </div>
-          <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#071c37] px-5 py-4 text-white">
+          <div className="mt-6 flex items-center justify-between rounded-2xl bg-panel px-5 py-4 text-white">
             <span className="text-sm text-white/70">Your BMI</span>
             <span className="font-display text-3xl font-extrabold text-accent">24.9</span>
           </div>

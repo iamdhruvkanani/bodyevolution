@@ -2,7 +2,7 @@ import { sampleStats } from "@/content/home";
 
 export function StatsBand() {
   return (
-    <section aria-label="Highlights" className="bg-[#071c37] text-white">
+    <section aria-label="Highlights" className="bg-panel text-white">
       <dl className="container-page grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4 md:py-12">
         {sampleStats.map((s) => (
           <div key={s.label} className="flex flex-col text-center">
