@@ -7,7 +7,7 @@ import { MembershipSection } from "@/components/home/MembershipSection";
 import { ProgramsSection } from "@/components/home/ProgramsSection";
 import { StatsBand } from "@/components/home/StatsBand";
 import { Testimonials } from "@/components/home/Testimonials";
-import { ToolsTeaser } from "@/components/home/ToolsTeaser";
+import { ToolsSection } from "@/components/home/ToolsSection";
 import { TransformationsSection } from "@/components/home/TransformationsSection";
 import { VerseStatement } from "@/components/ui/VerseStatement";
 import { statements } from "@/content/quotes";
@@ -26,7 +26,7 @@ export default function Home() {
       <TransformationsSection />
       <MembershipSection />
       <Testimonials />
-      <ToolsTeaser />
+      <ToolsSection />
       <Faq />
       <FinalCta />
     </>
