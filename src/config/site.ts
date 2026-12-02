@@ -33,7 +33,7 @@ export const siteConfig = {
  * `phase` matches docs/PLAN.md.
  */
 export const navItems = [
-  { label: "Diet Plans", href: "/diet-plans", group: "primary", live: false, phase: 1, hint: "Ready-made plans for every goal" },
+  { label: "Diet Plans", href: "/diet-plans", group: "primary", live: true, phase: 1, hint: "Ready-made plans for every goal" },
   { label: "Workout Programs", href: "/workout-programs", group: "primary", live: false, phase: 1, hint: "Follow-along video programs" },
   { label: "Membership", href: "/membership", group: "primary", live: false, phase: 1, hint: "Full library, every month" },
   { label: "Consultation", href: "/book-consultation", group: "primary", live: false, phase: 3, hint: "Book a 1:1 video session" },

@@ -37,7 +37,7 @@ export function PlanCard({ plan, index, className = "" }: { plan: Plan; index: n
             </p>
             <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text">Save {saving(plan)}%</p>
           </div>
-          <Link href="/diet-plans" className="btn-brick !min-h-11 !px-4 md:shrink-0">
+          <Link href={`/diet-plans/${plan.id}`} className="btn-brick !min-h-11 !px-4 md:shrink-0">
             View plan <ArrowRight width={15} height={15} />
           </Link>
         </div>
