@@ -1,0 +1,29 @@
+import { membershipBenefits, sampleMemberships } from "@/content/home";
+import { Check } from "@/components/ui/Icons";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+
+export function MembershipTeaser() {
+  return (
+    <section id="membership" className="scroll-mt-20 bg-[#071c37] py-16 text-white md:py-24">
+      <div className="container-page">
+        <SectionHeading invert eyebrow="Membership" title="Everything, every month." intro="The full video library, new monthly content and member-only plans. Renews automatically; cancel any time." />
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {sampleMemberships.map((m) => (
+            <div key={m.name} className={`relative rounded-3xl p-7 ${m.featured ? "bg-accent text-white md:-translate-y-3" : "border border-white/15 bg-white/[0.04]"}`}>
+              {m.featured && <span className="absolute -top-3 left-7 rounded-full bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#071c37]">Most popular</span>}
+              <h3 className="font-display text-lg font-bold">{m.name}</h3>
+              <p className="mt-4"><span className="font-display text-4xl font-extrabold">₹{m.price.toLocaleString("en-IN")}</span><span className={`ml-2 text-sm ${m.featured ? "text-white/85" : "text-white/60"}`}>/ {m.per}</span></p>
+              <p className={`mt-1 text-sm font-semibold ${m.featured ? "text-white" : "text-[#ef7873]"}`}>{m.note}</p>
+              <ul className="mt-6 space-y-3 text-sm">
+                {membershipBenefits.map((b) => (
+                  <li key={b} className="flex items-start gap-2"><Check width={18} height={18} className="mt-0.5 shrink-0" />{b}</li>
+                ))}
+              </ul>
+              <span aria-disabled="true" className={`btn mt-8 w-full ${m.featured ? "bg-white !text-[#071c37]" : "btn-primary"}`}>Choose {m.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
