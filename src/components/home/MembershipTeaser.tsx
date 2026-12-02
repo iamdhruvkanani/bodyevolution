@@ -3,12 +3,12 @@ import { membershipBenefits, sampleMemberships } from "@/content/home";
 import { Check } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function MembershipTeaser() {
   return (
-    <Section id="membership" verse={quotes.membership} tone="onDark" className="bg-panel py-16 text-white md:py-24">
-        <SectionHeading invert eyebrow="Membership" title="Everything, every month." intro="The full video library, new monthly content and member-only plans. Renews automatically; cancel any time." verse={quotes.membership} />
+    <Section id="membership" className="bg-panel py-16 text-white md:py-24">
+        <SectionHeading invert eyebrow="Membership" title="Everything, every month." intro="The full video library, new monthly content and member-only plans. Renews automatically; cancel any time." verse={whispers.membership} />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {sampleMemberships.map((m) => (
             <div key={m.name} className={`relative rounded-3xl p-7 ${m.featured ? "bg-accent text-white md:-translate-y-3" : "border border-white/15 bg-white/[0.04]"}`}>

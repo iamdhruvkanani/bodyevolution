@@ -580,8 +580,8 @@ body {
 /* Verse texture: rows of small Sanskrit, staggered like bricks, drifting slowly.
    Text comes from data-t via CSS content, so it is not part of the page text. */
 .verse-backdrop {
-  -webkit-mask-image: radial-gradient(ellipse 75% 95% at var(--focus, 85%) 50%, #000 0%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 95% at var(--focus, 85%) 50%, #000 0%, transparent 78%);
+  -webkit-mask-image: var(--verse-mask);
+  mask-image: var(--verse-mask);
 }
 .verse-row {
   display: flex;
@@ -635,5 +635,64 @@ body {
   .verse-row {
     font-size: 0.875rem;
     line-height: 2.25rem;
+  }
+}
+
+/* ------------------------------ verse statement (Tier 1) ------------------------------ */
+/* Written in word by word: each word is wiped in left to right, in order. */
+.vs {
+  --vs-key: var(--accent);
+}
+.vs[data-tone="panel"] {
+  --vs-key: #ef7873;
+}
+.vs[data-tone="accent"] {
+  --vs-key: #fff;
+}
+.vs-key {
+  color: var(--vs-key);
+}
+.vs[data-tone="accent"] .vs-key {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: rgb(255 255 255 / 0.55);
+  text-underline-offset: 0.22em;
+}
+.vw {
+  display: inline-block;
+  clip-path: inset(-30% 100% -30% 0);
+}
+.vs[data-in="true"] .vw {
+  animation: vw-write 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: calc(var(--w) * 0.2s);
+}
+.vs-fade {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.vs[data-in="true"] .vs-fade {
+  animation: vs-fade-up 0.8s ease forwards;
+  animation-delay: calc(var(--after, 1s) + var(--d, 0s));
+}
+@keyframes vw-write {
+  to {
+    clip-path: inset(-30% 0 -30% 0);
+  }
+}
+@keyframes vs-fade-up {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw {
+    clip-path: none !important;
+    animation: none !important;
+  }
+  .vs-fade {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
 }

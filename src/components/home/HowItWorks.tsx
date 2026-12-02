@@ -6,12 +6,12 @@ const steps = [
   { n: "03", title: "Track your progress", body: "Log weight, measurements and photos, and send weekly check-ins to your coach." },
 ];
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function HowItWorks() {
   return (
-    <Section id="how-it-works" verse={quotes.howItWorks} className="bg-surface py-16 md:py-24">
-        <SectionHeading eyebrow="How it works" title="Three simple steps." verse={quotes.howItWorks} />
+    <Section id="how-it-works" className="bg-surface py-16 md:py-24">
+        <SectionHeading eyebrow="How it works" title="Three simple steps." verse={whispers.howItWorks} />
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {steps.map((s) => (
             <li key={s.n} className="relative border-t-2 border-accent pt-6">

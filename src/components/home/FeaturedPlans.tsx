@@ -4,12 +4,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Photo } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function FeaturedPlans() {
   return (
-    <Section id="plans" verse={quotes.plans} className="bg-surface py-16 md:py-24">
-        <SectionHeading eyebrow="Diet plans" title="Ready-made plans, ready today." intro="Open them online or download the PDF the moment you pay." verse={quotes.plans} />
+    <Section id="plans" className="bg-surface py-16 md:py-24">
+        <SectionHeading eyebrow="Diet plans" title="Ready-made plans, ready today." intro="Open them online or download the PDF the moment you pay." verse={whispers.plans} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {samplePlans.map((p) => (
             <li key={p.name} className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">

@@ -4,12 +4,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Play } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function Programs() {
   return (
-    <Section verse={quotes.programs}>
-        <SectionHeading eyebrow="Workout programs" title="Know exactly what to do today." intro="Videos organised by week and day. Resume where you stopped and mark each workout done." verse={quotes.programs} />
+    <Section>
+        <SectionHeading eyebrow="Workout programs" title="Know exactly what to do today." intro="Videos organised by week and day. Resume where you stopped and mark each workout done." verse={whispers.programs} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {samplePrograms.map((p) => (
             <li key={p.name}>

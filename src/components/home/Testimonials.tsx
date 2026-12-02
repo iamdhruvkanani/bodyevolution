@@ -2,12 +2,12 @@ import { sampleReviews } from "@/content/home";
 import { Star } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function Testimonials() {
   return (
-    <Section verse={quotes.reviews}>
-        <SectionHeading eyebrow="Reviews" title="What clients say." verse={quotes.reviews} />
+    <Section>
+        <SectionHeading eyebrow="Reviews" title="What clients say." verse={whispers.reviews} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {sampleReviews.map((r) => (
             <li key={r.name} className="rounded-3xl border border-line bg-card p-7 shadow-card">

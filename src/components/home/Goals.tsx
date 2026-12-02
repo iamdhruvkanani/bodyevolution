@@ -5,12 +5,12 @@ import { Chart, Dumbbell, Heart, Leaf } from "@/components/ui/Icons";
 
 const icons = { chart: Chart, dumbbell: Dumbbell, heart: Heart, leaf: Leaf };
 import { Section } from "@/components/ui/Section";
-import { quotes } from "@/content/quotes";
+import { whispers } from "@/content/quotes";
 
 export function Goals() {
   return (
-    <Section verse={quotes.goals}>
-        <SectionHeading eyebrow="Start with your goal" title="What do you want to change?" intro="Pick a goal and we'll show the plans built for it." verse={quotes.goals} />
+    <Section>
+        <SectionHeading eyebrow="Start with your goal" title="What do you want to change?" intro="Pick a goal and we'll show the plans built for it." verse={whispers.goals} />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {goals.map((g) => {
             const Icon = icons[g.icon];

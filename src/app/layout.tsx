@@ -75,6 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: initScript }} />
+        <noscript>
+          <style>{".vw{clip-path:none!important}.vs-fade{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
       </head>
       <body className="flex min-h-dvh flex-col">
         <Splash />

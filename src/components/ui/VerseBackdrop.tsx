@@ -9,8 +9,7 @@ import type { CSSProperties } from "react";
  * readable caption (verse + translation) in front.
  *
  * Put it inside a `relative overflow-hidden` section, behind the content.
- * `focus` is where the texture is strongest; it fades away from there so the
- * heading stays clean.
+ * `focus` is where the texture is strongest ("edges" = both sides, clear middle).
  */
 export function VerseBackdrop({
   verse,
@@ -20,16 +19,21 @@ export function VerseBackdrop({
 }: {
   verse: string;
   rows?: number;
-  focus?: "left" | "center" | "right";
+  focus?: "left" | "center" | "right" | "edges";
   /** default = on the page background; onDark = on a navy panel; onAccent = on a coral block */
   tone?: "default" | "onDark" | "onAccent";
 }) {
   const at = focus === "left" ? "15%" : focus === "right" ? "85%" : "50%";
+  // "edges" keeps the middle clear (for a big centred verse) and shows the texture to the sides
+  const mask =
+    focus === "edges"
+      ? "radial-gradient(ellipse 60% 100% at 50% 50%, transparent 0%, transparent 55%, #000 100%)"
+      : `radial-gradient(ellipse 75% 95% at ${at} 50%, #000 0%, transparent 78%)`;
   return (
     <div
       aria-hidden="true"
       className={`verse-backdrop ${tone === "onDark" ? "verse-backdrop--on-dark" : tone === "onAccent" ? "verse-backdrop--on-accent" : ""} pointer-events-none absolute inset-0 select-none overflow-hidden`}
-      style={{ ["--focus" as string]: at } as CSSProperties}
+      style={{ ["--verse-mask" as string]: mask } as CSSProperties}
     >
       {Array.from({ length: rows }, (_, i) => (
         <div

@@ -49,7 +49,7 @@ export default function QuoteOptions() {
         <p className="eyebrow">Internal</p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight md:text-5xl">Sanskrit quotes: layout options</h1>
         <p className="mt-3 max-w-2xl text-muted">
-          The verses below are well-known stand-ins so we can judge layout. Your own list replaces them.
+          Early exploration. The Home page now uses two tiers (big written-in statements and one-line whispers); see docs/QUOTES.md. The verses below are stand-ins.
         </p>
       </header>
 
