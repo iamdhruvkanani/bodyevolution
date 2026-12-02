@@ -816,3 +816,21 @@ body {
     animation: none !important;
   }
 }
+
+/* ------------------------------ FAQ accordion ------------------------------ */
+/* Smooth open and close: the row grows from 0 to its natural height. */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.7, 0, 0.2, 1),
+    visibility 0s linear 0.35s;
+}
+.faq-panel--open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.7, 0, 0.2, 1),
+    visibility 0s;
+}

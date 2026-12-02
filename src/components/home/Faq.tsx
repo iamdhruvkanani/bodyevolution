@@ -1,24 +1,29 @@
-import { faqs } from "@/content/home";
-import { Plus } from "@/components/ui/Icons";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { AskCard } from "@/components/home/faq/AskCard";
+import { FaqBrowser } from "@/components/home/faq/FaqBrowser";
 import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { whispers } from "@/content/quotes";
 
+/**
+ * FAQ: topic tabs, a search box and a smooth accordion, with a "still unsure?"
+ * card beside it. Questions: src/content/faq.ts. Contacts: src/config/site.ts
+ */
 export function Faq() {
   return (
-    <Section containerClassName="grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered." verse={whispers.faq} />
-        <div className="divide-y divide-line border-y border-line">
-          {faqs.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <Plus width={20} height={20} className="shrink-0 text-accent transition-transform group-open:rotate-45" />
-              </summary>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">{f.a}</p>
-            </details>
-          ))}
+    <Section id="faq" containerClassName="grid items-start gap-10 lg:grid-cols-[0.62fr_1.4fr] lg:gap-16">
+      <div className="lg:sticky lg:top-28">
+        <SectionHeading eyebrow="FAQ" title="Questions, answered." intro="Quick answers about buying, your plans and videos, membership and consultations." verse={whispers.faq} />
+        {/* Beside the heading on desktop; after the questions on phones (see below) */}
+        <div className="hidden lg:block">
+          <AskCard />
         </div>
+      </div>
+      <div className="min-w-0">
+        <FaqBrowser />
+        <div className="lg:hidden">
+          <AskCard />
+        </div>
+      </div>
     </Section>
   );
 }

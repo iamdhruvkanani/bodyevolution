@@ -19,6 +19,7 @@ npm run build
 | How it works (steps, consultation route) | `src/content/how-it-works.ts` |
 | Stats band (client count) | `src/content/stats.ts` |
 | Reviews (and the average / bars, worked out from them) | `src/content/reviews.ts` |
+| FAQ (questions by topic) | `src/content/faq.ts` |
 | Hero words, goal buttons, trainer photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |
