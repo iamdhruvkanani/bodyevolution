@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter, Montserrat, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Splash } from "@/components/splash/Splash";
 import { Header } from "@/components/Header";
@@ -12,6 +12,14 @@ const display = Montserrat({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
+});
+
+// Devanagari for Sanskrit verses; its Latin-ext glyphs also cover transliteration marks (ā, ṃ, ḥ).
+const sanskrit = Tiro_Devanagari_Sanskrit({
+  variable: "--font-sanskrit",
+  subsets: ["devanagari", "latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const sans = Inter({
@@ -62,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
-      className={`${display.variable} ${sans.variable}`}
+      className={`${display.variable} ${sans.variable} ${sanskrit.variable}`}
       suppressHydrationWarning
     >
       <head>

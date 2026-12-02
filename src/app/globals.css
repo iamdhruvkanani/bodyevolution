@@ -79,6 +79,7 @@
   --color-panel: var(--panel);
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sanskrit: var(--font-sanskrit), "Noto Serif Devanagari", serif;
   --shadow-card: var(--shadow);
 }
 
