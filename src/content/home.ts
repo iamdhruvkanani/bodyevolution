@@ -10,12 +10,6 @@ export const sampleStats = [
   { value: "4.9/5", label: "Average rating" },
 ];
 
-export const sampleTransformations = [
-  { name: "Client A", result: "-12 kg in 16 weeks", note: "Fat loss, 12-Week plan" },
-  { name: "Client B", result: "+5 kg lean mass in 12 weeks", note: "Muscle gain, Strength Builder" },
-  { name: "Client C", result: "-9 kg and regular cycles", note: "PCOS Reset" },
-];
-
 export const sampleReviews = [
   { name: "Aarav S.", city: "Mumbai", text: "Clear plans and videos I could follow after work. The weekly check-ins kept me honest." },
   { name: "Neha K.", city: "Pune", text: "The PCOS plan finally felt practical. Food I already cook, just organised properly." },

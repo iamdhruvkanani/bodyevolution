@@ -8,7 +8,7 @@ import { ProgramsSection } from "@/components/home/ProgramsSection";
 import { StatsBand } from "@/components/home/StatsBand";
 import { Testimonials } from "@/components/home/Testimonials";
 import { ToolsTeaser } from "@/components/home/ToolsTeaser";
-import { Transformations } from "@/components/home/Transformations";
+import { TransformationsSection } from "@/components/home/TransformationsSection";
 import { VerseStatement } from "@/components/ui/VerseStatement";
 import { statements } from "@/content/quotes";
 
@@ -23,7 +23,7 @@ export default function Home() {
       <ProgramsSection />
       <HowItWorks />
       <VerseStatement verse={statements.mid} tone="panel" />
-      <Transformations />
+      <TransformationsSection />
       <MembershipSection />
       <Testimonials />
       <ToolsTeaser />
