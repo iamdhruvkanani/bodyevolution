@@ -2,7 +2,7 @@ import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Hero } from "@/components/home/Hero";
 import { PlansSection } from "@/components/home/PlansSection";
-import { HowItWorks } from "@/components/home/HowItWorks";
+import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { MembershipSection } from "@/components/home/MembershipSection";
 import { ProgramsSection } from "@/components/home/ProgramsSection";
 import { StatsBand } from "@/components/home/StatsBand";
@@ -21,7 +21,7 @@ export default function Home() {
       <StatsBand />
       <PlansSection />
       <ProgramsSection />
-      <HowItWorks />
+      <HowItWorksSection />
       <VerseStatement verse={statements.mid} tone="panel" />
       <TransformationsSection />
       <MembershipSection />

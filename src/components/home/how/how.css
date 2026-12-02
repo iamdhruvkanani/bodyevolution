@@ -1,0 +1,53 @@
+/* "How it works" motion. Cards are always visible; these details play once when the
+   section scrolls into view (data-in is set by StepCards). Off for reduced motion. */
+.hiw[data-in="true"] .hiw-rise {
+  animation: hiw-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+.hiw[data-in="true"] .hiw-pop {
+  animation: hiw-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(0.5s + var(--d, 0s));
+}
+.hiw[data-in="true"] .hiw-link {
+  animation: hiw-link 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation-delay: calc(0.4s + var(--i, 0) * 0.25s);
+}
+.hiw-draw {
+  stroke-dasharray: 1 10;
+}
+.hiw[data-in="true"] .hiw-draw {
+  animation: hiw-draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.8s both;
+}
+@keyframes hiw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes hiw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes hiw-link {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hiw-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.hiw-link {
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hiw-rise,
+  .hiw-pop,
+  .hiw-link,
+  .hiw-draw {
+    animation: none !important;
+  }
+}
