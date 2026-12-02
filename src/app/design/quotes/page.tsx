@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricks } from "@/components/ui/Bricks";
+import { VerseBackdrop } from "@/components/ui/VerseBackdrop";
 
 export const metadata: Metadata = {
   title: "Sanskrit quotes: layout options",
@@ -67,10 +68,10 @@ export default function QuoteOptions() {
         </div>
       </section>
 
-      {/* B: watermark */}
-      <Label n="B" title="Big faint word behind the title" note="One key word from the verse set huge and ghosted behind the heading, with the full translation as a caption. Dramatic, but decorative only, so it suits a few sections, not all." />
+      {/* B: the full verse as small repeating background texture */}
+      <Label n="B" title="The full verse as quiet background texture" note="Small Devanagari repeated in staggered rows, like the logo's bricks, fading out toward the heading and drifting very slowly. A small readable caption sits in front. Decorative only, so it suits selected sections." />
       <section className="relative mt-6 overflow-hidden border-y border-line py-16 md:py-24">
-        <p aria-hidden="true" lang="sa" className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 select-none whitespace-nowrap font-sanskrit text-[9rem] leading-none text-foreground/[0.06] md:text-[18rem]">उद्यम</p>
+        <VerseBackdrop verse={v.effort.sa} focus="right" />
         <div className="container-page relative">
           <p className="eyebrow">Workout programs</p>
           <h3 className="mt-3 max-w-2xl font-display text-3xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">Know exactly what to do today.</h3>
@@ -94,7 +95,7 @@ export default function QuoteOptions() {
       </section>
 
       {/* A + C together, as it could read on Home */}
-      <Label n="A + C" title="Recommended: A on every section, C at 2 to 3 pauses, B only on the hero" note="Every section opens with its own short verse (A). A larger band (C) marks the big moments: after the hero, before membership, before the final call to action." />
+      <Label n="A + C" title="Recommended: B as the texture behind selected sections, C at 2 to 3 pauses" note="Sections with a verse get the texture (B) plus the readable caption. A larger band (C) marks the big moments: after the hero, before membership, before the final call to action." />
       <div className="pb-20" />
     </div>
   );

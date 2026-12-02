@@ -575,3 +575,52 @@ body {
     transform: translateX(260px) skewX(-20deg);
   }
 }
+
+/* ------------------------------ verse backdrop ------------------------------ */
+/* Verse texture: rows of small Sanskrit, staggered like bricks, drifting slowly.
+   Text comes from data-t via CSS content, so it is not part of the page text. */
+.verse-backdrop {
+  -webkit-mask-image: radial-gradient(ellipse 75% 95% at var(--focus, 85%) 50%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 95% at var(--focus, 85%) 50%, #000 0%, transparent 78%);
+}
+.verse-row {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font-family: var(--font-sanskrit);
+  font-size: 1rem;
+  line-height: 2.5rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--foreground) 9%, transparent);
+  animation: verse-drift 140s linear infinite;
+  animation-delay: calc(var(--i, 0) * -17s);
+}
+.verse-row:nth-child(3n) {
+  color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+/* Dark theme: light-on-navy needs a touch more presence to read as texture */
+:root[data-theme="dark"] .verse-row {
+  color: color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+:root[data-theme="dark"] .verse-row:nth-child(3n) {
+  color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.verse-row--rev {
+  animation-direction: reverse;
+}
+.verse-row::before,
+.verse-row::after {
+  content: attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ " attr(data-t) " ॥ ";
+  padding-right: 0.5em;
+}
+@keyframes verse-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 767px) {
+  .verse-row {
+    font-size: 0.875rem;
+    line-height: 2.25rem;
+  }
+}

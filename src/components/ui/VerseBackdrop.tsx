@@ -1,0 +1,41 @@
+import type { CSSProperties } from "react";
+
+/**
+ * A Sanskrit verse as quiet background texture: small type repeated in
+ * staggered rows (like the logo's bricks) that drift very slowly. Purely
+ * decorative. The repeated text is CSS-generated from a data attribute (see
+ * .verse-row in globals.css), so it is not real page text: screen readers and
+ * search engines see nothing, and it cannot be selected. Always pair it with a
+ * readable caption (verse + translation) in front.
+ *
+ * Put it inside a `relative overflow-hidden` section, behind the content.
+ * `focus` is where the texture is strongest; it fades away from there so the
+ * heading stays clean.
+ */
+export function VerseBackdrop({
+  verse,
+  rows = 14,
+  focus = "right",
+}: {
+  verse: string;
+  rows?: number;
+  focus?: "left" | "center" | "right";
+}) {
+  const at = focus === "left" ? "15%" : focus === "right" ? "85%" : "50%";
+  return (
+    <div
+      aria-hidden="true"
+      className="verse-backdrop pointer-events-none absolute inset-0 select-none overflow-hidden"
+      style={{ ["--focus" as string]: at } as CSSProperties}
+    >
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          data-t={verse}
+          className={`verse-row ${i % 2 ? "verse-row--rev" : ""}`}
+          style={{ ["--i" as string]: i } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
