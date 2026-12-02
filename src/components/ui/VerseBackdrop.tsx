@@ -16,12 +16,15 @@ export function VerseBackdrop({
   rows = 14,
   focus = "right",
   tone = "default",
+  parallax = false,
 }: {
   verse: string;
   rows?: number;
   focus?: "left" | "center" | "right" | "edges";
   /** default = on the page background; onDark = on a navy panel; onAccent = on a coral block */
   tone?: "default" | "onDark" | "onAccent";
+  /** Drift slowly against the scroll (see parallax.css). Makes the box taller so no edge shows. */
+  parallax?: boolean;
 }) {
   const at = focus === "left" ? "15%" : focus === "right" ? "85%" : "50%";
   // "edges" keeps the middle clear (for a big centred verse) and shows the texture to the sides
@@ -32,8 +35,8 @@ export function VerseBackdrop({
   return (
     <div
       aria-hidden="true"
-      className={`verse-backdrop ${tone === "onDark" ? "verse-backdrop--on-dark" : tone === "onAccent" ? "verse-backdrop--on-accent" : ""} pointer-events-none absolute inset-0 select-none overflow-hidden`}
-      style={{ ["--verse-mask" as string]: mask } as CSSProperties}
+      className={`verse-backdrop ${tone === "onDark" ? "verse-backdrop--on-dark" : tone === "onAccent" ? "verse-backdrop--on-accent" : ""} pointer-events-none absolute select-none overflow-hidden ${parallax ? "px-view inset-x-0 -bottom-[70px] -top-[70px]" : "inset-0"}`}
+      style={{ ["--verse-mask" as string]: mask, ...(parallax ? { ["--px" as string]: "46px" } : {}) } as CSSProperties}
     >
       {Array.from({ length: rows }, (_, i) => (
         <div

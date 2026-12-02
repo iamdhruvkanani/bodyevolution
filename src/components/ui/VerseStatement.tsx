@@ -112,7 +112,8 @@ export function VerseStatement({
     >
       <blockquote
         lang="sa"
-        className={`mx-auto font-sanskrit ${
+        style={big ? ({ ["--px" as string]: "26px" } as CSSProperties) : undefined}
+        className={`${big ? "px-view " : ""}mx-auto font-sanskrit ${
           big ? "max-w-5xl text-[clamp(2.1rem,6vw,4.5rem)] leading-[1.3]" : "max-w-2xl text-[clamp(1.75rem,4.4vw,2.75rem)] leading-[1.3]"
         }`}
       >
@@ -120,8 +121,11 @@ export function VerseStatement({
       </blockquote>
 
       <figcaption className="vs-fade" style={{ ["--d" as string]: "0s" } as CSSProperties}>
+        {/* Inner wrapper: the fade-in animation sits on figcaption, so the parallax needs its own element */}
+        <div className={big ? "px-view" : ""} style={{ ["--px" as string]: "14px" } as CSSProperties}>
         <p className={`mx-auto mt-6 max-w-xl ${big ? "text-lg md:text-xl" : "text-base md:text-lg"} leading-relaxed ${t.en}`}>{verse.en}</p>
         <p className={`mt-3 text-xs font-bold uppercase tracking-[0.18em] ${t.src}`}>{verse.src}</p>
+        </div>
       </figcaption>
 
       {(verse.iast || verse.note) && (
@@ -145,11 +149,11 @@ export function VerseStatement({
 
   return (
     <section
-      className={`relative overflow-hidden py-20 md:py-28 ${tone === "panel" ? "bg-panel text-white" : "bg-surface text-foreground"}`}
+      className={`relative overflow-clip py-20 md:py-28 ${tone === "panel" ? "bg-panel text-white" : "bg-surface text-foreground"}`}
     >
-      <VerseBackdrop verse={verse.sa} focus="edges" tone={tone === "panel" ? "onDark" : "default"} />
+      <VerseBackdrop verse={verse.sa} focus="edges" tone={tone === "panel" ? "onDark" : "default"} rows={20} parallax />
       <div className="container-page relative">
-        <div className="mb-8 flex justify-center">
+        <div className="px-view mb-8 flex justify-center" style={{ ["--px" as string]: "14px" } as CSSProperties}>
           <Bricks />
         </div>
         {body}

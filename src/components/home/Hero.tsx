@@ -21,8 +21,9 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="px-hero pointer-events-none absolute inset-0"
         style={{
+          ["--px" as string]: "60px",
           background:
             "radial-gradient(46rem 34rem at 92% 0%, var(--glow-1), transparent 65%), radial-gradient(40rem 30rem at 0% 95%, var(--glow-2), transparent 65%)",
         }}

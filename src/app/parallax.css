@@ -1,0 +1,62 @@
+/* Light parallax, made only of scroll-linked animations that move things with
+   `translate` (no layout, no JavaScript). Used on a few decorative layers.
+   - Off for people who prefer reduced motion.
+   - Where the browser has no scroll-linked animation support, nothing moves.
+   - Half strength on phones.
+
+   Usage: give an element one class and a distance:
+     class="px-hero" style={{ "--px": "-40px" }}
+   px-hero : driven by page scroll over the first screen (for the hero).
+             positive distance = the layer lags behind (feels farther away),
+             negative = it moves ahead of the page (feels closer).
+   px-view : driven by the element's own pass through the viewport
+             (for anything mid-page). Moves from -distance to +distance.
+   Rules for px-view elements:
+   - Do not put them inside an ancestor with overflow: hidden/auto/scroll. That
+     makes the ancestor the scroll container and the movement never starts.
+     Use `overflow: clip` (Tailwind: overflow-clip) to crop instead.
+   - The element must not already use the CSS `translate` property
+     (Tailwind's -translate-x-1/2 etc.); wrap it in a div instead. */
+
+.px-hero,
+.px-view {
+  --k: 1;
+}
+
+@media (max-width: 767px) {
+  .px-hero,
+  .px-view {
+    --k: 0.5;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .px-hero {
+      animation: px-hero linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+    .px-view {
+      animation: px-view linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes px-hero {
+      from {
+        translate: 0 0;
+      }
+      to {
+        translate: 0 calc(var(--px, 0px) * var(--k));
+      }
+    }
+    @keyframes px-view {
+      from {
+        translate: 0 calc(var(--px, 0px) * var(--k) * -1);
+      }
+      to {
+        translate: 0 calc(var(--px, 0px) * var(--k));
+      }
+    }
+  }
+}

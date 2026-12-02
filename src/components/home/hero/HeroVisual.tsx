@@ -4,11 +4,13 @@ import { HLOGO_BRICKS, HLOGO_MARK } from "@/components/logo-geometry";
 import { Play } from "@/components/ui/Icons";
 import { hero } from "@/content/hero";
 
+const px = (v: number): CSSProperties => ({ ["--px" as string]: `${v}px` }) as CSSProperties;
 const delay = (d: number): CSSProperties => ({ ["--d" as string]: `${d}s` }) as CSSProperties;
 
 /** The brand mark (B + bricks) drawn large as artwork: used until a real photo is set in content/hero.ts */
 function BrandArt() {
   return (
+    <div className="px-hero absolute inset-0" style={px(70)}>
     <svg
       viewBox="-1 -1 32.8 32.8"
       className="hero-mark absolute left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2"
@@ -19,6 +21,7 @@ function BrandArt() {
         <rect key={i} className="hm-brick" style={{ ["--i" as string]: i } as CSSProperties} x={b.x} y={b.y} width={b.w} height={b.h} fill="#db4642" />
       ))}
     </svg>
+    </div>
   );
 }
 
@@ -47,8 +50,9 @@ export function HeroVisual() {
       </div>
 
       {/* Card: today's workout */}
+      <div className="px-hero absolute left-3 top-0 w-[68%] sm:-left-6 lg:-left-10" style={px(-38)}>
       <div
-        className="hero-card absolute left-3 top-0 w-[68%] rounded-2xl border border-line-strong bg-background p-3.5 shadow-[0_24px_48px_-20px_rgb(7_28_55/0.5)] sm:-left-6 sm:p-4 lg:-left-10"
+        className="hero-card rounded-2xl border border-line-strong bg-background p-3.5 shadow-[0_24px_48px_-20px_rgb(7_28_55/0.5)] sm:p-4"
         style={delay(0.5)}
       >
         <div className="flex items-center gap-3">
@@ -74,10 +78,12 @@ export function HeroVisual() {
           <span className="text-[0.6875rem] font-bold text-muted">Day {done} of {total}</span>
         </div>
       </div>
+      </div>
 
       {/* Card: weekly check-in */}
+      <div className="px-hero absolute bottom-0 right-3 w-[60%] sm:-right-4 lg:-right-6" style={px(-70)}>
       <div
-        className="hero-card absolute bottom-0 right-3 w-[60%] rounded-2xl border border-line-strong bg-background p-3.5 shadow-[0_24px_48px_-20px_rgb(7_28_55/0.5)] sm:-right-4 sm:p-4 lg:-right-6"
+        className="hero-card rounded-2xl border border-line-strong bg-background p-3.5 shadow-[0_24px_48px_-20px_rgb(7_28_55/0.5)] sm:p-4"
         style={delay(0.8)}
       >
         <div className="flex items-start justify-between gap-2">
@@ -103,10 +109,12 @@ export function HeroVisual() {
           <span>Wk 8</span>
         </div>
       </div>
+      </div>
 
       {/* Badge: streak */}
+      <div className="px-hero absolute right-4 top-[30%] sm:-right-2" style={px(-24)}>
       <div
-        className="hero-card absolute right-4 top-[30%] flex items-center gap-2.5 rounded-[3px] bg-accent px-3 py-2 text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgb(219_70_66/0.8)] sm:-right-2"
+        className="hero-card flex items-center gap-2.5 rounded-[3px] bg-accent px-3 py-2 text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_14px_28px_-12px_rgb(219_70_66/0.8)]"
         style={delay(1.1)}
       >
         <span className="flex flex-col gap-[3px]">
@@ -114,6 +122,7 @@ export function HeroVisual() {
           <i className="block h-[3px] w-2 rounded-[1px] bg-white" />
         </span>
         {streak}
+      </div>
       </div>
     </div>
   );
