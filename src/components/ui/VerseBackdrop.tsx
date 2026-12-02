@@ -16,16 +16,19 @@ export function VerseBackdrop({
   verse,
   rows = 14,
   focus = "right",
+  tone = "default",
 }: {
   verse: string;
   rows?: number;
   focus?: "left" | "center" | "right";
+  /** default = on the page background; onDark = on a navy panel; onAccent = on a coral block */
+  tone?: "default" | "onDark" | "onAccent";
 }) {
   const at = focus === "left" ? "15%" : focus === "right" ? "85%" : "50%";
   return (
     <div
       aria-hidden="true"
-      className="verse-backdrop pointer-events-none absolute inset-0 select-none overflow-hidden"
+      className={`verse-backdrop ${tone === "onDark" ? "verse-backdrop--on-dark" : tone === "onAccent" ? "verse-backdrop--on-accent" : ""} pointer-events-none absolute inset-0 select-none overflow-hidden`}
       style={{ ["--focus" as string]: at } as CSSProperties}
     >
       {Array.from({ length: rows }, (_, i) => (

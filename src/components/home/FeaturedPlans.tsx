@@ -3,12 +3,13 @@ import { samplePlans } from "@/content/home";
 import { Badge } from "@/components/ui/Badge";
 import { Photo } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function FeaturedPlans() {
   return (
-    <section id="plans" className="scroll-mt-20 bg-surface py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="Diet plans" title="Ready-made plans, ready today." intro="Open them online or download the PDF the moment you pay." />
+    <Section id="plans" verse={quotes.plans} className="bg-surface py-16 md:py-24">
+        <SectionHeading eyebrow="Diet plans" title="Ready-made plans, ready today." intro="Open them online or download the PDF the moment you pay." verse={quotes.plans} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {samplePlans.map((p) => (
             <li key={p.name} className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
@@ -34,7 +35,6 @@ export function FeaturedPlans() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+    </Section>
   );
 }

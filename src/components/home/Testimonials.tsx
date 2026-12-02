@@ -1,12 +1,13 @@
 import { sampleReviews } from "@/content/home";
 import { Star } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function Testimonials() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="Reviews" title="What clients say." />
+    <Section verse={quotes.reviews}>
+        <SectionHeading eyebrow="Reviews" title="What clients say." verse={quotes.reviews} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {sampleReviews.map((r) => (
             <li key={r.name} className="rounded-3xl border border-line bg-card p-7 shadow-card">
@@ -16,7 +17,6 @@ export function Testimonials() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+    </Section>
   );
 }

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/Icons";
+import { Section } from "@/components/ui/Section";
+import { VerseCaption } from "@/components/ui/VerseCaption";
+import { quotes } from "@/content/quotes";
 
 export function ToolsTeaser() {
   return (
-    <section className="bg-surface py-16 md:py-24">
-      <div className="container-page grid items-center gap-10 md:grid-cols-2">
+    <Section verse={quotes.tools} focus="right" className="bg-surface py-16 md:py-24" containerClassName="grid items-center gap-10 md:grid-cols-2">
         <div>
           <p className="eyebrow">Free tools</p>
           <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">Know your numbers first.</h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted md:text-lg">Quick BMI, calorie and protein calculators. Get your result in seconds and a coach follows up if you want help.</p>
+          <VerseCaption verse={quotes.tools} />
           <Link href="/free-tools" className="btn btn-primary mt-8">Try the calculators <ArrowRight width={18} height={18} /></Link>
         </div>
         {/* Static preview of the BMI calculator card */}
@@ -23,7 +26,6 @@ export function ToolsTeaser() {
             <span className="font-display text-3xl font-extrabold text-accent">24.9</span>
           </div>
         </div>
-      </div>
-    </section>
+    </Section>
   );
 }

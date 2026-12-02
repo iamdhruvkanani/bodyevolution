@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Photo } from "@/components/ui/Photo";
 import { ArrowRight, Check, Star } from "@/components/ui/Icons";
+import { VerseBackdrop } from "@/components/ui/VerseBackdrop";
+import { VerseCaption } from "@/components/ui/VerseCaption";
+import { quotes } from "@/content/quotes";
 
 export function Hero() {
   return (
@@ -10,6 +13,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(46rem 34rem at 90% 0%, rgb(219 70 66 / 0.14), transparent 65%), radial-gradient(40rem 30rem at 0% 90%, rgb(219 70 66 / 0.06), transparent 65%)" }}
       />
+      <VerseBackdrop verse={quotes.hero.sa} focus="right" />
       <div className="container-page relative grid items-center gap-12 py-14 md:grid-cols-[1.1fr_0.9fr] md:py-24">
         <div>
           <p className="eyebrow">Lifestyle changes that last</p>
@@ -33,6 +37,8 @@ export function Hero() {
             <li className="flex items-center gap-2"><Check className="text-accent" width={18} height={18} />UPI &amp; cards</li>
             <li className="flex items-center gap-2"><Check className="text-accent" width={18} height={18} />Works on slow mobile data</li>
           </ul>
+
+          <VerseCaption verse={quotes.hero} />
         </div>
 
         <div className="relative mx-auto w-full max-w-md">

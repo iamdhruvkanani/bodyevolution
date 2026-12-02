@@ -3,12 +3,13 @@ import { samplePrograms } from "@/content/home";
 import { Badge } from "@/components/ui/Badge";
 import { Play } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function Programs() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="Workout programs" title="Know exactly what to do today." intro="Videos organised by week and day. Resume where you stopped and mark each workout done." />
+    <Section verse={quotes.programs}>
+        <SectionHeading eyebrow="Workout programs" title="Know exactly what to do today." intro="Videos organised by week and day. Resume where you stopped and mark each workout done." verse={quotes.programs} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {samplePrograms.map((p) => (
             <li key={p.name}>
@@ -30,7 +31,6 @@ export function Programs() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+    </Section>
   );
 }

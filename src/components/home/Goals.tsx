@@ -4,12 +4,13 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Chart, Dumbbell, Heart, Leaf } from "@/components/ui/Icons";
 
 const icons = { chart: Chart, dumbbell: Dumbbell, heart: Heart, leaf: Leaf };
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function Goals() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="Start with your goal" title="What do you want to change?" intro="Pick a goal and we'll show the plans built for it." />
+    <Section verse={quotes.goals}>
+        <SectionHeading eyebrow="Start with your goal" title="What do you want to change?" intro="Pick a goal and we'll show the plans built for it." verse={quotes.goals} />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {goals.map((g) => {
             const Icon = icons[g.icon];
@@ -24,7 +25,6 @@ export function Goals() {
             );
           })}
         </ul>
-      </div>
-    </section>
+    </Section>
   );
 }

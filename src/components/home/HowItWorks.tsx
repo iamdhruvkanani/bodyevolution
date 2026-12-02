@@ -5,12 +5,13 @@ const steps = [
   { n: "02", title: "Get instant access", body: "Pay with UPI, card or net banking and start the same minute. No files to wait for." },
   { n: "03", title: "Track your progress", body: "Log weight, measurements and photos, and send weekly check-ins to your coach." },
 ];
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-20 bg-surface py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="How it works" title="Three simple steps." />
+    <Section id="how-it-works" verse={quotes.howItWorks} className="bg-surface py-16 md:py-24">
+        <SectionHeading eyebrow="How it works" title="Three simple steps." verse={quotes.howItWorks} />
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {steps.map((s) => (
             <li key={s.n} className="relative border-t-2 border-accent pt-6">
@@ -20,7 +21,6 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
+    </Section>
   );
 }

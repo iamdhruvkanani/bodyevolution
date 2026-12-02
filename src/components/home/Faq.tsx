@@ -1,12 +1,14 @@
 import { faqs } from "@/content/home";
 import { Plus } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function Faq() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="container-page grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeading eyebrow="FAQ" title="Questions, answered." />
+    // Caption only: no background texture here, it would run behind the questions.
+    <Section containerClassName="grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
+        <SectionHeading eyebrow="FAQ" title="Questions, answered." verse={quotes.faq} />
         <div className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (
             <details key={f.q} className="group py-5">
@@ -18,7 +20,6 @@ export function Faq() {
             </details>
           ))}
         </div>
-      </div>
-    </section>
+    </Section>
   );
 }

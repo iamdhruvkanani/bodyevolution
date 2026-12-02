@@ -1,12 +1,13 @@
 import { sampleTransformations } from "@/content/home";
 import { Photo } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/ui/Section";
+import { quotes } from "@/content/quotes";
 
 export function Transformations() {
   return (
-    <section className="py-16 md:py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow="Real results" title="Proof that it works." intro="Shared with each client's permission." />
+    <Section verse={quotes.transformations}>
+        <SectionHeading eyebrow="Real results" title="Proof that it works." intro="Shared with each client's permission." verse={quotes.transformations} />
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {sampleTransformations.map((t) => (
             <li key={t.name} className="rounded-3xl border border-line bg-card p-4 shadow-card">
@@ -21,7 +22,6 @@ export function Transformations() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+    </Section>
   );
 }
