@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Brand: navy #071c37 · coral #db4642 · white. Light theme is default. */
+/* Same tokens as the Coming Soon site so the two feel like one brand.  */
+/* ------------------------------------------------------------------ */
+:root {
+  --background: #ffffff;
+  --foreground: #071c37;
+  --surface: #f5f7fa; /* alternate section background */
+  --muted: #4b5d75;
+  --card: #ffffff;
+  --line: rgb(7 28 55 / 0.1);
+  --line-strong: rgb(7 28 55 / 0.16);
+  --accent: #db4642; /* big text, icons, graphics, buttons */
+  --accent-hover: #c0332f;
+  --accent-text: #c0332f; /* small text on this background */
+  --on-accent: #ffffff;
+  --ink: #071c37;
+  --shadow: 0 1px 2px rgb(7 28 55 / 0.05), 0 12px 32px -12px rgb(7 28 55 / 0.18);
+}
+
+:root[data-theme="dark"] {
+  --background: #071c37;
+  --foreground: #f4f7fb;
+  --surface: #0a2445;
+  --muted: #a9b7c9;
+  --card: rgb(255 255 255 / 0.05);
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --accent: #db4642;
+  --accent-hover: #e5605c;
+  --accent-text: #ef7873;
+  --ink: #ffffff;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --shadow-card: var(--shadow);
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Theme-specific images: only the matching one is displayed */
+:root[data-theme="dark"] .theme-light-only,
+:root:not([data-theme="dark"]) .theme-dark-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------ shared UI ------------------------------ */
+/* In the components layer so Tailwind utilities (hidden, md:inline-flex) can override them. */
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem; /* comfortable touch target on phones */
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      transform 0.2s;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+  .btn-ghost {
+    border: 1.5px solid var(--line-strong);
+    color: var(--foreground);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+  }
+}

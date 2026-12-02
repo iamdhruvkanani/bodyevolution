@@ -1,0 +1,16 @@
+# Body Evolution
+
+Online platform for diet plans, workout video programs, memberships and consultations.
+Next.js (App Router) + TypeScript + Tailwind CSS. See [docs/PLAN.md](docs/PLAN.md) for the build plan.
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build
+```
+
+| What | File |
+| --- | --- |
+| Brand name, contact, social links, navigation | `src/config/site.ts` |
+| Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |
+| Logo (copied from the becomingsoon repo) | `public/logo/`, `src/components/Logo.tsx` |
