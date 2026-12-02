@@ -17,6 +17,8 @@ npm run build
 | Membership (plans, perks, trial, notes) | `src/content/membership.ts` |
 | Transformations (client stories, before/after photos) | `src/content/transformations.ts` |
 | How it works (steps, consultation route) | `src/content/how-it-works.ts` |
+| Stats band (client count) | `src/content/stats.ts` |
+| Reviews (and the average / bars, worked out from them) | `src/content/reviews.ts` |
 | Hero words, goal buttons, trainer photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |

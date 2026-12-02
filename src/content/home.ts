@@ -3,19 +3,6 @@
  * Names, numbers, prices and reviews below are placeholders, NOT real claims.
  * Replace with real data (and later load from the database) before launch.
  */
-export const sampleStats = [
-  { value: "1,000+", label: "Clients guided" },
-  { value: "50+", label: "Workout videos" },
-  { value: "12", label: "Diet plans" },
-  { value: "4.9/5", label: "Average rating" },
-];
-
-export const sampleReviews = [
-  { name: "Aarav S.", city: "Mumbai", text: "Clear plans and videos I could follow after work. The weekly check-ins kept me honest." },
-  { name: "Neha K.", city: "Pune", text: "The PCOS plan finally felt practical. Food I already cook, just organised properly." },
-  { name: "Rohit M.", city: "Delhi", text: "Booking a call took a minute and the notes afterwards were really useful." },
-];
-
 export const faqs = [
   { q: "How do I get my plan after paying?", a: "Instantly. Your plan appears in your account right after payment and you can also download it as a PDF." },
   { q: "Which payment methods can I use?", a: "UPI, debit and credit cards, net banking and wallets, all through Razorpay." },

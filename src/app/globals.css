@@ -14,6 +14,7 @@
   --line-strong: rgb(7 28 55 / 0.16);
   --accent: #db4642; /* big text, icons, graphics, buttons */
   --accent-hover: #c0332f;
+  --success: #1a7f42; /* verified / positive marks */
   --accent-text: #c0332f; /* small text on this background */
   --on-accent: #ffffff;
   --ink: #071c37;
@@ -39,6 +40,7 @@
   --line-strong: rgb(255 255 255 / 0.18);
   --accent: #db4642;
   --accent-hover: #e5605c;
+  --success: #4cc47f;
   --accent-text: #ef7873;
   --ink: #ffffff;
   --panel: #0e2d54; /* a step lighter than the page so dark blocks still read as blocks */
