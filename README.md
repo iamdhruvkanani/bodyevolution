@@ -24,6 +24,7 @@ npm run build
 | Final call to action (words, buttons) | `src/content/final-cta.ts` |
 | Footer links, legal pages, payment and medical notes | `src/config/site.ts` (`footerGroups`, `legalRoutes`, `paymentNote`, `medicalNote`) |
 | Cart and checkout (coupons, consents, next steps) | `src/content/checkout.ts` (pricing rules: `src/lib/cart.ts`) |
+| Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (sample only; real data comes from the backend later). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
 | Hero words, goal buttons, trainer photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |

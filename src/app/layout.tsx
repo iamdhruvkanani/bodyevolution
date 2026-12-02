@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat, Tiro_Devanagari_Sanskrit } from "next/font/google";
-import { Footer } from "@/components/Footer";
 import { Splash } from "@/components/splash/Splash";
-import { Header } from "@/components/Header";
 import { getSiteUrl, siteConfig } from "@/config/site";
 import "./globals.css";
 import "./splash.css";
@@ -80,11 +78,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{".vw{clip-path:none!important}.vs-fade{opacity:1!important;transform:none!important}"}</style>
         </noscript>
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body>
         <Splash />
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );
