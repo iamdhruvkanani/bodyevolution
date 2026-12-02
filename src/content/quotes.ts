@@ -73,14 +73,6 @@ export const statements = {
 
 /** Tier 2: one quiet line next to each section label. null = none. */
 export const whispers = {
-  // "What do you want to change?": self-transformation
-  goals: {
-    sa: "उद्धरेदात्मनात्मानं नात्मानमवसादयेत्",
-    iast: "Uddhared ātmanātmānaṃ nātmānam avasādayet",
-    en: "Lift yourself by your own effort; do not let yourself sink.",
-    src: "Bhagavad Gītā 6.5",
-  },
-
   // Diet plans: food as the source of life
   plans: {
     sa: "अन्नं ब्रह्मेति व्यजानात्",

@@ -265,6 +265,42 @@ body {
     transform: scale(1.12);
   }
 
+  /* Goal tab: uppercase label sitting on a rule; the selected one carries a coral bar */
+  .goal-tab {
+    position: relative;
+    min-height: 3rem;
+    padding: 0 1.1rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .goal-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .goal-tab:hover {
+    color: var(--foreground);
+  }
+  .goal-tab[data-active="true"] {
+    color: var(--foreground);
+  }
+  .goal-tab[data-active="true"]::after,
+  .goal-tab:hover::after {
+    transform: scaleX(1);
+  }
+
   /* Quiet text link with an underline that wipes in on hover */
   .text-link {
     display: inline-flex;
@@ -754,6 +790,27 @@ body {
   .vs-fade {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* ------------------------------ plan cards ------------------------------ */
+.plan-in {
+  animation: plan-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes plan-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.plan-numeral {
+  /* A ghosted solid numeral: an outline would show the font's overlapping contours */
+  color: rgb(255 255 255 / 0.09);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-in {
     animation: none !important;
   }
 }

@@ -33,7 +33,7 @@ mid: {
 ## Tier 2: Whispers (one per section)
 One quiet line of Sanskrit next to the section label. **Hover it (or tap on a phone)** to see the translation, source and transliteration. Whispers only need `sa`, `en`, `src` (and optionally `iast`).
 
-Sections: `goals`, `plans`, `programs`, `howItWorks`, `transformations`, `membership`, `reviews`, `tools`, `faq`.
+Sections: `plans`, `programs`, `howItWorks`, `transformations`, `membership`, `reviews`, `tools`, `faq`.
 
 ## Change a quote
 Replace the text inside its entry in `quotes.ts`. Keep `sa` as real Devanagari text, not an image.

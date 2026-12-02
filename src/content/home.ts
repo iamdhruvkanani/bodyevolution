@@ -10,19 +10,6 @@ export const sampleStats = [
   { value: "4.9/5", label: "Average rating" },
 ];
 
-export const goals = [
-  { title: "Fat loss", body: "Sustainable calorie-smart plans that fit Indian food.", icon: "chart" },
-  { title: "Muscle gain", body: "High-protein plans paired with progressive training.", icon: "dumbbell" },
-  { title: "PCOS care", body: "Hormone-friendly eating built around your cycle.", icon: "heart" },
-  { title: "Diabetes-friendly", body: "Balanced, low-GI meals you can actually enjoy.", icon: "leaf" },
-] as const;
-
-export const samplePlans = [
-  { name: "12-Week Fat Loss", goal: "Fat loss", weeks: 12, diet: "Veg / Non-veg", price: 1999, was: 2999, tag: "Best seller" },
-  { name: "8-Week Lean Muscle", goal: "Muscle gain", weeks: 8, diet: "Non-veg", price: 1499, was: 1999, tag: "" },
-  { name: "PCOS Reset", goal: "PCOS", weeks: 8, diet: "Veg / Non-veg", price: 1799, was: 2499, tag: "New" },
-];
-
 export const samplePrograms = [
   { name: "Home Starter", level: "Beginner", where: "Home", weeks: 6, equipment: "No equipment" },
   { name: "Strength Builder", level: "Intermediate", where: "Gym", weeks: 8, equipment: "Gym" },

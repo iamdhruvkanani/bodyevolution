@@ -7,6 +7,8 @@
  * "Example" on screen) and the proof line lists product facts only. Add real
  * ratings or client counts here once they are real.
  */
+import type { GoalId } from "@/content/plans";
+
 export const hero = {
   // Small line above the headline: what we sell, in three words each
   eyebrow: ["Diet plans", "Workout videos", "1:1 coaching"],
@@ -25,14 +27,14 @@ export const hero = {
   subline:
     "Expert-led diet plans, follow-along workout videos and one-to-one coaching, made for real life in India. Start in minutes, right from your phone.",
 
-  // "I want to..." buttons. They link to the plans pages (filters come in Phase 1).
+  // "I want to..." buttons. They select that goal in the "Find your plan" section and scroll to it.
   goalsLabel: "I want to",
-  goals: [
-    { label: "Lose fat", href: "/diet-plans?goal=fat-loss", icon: "chart" },
-    { label: "Build muscle", href: "/diet-plans?goal=muscle-gain", icon: "dumbbell" },
-    { label: "Manage PCOS", href: "/diet-plans?goal=pcos", icon: "heart" },
-    { label: "Diabetes care", href: "/diet-plans?goal=diabetes", icon: "leaf" },
-  ],
+  goals: ([
+    { label: "Lose fat", goal: "fat-loss", icon: "chart" },
+    { label: "Build muscle", goal: "muscle-gain", icon: "dumbbell" },
+    { label: "Manage PCOS", goal: "pcos", icon: "heart" },
+    { label: "Diabetes care", goal: "diabetes", icon: "leaf" },
+  ] as { label: string; goal: GoalId; icon: string }[]),
 
   primary: { label: "Explore plans", href: "/#plans" },
   secondary: { label: "Book a consultation", href: "/book-consultation" },

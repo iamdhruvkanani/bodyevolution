@@ -111,7 +111,7 @@ export function Header() {
       >
         <div className="container-page flex h-16 !max-w-[80rem] items-center xl:h-20">
           <Link href="/" aria-label="Body Evolution home" onClick={closeMenu} className="shrink-0">
-            <Logo className="h-7 w-auto xl:h-8" id="hl-header" />
+            <Logo className="h-6 w-auto min-[360px]:h-7 xl:h-8" id="hl-header" />
           </Link>
 
           {/* Desktop navigation */}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { GoalLink } from "@/components/home/plans/GoalLink";
 import { HeroVisual } from "@/components/home/hero/HeroVisual";
 import { ArrowRight, Chart, Check, Dumbbell, Heart, Leaf, Phone, Shield } from "@/components/ui/Icons";
 import { hero } from "@/content/hero";
@@ -61,10 +62,10 @@ export function Hero() {
                 const Icon = goalIcons[g.icon as keyof typeof goalIcons];
                 return (
                   <li key={g.label}>
-                    <Link href={g.href} className="chip">
+                    <GoalLink goal={g.goal} className="chip">
                       <Icon width={16} height={16} />
                       {g.label}
-                    </Link>
+                    </GoalLink>
                   </li>
                 );
               })}
