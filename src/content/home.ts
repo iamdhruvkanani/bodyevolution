@@ -16,20 +16,6 @@ export const sampleTransformations = [
   { name: "Client C", result: "-9 kg and regular cycles", note: "PCOS Reset" },
 ];
 
-export const sampleMemberships = [
-  { name: "Monthly", price: 999, per: "month", note: "Cancel anytime", featured: false },
-  { name: "Quarterly", price: 2499, per: "3 months", note: "Save 17%", featured: true },
-  { name: "Yearly", price: 7999, per: "year", note: "Save 33%", featured: false },
-];
-
-export const membershipBenefits = [
-  "Full workout video library",
-  "New content every month",
-  "Member-only diet plans",
-  "Weekly progress check-ins",
-  "Priority support",
-];
-
 export const sampleReviews = [
   { name: "Aarav S.", city: "Mumbai", text: "Clear plans and videos I could follow after work. The weekly check-ins kept me honest." },
   { name: "Neha K.", city: "Pune", text: "The PCOS plan finally felt practical. Food I already cook, just organised properly." },

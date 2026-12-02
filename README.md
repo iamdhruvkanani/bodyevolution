@@ -14,6 +14,7 @@ npm run build
 | Brand name, contact, social links, navigation | `src/config/site.ts` |
 | Diet plans (cards, prices, sample days, bundle) | `src/content/plans.ts` |
 | Workout programs (cards, levels, week strips, prices) | `src/content/programs.ts` |
+| Membership (plans, perks, trial, notes) | `src/content/membership.ts` |
 | Hero words, goal buttons, trainer photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |

@@ -3,7 +3,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { Hero } from "@/components/home/Hero";
 import { PlansSection } from "@/components/home/PlansSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { MembershipTeaser } from "@/components/home/MembershipTeaser";
+import { MembershipSection } from "@/components/home/MembershipSection";
 import { ProgramsSection } from "@/components/home/ProgramsSection";
 import { StatsBand } from "@/components/home/StatsBand";
 import { Testimonials } from "@/components/home/Testimonials";
@@ -24,7 +24,7 @@ export default function Home() {
       <HowItWorks />
       <VerseStatement verse={statements.mid} tone="panel" />
       <Transformations />
-      <MembershipTeaser />
+      <MembershipSection />
       <Testimonials />
       <ToolsTeaser />
       <Faq />
