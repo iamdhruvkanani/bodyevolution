@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { liveNavItems, siteConfig } from "@/config/site";
+import { navItems, siteConfig } from "@/config/site";
 
 export function Footer() {
   const { contactEmail, social } = siteConfig;
@@ -17,7 +17,7 @@ export function Footer() {
         <nav aria-label="Footer">
           <h2 className="eyebrow">Explore</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {liveNavItems.map((item) => (
+            {navItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-muted hover:text-foreground">
                   {item.label}

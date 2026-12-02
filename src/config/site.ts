@@ -10,6 +10,8 @@ export const siteConfig = {
 
   copyrightYear: 2026,
 
+  announcement: "Instant access after payment · UPI, cards & net banking",
+
   contactEmail: "", // e.g. "hello@yourdomain.com"
   whatsapp: "", // international format without +, e.g. "919876543210"
   social: {
@@ -19,23 +21,41 @@ export const siteConfig = {
 };
 
 /**
- * Public navigation. A page is only linked once `live` is true, so the menu
- * never points at a page that does not exist yet. The `phase` matches
- * docs/PLAN.md.
+ * Public navigation. `group` decides where an item sits in the header
+ * ("primary" = visible links, "more" = dropdown). `live` is false until the
+ * real page exists; those routes show a "being designed" placeholder
+ * (src/app/[slug]/page.tsx) and are kept out of the sitemap.
+ * `phase` matches docs/PLAN.md.
  */
 export const navItems = [
-  { label: "Home", href: "/", live: true, phase: 0 },
-  { label: "Diet Plans", href: "/diet-plans", live: false, phase: 1 },
-  { label: "Workout Programs", href: "/workout-programs", live: false, phase: 1 },
-  { label: "Membership", href: "/membership", live: false, phase: 1 },
-  { label: "Consultation", href: "/book-consultation", live: false, phase: 3 },
-  { label: "Transformations", href: "/transformations", live: false, phase: 4 },
-  { label: "Blog", href: "/blog", live: false, phase: 4 },
-  { label: "About", href: "/about", live: false, phase: 4 },
-  { label: "Contact", href: "/contact", live: false, phase: 4 },
+  { label: "Diet Plans", href: "/diet-plans", group: "primary", live: false, phase: 1, hint: "Ready-made plans for every goal" },
+  { label: "Workout Programs", href: "/workout-programs", group: "primary", live: false, phase: 1, hint: "Follow-along video programs" },
+  { label: "Membership", href: "/membership", group: "primary", live: false, phase: 1, hint: "Full library, every month" },
+  { label: "Consultation", href: "/book-consultation", group: "primary", live: false, phase: 3, hint: "Book a 1:1 video session" },
+  { label: "Transformations", href: "/transformations", group: "more", live: false, phase: 4, hint: "Real client results" },
+  { label: "Free Tools", href: "/free-tools", group: "more", live: false, phase: 4, hint: "BMI, calorie and protein calculators" },
+  { label: "Blog", href: "/blog", group: "more", live: false, phase: 4, hint: "Nutrition and fitness articles" },
+  { label: "About", href: "/about", group: "more", live: false, phase: 4, hint: "Our story and qualifications" },
+  { label: "Contact", href: "/contact", group: "more", live: false, phase: 4, hint: "Questions? Talk to us" },
 ] as const;
 
-export const liveNavItems = navItems.filter((item) => item.live);
+export const primaryNav = navItems.filter((i) => i.group === "primary");
+export const moreNav = navItems.filter((i) => i.group === "more");
+
+/** Account pages reached from header icons (Phase 1). */
+export const utilityRoutes = [
+  { label: "Log in", href: "/login", live: false },
+  { label: "Cart", href: "/cart", live: false },
+] as const;
+
+/** Routes that exist in the real site map but are not built yet. */
+export const placeholderRoutes = [
+  ...navItems.filter((i) => !i.live),
+  ...utilityRoutes.filter((i) => !i.live),
+];
+
+/** Home is always live; the rest join the sitemap once `live` is true. */
+export const liveNavItems = [{ label: "Home", href: "/" }, ...navItems.filter((i) => i.live)];
 
 /**
  * Canonical site URL used for social previews and the sitemap.

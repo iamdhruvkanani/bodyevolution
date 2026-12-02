@@ -17,6 +17,9 @@
   --accent-text: #c0332f; /* small text on this background */
   --on-accent: #ffffff;
   --ink: #071c37;
+  --logo-ink: #071c37; /* splash + logo drawings */
+  --glow-1: rgb(219 70 66 / 0.12);
+  --glow-2: rgb(219 70 66 / 0.06);
   --shadow: 0 1px 2px rgb(7 28 55 / 0.05), 0 12px 32px -12px rgb(7 28 55 / 0.18);
 }
 
@@ -32,6 +35,9 @@
   --accent-hover: #e5605c;
   --accent-text: #ef7873;
   --ink: #ffffff;
+  --logo-ink: #ffffff;
+  --glow-1: rgb(219 70 66 / 0.2);
+  --glow-2: rgb(255 255 255 / 0.04);
   --shadow: none;
   color-scheme: dark;
 }
@@ -85,6 +91,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .splash {
+    display: none; /* no animated splash for people who prefer reduced motion */
   }
   * {
     animation-duration: 0.01ms !important;
