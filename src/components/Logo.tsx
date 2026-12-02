@@ -26,9 +26,25 @@ function MaskShapes() {
 }
 
 /**
+ * One piece of ink: the solid shape (fades in) plus a copy of its outline that
+ * traces itself first, so the logo looks written out. `at` = when tracing
+ * starts (s, after --logo-delay), `dur` = how long the trace takes.
+ */
+function Ink({ d, at, dur, kind }: { d: string; at: number; dur: number; kind: "mark" | "letter" | "tag" }) {
+  const style = { ["--d" as string]: `${at}s`, ["--dur" as string]: `${dur}s` };
+  return (
+    <>
+      <path className={`lg-ink lg-fill lg-fill--${kind}`} style={style} d={d} />
+      <path className={`lg-draw lg-draw--${kind}`} style={style} d={d} pathLength={1} />
+    </>
+  );
+}
+
+/**
  * The Body Evolution logo as inline SVG so its parts can animate:
- *  - entrance (after the splash, see --logo-delay): bricks slide in, the B
- *    fades in, letters rise
+ *  - entrance (after the splash, see --logo-delay): it is written out. The
+ *    B, every letter and the tagline trace their outline, then fill in, and
+ *    the coral bricks build up one by one
  *  - then it keeps going on a 4s loop: the bricks do a wave, like reps, and
  *    a light sweep crosses the logo. Reduced-motion users get a still logo.
  * Colours follow the theme (--logo-ink, --accent). `id` must be unique per
@@ -58,12 +74,12 @@ export function Logo({ className = "", id = "hl" }: { className?: string; id?: s
         </g>
       ))}
 
-      <path className="lg-ink lg-mark" d={HLOGO_MARK} />
+      <Ink kind="mark" d={HLOGO_MARK} at={0} dur={0.9} />
       {HLOGO_WORDMARK.map((d, i) => (
-        <path key={i} className="lg-ink lg-letter" style={{ ["--i" as string]: i }} d={d} />
+        <Ink key={i} kind="letter" d={d} at={0.8 + i * 0.07} dur={0.6} />
       ))}
       {HLOGO_TAGLINE.map((d, i) => (
-        <path key={i} className="lg-ink lg-tag" style={{ ["--i" as string]: i }} d={d} />
+        <Ink key={i} kind="tag" d={d} at={1.9 + i * 0.03} dur={0.45} />
       ))}
 
       <g mask={`url(#${maskId})`}>

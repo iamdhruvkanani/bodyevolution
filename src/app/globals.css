@@ -476,14 +476,38 @@ body {
 }
 
 /* ------------------------------ animated header logo ------------------------------ */
-/* Entrance (after the splash), then it keeps moving: the five bricks do a wave
-   like reps, and a light sweep crosses the logo. One 4.5s loop, forever. */
+/* Entrance (after the splash): the logo is written out. Then it keeps moving: the five bricks do a wave
+   like reps, and a light sweep crosses the logo. One 4s loop, forever. */
 .alogo {
   display: block;
   overflow: visible;
 }
 .alogo .lg-ink {
   fill: var(--logo-ink);
+}
+/* Written out: outlines trace themselves, then the solid shape fades in over them */
+.alogo .lg-fill {
+  opacity: 0;
+  animation: lg-fade 0.4s ease calc(var(--logo-delay) + var(--d) + var(--dur) - 0.3s) forwards;
+}
+.alogo .lg-draw {
+  fill: none;
+  stroke: var(--logo-ink);
+  stroke-width: 0.6px; /* user units: about 0.6 to 0.7 screen px at header size */
+  stroke-linejoin: round;
+  /* One dash the length of the path (pathLength=1) followed by a long gap, so
+     nothing shows at offset 1 and no end-point specks are left behind. */
+  stroke-dasharray: 1 10;
+  stroke-dashoffset: 1;
+  animation:
+    lg-draw var(--dur) cubic-bezier(0.65, 0, 0.35, 1) calc(var(--logo-delay) + var(--d)) forwards,
+    lg-fade-out 0.35s ease calc(var(--logo-delay) + var(--d) + var(--dur) - 0.05s) forwards;
+}
+.alogo .lg-draw--mark {
+  stroke-width: 1.1px;
+}
+.alogo .lg-draw--tag {
+  stroke-width: 0.4px;
 }
 .alogo .lg-brick {
   fill: var(--accent);
@@ -492,28 +516,14 @@ body {
   opacity: 0;
   transform: translateX(-10px) scaleX(0.2);
   animation: lg-brick 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)
-    calc(var(--logo-delay) + var(--i) * 0.09s) forwards;
-}
-.alogo .lg-mark {
-  opacity: 0;
-  animation: lg-fade 0.5s ease calc(var(--logo-delay) + 0.05s) forwards;
-}
-.alogo .lg-letter {
-  opacity: 0;
-  transform: translateY(6px);
-  animation: lg-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1)
-    calc(var(--logo-delay) + 0.35s + var(--i) * 0.035s) forwards;
-}
-.alogo .lg-tag {
-  opacity: 0;
-  animation: lg-fade 0.5s ease calc(var(--logo-delay) + 0.9s + var(--i) * 0.02s) forwards;
+    calc(var(--logo-delay) + 0.75s + var(--i) * 0.1s) forwards;
 }
 .alogo .lg-wave {
-  animation: lg-wave 4s ease-in-out calc(var(--logo-delay) + 1.8s + var(--i) * 0.12s) infinite;
+  animation: lg-wave 4s ease-in-out calc(var(--logo-delay) + 3.6s + var(--i) * 0.12s) infinite;
 }
 .alogo .lg-shine {
   transform: skewX(-20deg);
-  animation: lg-shine 4s ease-in-out calc(var(--logo-delay) + 1.8s) infinite;
+  animation: lg-shine 4s ease-in-out calc(var(--logo-delay) + 3.6s) infinite;
 }
 @keyframes lg-brick {
   to {
@@ -526,10 +536,14 @@ body {
     opacity: 1;
   }
 }
-@keyframes lg-rise {
+@keyframes lg-draw {
   to {
-    opacity: 1;
-    transform: none;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lg-fade-out {
+  to {
+    opacity: 0;
   }
 }
 @keyframes lg-wave {
