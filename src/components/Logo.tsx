@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import {
   HLOGO_BRICKS,
@@ -40,23 +43,58 @@ function Ink({ d, at, dur, kind }: { d: string; at: number; dur: number; kind: "
   );
 }
 
+/** Length of one full cycle (s), counted from when the writing starts. */
+const CYCLE = 8;
+/** The logo fades out this long before the next cycle begins. */
+const FADE_OUT = 0.7;
+
 /**
- * The Body Evolution logo as inline SVG so its parts can animate:
- *  - entrance (after the splash, see --logo-delay): it is written out. The
- *    B, every letter and the tagline trace their outline, then fill in, and
- *    the coral bricks build up one by one
- *  - then it keeps going on a 4s loop: the bricks do a wave, like reps, and
- *    a light sweep crosses the logo. Reduced-motion users get a still logo.
- * Colours follow the theme (--logo-ink, --accent). `id` must be unique per
- * instance on a page.
+ * The Body Evolution logo as inline SVG so its parts can animate. It plays one
+ * cycle, then repeats forever (CYCLE seconds):
+ *  1. written out: the B, every letter and the tagline trace their outline,
+ *     then fill in; the coral bricks build up one by one
+ *  2. the bricks do a wave, like reps, and a light sweep crosses the logo
+ *  3. it holds for a moment, fades out, and is written out again
+ * The first cycle waits for the splash (--logo-delay). Each repeat remounts the
+ * SVG so every one-shot CSS animation in globals.css restarts. Reduced-motion
+ * users get a still, finished logo. Colours follow the theme (--logo-ink,
+ * --accent). `id` must be unique per instance on a page.
  */
 export function Logo({ className = "", id = "hl" }: { className?: string; id?: string }) {
   const label = `${siteConfig.name}: ${siteConfig.tagline}`;
   const maskId = `${id}-mask`;
   const gradId = `${id}-grad`;
+  const [cycle, setCycle] = useState(0);
+  const [out, setOut] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // First cycle starts after the splash; later cycles start immediately.
+    const delay =
+      cycle === 0
+        ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--logo-delay")) || 0
+        : 0;
+    const fade = setTimeout(() => setOut(true), (delay + CYCLE - FADE_OUT) * 1000);
+    const next = setTimeout(() => {
+      setOut(false);
+      setCycle((c) => c + 1);
+    }, (delay + CYCLE) * 1000);
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(next);
+    };
+  }, [cycle]);
 
   return (
-    <svg className={`alogo ${className}`} viewBox={HLOGO_VIEWBOX} role="img" aria-label={label} focusable="false">
+    <svg
+      key={cycle}
+      className={`alogo ${out ? "alogo--out" : ""} ${className}`}
+      style={cycle > 0 ? ({ ["--logo-delay" as string]: "0s" } as React.CSSProperties) : undefined}
+      viewBox={HLOGO_VIEWBOX}
+      role="img"
+      aria-label={label}
+      focusable="false"
+    >
       <defs>
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="180.86" height="30.82">
           <MaskShapes />

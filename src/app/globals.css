@@ -477,10 +477,15 @@ body {
 
 /* ------------------------------ animated header logo ------------------------------ */
 /* Entrance (after the splash): the logo is written out. Then it keeps moving: the five bricks do a wave
-   like reps, and a light sweep crosses the logo. One 4s loop, forever. */
+   like reps and a light sweep crosses the logo. Logo.tsx replays the whole thing
+   every 8s (fade out, remount, write again). */
 .alogo {
   display: block;
   overflow: visible;
+  transition: opacity 0.6s ease;
+}
+.alogo--out {
+  opacity: 0;
 }
 .alogo .lg-ink {
   fill: var(--logo-ink);
@@ -518,12 +523,13 @@ body {
   animation: lg-brick 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)
     calc(var(--logo-delay) + 0.75s + var(--i) * 0.1s) forwards;
 }
+/* Wave and shine play once per cycle, after the writing is done (Logo.tsx repeats the cycle) */
 .alogo .lg-wave {
-  animation: lg-wave 4s ease-in-out calc(var(--logo-delay) + 3.6s + var(--i) * 0.12s) infinite;
+  animation: lg-wave 1.2s ease-in-out calc(var(--logo-delay) + 4s + var(--i) * 0.12s) both;
 }
 .alogo .lg-shine {
   transform: skewX(-20deg);
-  animation: lg-shine 4s ease-in-out calc(var(--logo-delay) + 3.6s) infinite;
+  animation: lg-shine 1.3s ease-in-out calc(var(--logo-delay) + 4.6s) both;
 }
 @keyframes lg-brick {
   to {
@@ -550,24 +556,21 @@ body {
   0% {
     transform: none;
   }
-  9% {
+  35% {
     transform: translateX(4.6px);
   }
-  18% {
+  70% {
     transform: translateX(-0.8px);
   }
-  26%,
   100% {
     transform: none;
   }
 }
 @keyframes lg-shine {
-  0%,
-  30% {
+  from {
     transform: translateX(0) skewX(-20deg);
   }
-  62%,
-  100% {
+  to {
     transform: translateX(260px) skewX(-20deg);
   }
 }
