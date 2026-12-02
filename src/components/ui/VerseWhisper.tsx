@@ -6,7 +6,11 @@ import type { Verse } from "@/content/quotes";
 /**
  * Tier 2: a single quiet line of Sanskrit next to a section label. Hover (mouse)
  * or tap/click/Enter shows the translation, source and transliteration in a
- * small card. Click again, press Escape or click elsewhere to close it.
+ * small card. Click again, press Escape or tap elsewhere to close it.
+ *
+ * The card is positioned against the nearest positioned ancestor (the heading
+ * row in SectionHeading), not against the button. That keeps it inside the
+ * row's width, so on a phone it can never run off the edge of the screen.
  */
 export function VerseWhisper({ verse, invert = false }: { verse: Verse; invert?: boolean }) {
   const [hover, setHover] = useState(false);
@@ -17,14 +21,14 @@ export function VerseWhisper({ verse, invert = false }: { verse: Verse; invert?:
 
   useEffect(() => {
     if (!pinned) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setPinned(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPinned(false);
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [pinned]);
@@ -32,7 +36,7 @@ export function VerseWhisper({ verse, invert = false }: { verse: Verse; invert?:
   return (
     <span
       ref={ref}
-      className="relative inline-flex"
+      className="inline-flex"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHover(false)}
     >
@@ -53,7 +57,7 @@ export function VerseWhisper({ verse, invert = false }: { verse: Verse; invert?:
         <span
           id={cardId}
           role="note"
-          className="animate-pop-in absolute left-0 top-full z-30 mt-3 block w-[min(22rem,calc(100vw-2.5rem))] rounded-xl border border-line-strong bg-background p-4 text-left text-foreground shadow-[0_20px_40px_-16px_rgb(7_28_55/0.4)]"
+          className="animate-pop-in absolute left-0 top-full z-30 mt-3 block w-[min(22rem,100%)] rounded-xl border border-line-strong bg-background p-4 text-left text-foreground shadow-[0_20px_40px_-16px_rgb(7_28_55/0.4)]"
         >
           <span className="block text-sm leading-relaxed">{verse.en}</span>
           <span className="mt-2 block text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-accent-text">{verse.src}</span>

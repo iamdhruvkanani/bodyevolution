@@ -21,7 +21,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${align === "center" ? "justify-center" : ""}`}>
+      <div className={`relative flex flex-wrap items-center gap-x-3 gap-y-1 ${align === "center" ? "justify-center" : ""}`}>
         <p className={`eyebrow ${invert ? "!text-[#ef7873]" : ""}`}>{eyebrow}</p>
         {verse && (
           <>
