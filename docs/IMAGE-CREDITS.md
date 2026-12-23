@@ -21,7 +21,7 @@ The photos in `public/images/stock/` are **temporary stock photos from [Pexels](
 | `program-calisthenics-pro.jpg` | Calisthenics Pro thumbnail | [13993541](https://www.pexels.com/photo/a-man-doing-pull-ups-at-the-park-13993541/) | see Pexels page |
 
 ## Not done on purpose
-The Transformations before/after photos are **not** filled with stock photos. Putting stock models next to made-up names, quotes and weight-loss numbers would present real people in an invented client story. Those photos must come from real clients who have given written permission (see `docs/` and `src/content/transformations.ts`).
+The Transformations before/after photos are **not** filled with stock photos. Putting stock models next to made-up names, quotes and weight-loss numbers would present real people in an invented client story. Those photos must come from real clients who have given written permission (add them in `src/content/client-results.ts`).
 
 ## How to replace a photo
-Put your file in `public/images/` and change the path in the matching content file: `src/content/plans.ts`, `src/content/programs.ts` or `src/content/hero.ts`. Set `photoPosition` (for example `"50% 30%"`) to choose which part stays in view when the photo is cropped.
+Put your file in `public/images/` and change the path in the matching content file: `src/content/plans.ts`, `src/content/programs.ts`, `src/content/home.ts` (Home page hero) or `src/content/hero.ts` (original Home page). Set `photoPosition` (for example `"50% 30%"`) to choose which part stays in view when the photo is cropped.

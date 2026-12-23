@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LevelBricks } from "@/components/home/programs/LevelBricks";
 import { Calendar, Chart, Check, Heart, Leaf, Play, Shield } from "@/components/ui/Icons";
+import { features } from "@/config/features";
 import { benefits, billingFootnote, billingSteps, monthlyPrice, perMonth, tiers } from "@/content/membership";
 import { programs } from "@/content/programs";
 
@@ -25,6 +26,13 @@ export function BenefitsGrid() {
           </li>
         );
       })}
+      {benefits.length % 3 === 2 && (
+        <li className="flex flex-col rounded-2xl bg-panel p-6 text-white">
+          <h3 className="font-display text-lg font-extrabold">Want a plan made for you?</h3>
+          <p className="mt-2 text-sm leading-relaxed text-white/75">Membership is the video library. For food and training written around your body, talk to your coach.</p>
+          <span className="mt-auto pt-5"><Link href="/book-consultation" className="btn-brick !min-h-11">Book a consultation</Link></span>
+        </li>
+      )}
     </ul>
   );
 }
@@ -73,7 +81,7 @@ export function ValueCompare() {
           <span className="font-display text-5xl font-extrabold leading-none">{rupee(yearly.price)}</span>
           <span className="text-sm font-semibold text-white/85">for a year · {rupee(perMonth(yearly))} / month</span>
         </p>
-        <p className="mt-3 text-sm">Every program and every new one we add, plus member-only plans.{saved > 0 ? ` You keep ${rupee(saved)}.` : ""}</p>
+        <p className="mt-3 text-sm">Every program and every new one we add{features.dietPlans ? ", plus member-only plans" : ""}.{saved > 0 ? ` You keep ${rupee(saved)}.` : ""}</p>
       </div>
       <p className="text-xs leading-relaxed text-muted md:col-span-3">
         Just want to try it? {quarterly.name} is {rupee(quarterly.price)} for three months, and Monthly is {rupee(monthlyPrice())}. Prices shown are sample figures.

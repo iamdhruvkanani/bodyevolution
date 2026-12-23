@@ -8,6 +8,9 @@
  *  - Calories: Mifflin-St Jeor equation for resting energy (BMR), multiplied by an
  *    activity factor for daily needs.
  *  - Protein: grams per kg of body weight by goal.
+ *  - Macros: the calorie target above, split into protein (by body weight and
+ *    goal), fat (a share of calories) and carbs (whatever is left).
+ *    1 g protein = 4 kcal, 1 g carbs = 4 kcal, 1 g fat = 9 kcal.
  * These are estimates for healthy adults, not medical advice.
  */
 export type Sex = "male" | "female";
@@ -64,5 +67,30 @@ export const proteinRange = (kg: number, goal: CalorieGoal): [number, number] =>
   const r5 = (n: number) => Math.round(n / 5) * 5;
   return [r5(kg * lo), r5(kg * hi)];
 };
+
+/** Share of daily calories from fat, by eating style. All sit inside the usual 20 to 35% range. */
+export const SPLITS = [
+  { id: "balanced", label: "Balanced", hint: "25% fat", fat: 0.25 },
+  { id: "low-carb", label: "Lower carb", hint: "35% fat", fat: 0.35 },
+  { id: "high-carb", label: "Higher carb", hint: "20% fat", fat: 0.2 },
+] as const;
+export type SplitId = (typeof SPLITS)[number]["id"];
+
+/** One protein figure per goal, inside the range that proteinRange() shows */
+const PROTEIN_PER_KG: Record<CalorieGoal, number> = { maintain: 1.0, lose: 1.6, gain: 1.8 };
+/** Protein never takes more than this share of calories, so higher body weights still get a sensible split */
+const PROTEIN_MAX_SHARE = 0.35;
+
+export type Macro = { grams: number; share: number };
+export type Macros = { kcal: number; protein: Macro; carbs: Macro; fat: Macro };
+
+/** Split a daily calorie target into grams of protein, carbs and fat */
+export function macroSplit(kcal: number, kg: number, goal: CalorieGoal, split: SplitId): Macros {
+  const proteinKcal = Math.min(PROTEIN_PER_KG[goal] * kg * 4, PROTEIN_MAX_SHARE * kcal);
+  const fatKcal = SPLITS.find((s) => s.id === split)!.fat * kcal;
+  const carbsKcal = kcal - proteinKcal - fatKcal;
+  const macro = (energy: number, perGram: number): Macro => ({ grams: Math.round(energy / perGram), share: energy / kcal });
+  return { kcal, protein: macro(proteinKcal, 4), carbs: macro(carbsKcal, 4), fat: macro(fatKcal, 9) };
+}
 
 export const round = (n: number, step = 10) => Math.round(n / step) * step;

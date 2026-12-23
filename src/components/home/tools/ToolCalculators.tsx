@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { GoalLink } from "@/components/home/plans/GoalLink";
-import { ArrowRight, Chart, Dumbbell, Leaf } from "@/components/ui/Icons";
+import { MacroResult } from "@/components/tools/MacroResult";
+import { ArrowRight, Calculator, Chart, Dumbbell, Leaf } from "@/components/ui/Icons";
 import { bmiBands, bmiCaveat, disclaimer, goalOptions, privacyNote, toolList, type ToolId } from "@/content/tools";
 import {
-  ACTIVITY, LIMITS, bmi, bmiBand, bmr, calorieTarget, healthyRange, maintenanceCalories, proteinRange, round,
-  type ActivityId, type CalorieGoal, type Sex,
+  ACTIVITY, LIMITS, SPLITS, bmi, bmiBand, bmr, calorieTarget, healthyRange, macroSplit, maintenanceCalories, proteinRange, round,
+  type ActivityId, type CalorieGoal, type Sex, type SplitId,
 } from "@/lib/calculators";
 
-const icons = { chart: Chart, leaf: Leaf, dumbbell: Dumbbell };
+const icons = { chart: Chart, leaf: Leaf, dumbbell: Dumbbell, calculator: Calculator };
 const inputCls =
   "min-h-12 w-full rounded-[3px] border border-line-strong bg-background px-4 pr-12 text-base outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus-visible:outline-offset-0 aria-invalid:border-accent";
 
@@ -59,8 +60,21 @@ const Big = ({ children, unit }: { children: ReactNode; unit?: string }) => (
 
 const goalToPlan = { lose: "fat-loss", gain: "muscle-gain" } as const;
 
-function NextStep({ goal }: { goal: CalorieGoal | null }) {
+/** Where a result leads: to the plans on the page (first Home page) or to a consultation (everywhere else) */
+export type NextStepKind = "plans" | "consult";
+
+function NextStep({ goal, kind }: { goal: CalorieGoal | null; kind: NextStepKind }) {
   const cls = "btn-brick !min-h-12 w-full";
+  if (kind === "consult") {
+    return (
+      <div className="mt-6 border-t border-white/12 pt-5">
+        <Link href={goal && goal !== "maintain" ? `/book-consultation?goal=${goalToPlan[goal]}` : "/book-consultation"} className={cls}>
+          Turn this into a plan <ArrowRight width={16} height={16} />
+        </Link>
+        <p className="mt-2.5 text-center text-xs text-white/60">Talk it through with your coach on Google Meet.</p>
+      </div>
+    );
+  }
   return (
     <div className="mt-6 space-y-2.5 border-t border-white/12 pt-5">
       {goal && goal !== "maintain" ? (
@@ -99,18 +113,32 @@ function BmiScale({ value }: { value: number }) {
   );
 }
 
-export function ToolCalculators() {
-  const [tool, setTool] = useState<ToolId>("bmi");
+/**
+ * The calculators in one card. `tools` picks which ones are offered and
+ * `next` where a result leads.
+ */
+export function ToolCalculators({
+  tools = toolList,
+  initial = "bmi",
+  next = "plans",
+}: {
+  tools?: readonly { id: ToolId; label: string; icon: keyof typeof icons }[];
+  initial?: ToolId;
+  next?: NextStepKind;
+}) {
+  const [tool, setTool] = useState<ToolId>(initial);
   const [sex, setSex] = useState<Sex>("male");
   const [age, setAge] = useState("");
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [activity, setActivity] = useState<ActivityId>("light");
   const [goal, setGoal] = useState<CalorieGoal>("lose");
+  const [split, setSplit] = useState<SplitId>("balanced");
+  const full = tool === "calories" || tool === "macros"; // needs age, sex and activity too
 
   const a = num(age), h = num(height), w = num(weight);
   const okH = inRange(h, LIMITS.height), okW = inRange(w, LIMITS.weight), okA = inRange(a, LIMITS.age);
-  const ready = tool === "bmi" ? okH && okW : tool === "calories" ? okH && okW && okA : okW;
+  const ready = tool === "bmi" ? okH && okW : full ? okH && okW && okA : okW;
 
   const reset = () => { setAge(""); setHeight(""); setWeight(""); };
 
@@ -129,7 +157,15 @@ export function ToolCalculators() {
           <p className="mt-5 text-sm leading-relaxed text-white/80">{band.text}</p>
           <p className="mt-3 text-sm text-white/80">Healthy range for {h} cm: <strong className="text-white">{lo.toFixed(0)} to {hi.toFixed(0)} kg</strong>.</p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">{bmiCaveat}</p>
-          <NextStep goal={bmiBand(v) === "under" ? "gain" : bmiBand(v) === "healthy" ? "maintain" : "lose"} />
+          <NextStep kind={next} goal={bmiBand(v) === "under" ? "gain" : bmiBand(v) === "healthy" ? "maintain" : "lose"} />
+        </>
+      );
+    } else if (tool === "macros") {
+      const b = bmr(sex, w, h, a), m = maintenanceCalories(b, activity), t = calorieTarget(m, goal, sex);
+      result = (
+        <>
+          <MacroResult macros={macroSplit(round(t.target), w, goal, split)} goal={goal} resting={round(b)} maintenance={round(m)} floored={t.floored ? (sex === "male" ? "1,500" : "1,200") : null} />
+          <NextStep kind={next} goal={goal} />
         </>
       );
     } else if (tool === "calories") {
@@ -144,7 +180,7 @@ export function ToolCalculators() {
           </dl>
           {t.floored && <p className="mt-4 text-xs leading-relaxed text-[#f0a23a]">Your target is held at a safe minimum of {sex === "male" ? "1,500" : "1,200"} kcal. Eating less than that needs a doctor&apos;s guidance.</p>}
           <p className="mt-4 text-xs leading-relaxed text-white/50">A starting point, not a prescription. Track how you feel and how your weight changes over 2 to 3 weeks, then adjust.</p>
-          <NextStep goal={goal} />
+          <NextStep kind={next} goal={goal} />
         </>
       );
     } else {
@@ -155,7 +191,7 @@ export function ToolCalculators() {
           <div className="mt-3"><Big unit="g / day">{lo} to {hi}</Big></div>
           <p className="mt-5 text-sm leading-relaxed text-white/80">Spread over 3 to 4 meals, that is roughly <strong className="text-white">{Math.round(lo / 4)} to {Math.round(hi / 3)} g</strong> each. Dal, paneer, curd, eggs, chicken, fish and soya all count.</p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">If you have kidney problems, ask your doctor before raising protein.</p>
-          <NextStep goal={goal} />
+          <NextStep kind={next} goal={goal} />
         </>
       );
     }
@@ -164,12 +200,12 @@ export function ToolCalculators() {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
       {/* Tool switcher */}
-      <div role="tablist" aria-label="Choose a calculator" className="grid grid-cols-3 border-b border-line">
-        {toolList.map((t) => {
+      <div role="tablist" aria-label="Choose a calculator" className={`grid border-b border-line ${tools.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
+        {tools.map((t) => {
           const Icon = icons[t.icon]; const active = tool === t.id;
           return (
             <button key={t.id} id={`tool-tab-${t.id}`} role="tab" type="button" aria-selected={active} aria-controls="tool-panel" tabIndex={active ? 0 : -1} onClick={() => setTool(t.id)} className="goal-tab flex min-h-14 items-center justify-center gap-2 !px-2" data-active={active}>
-              <Icon width={17} height={17} className="text-accent" /> {t.label}
+              <Icon width={17} height={17} className={`text-accent ${tools.length === 4 ? "hidden sm:block" : ""}`} /> {t.label}
             </button>
           );
         })}
@@ -178,14 +214,15 @@ export function ToolCalculators() {
       <div id="tool-panel" role="tabpanel" aria-labelledby={`tool-tab-${tool}`} className="grid md:grid-cols-2">
         {/* Inputs */}
         <form onSubmit={(e) => e.preventDefault()} className="space-y-5 p-5 md:p-7" noValidate>
-          {tool === "calories" && <Choice<Sex> label="Sex" value={sex} onChange={setSex} options={[{ id: "male", label: "Male" }, { id: "female", label: "Female" }]} />}
+          {full && <Choice<Sex> label="Sex" value={sex} onChange={setSex} options={[{ id: "male", label: "Male" }, { id: "female", label: "Female" }]} />}
           <div className="grid grid-cols-2 gap-4">
             {tool !== "protein" && <Field id="t-height" label="Height" unit="cm" value={height} onChange={setHeight} limits={LIMITS.height} />}
             <Field id="t-weight" label="Weight" unit="kg" value={weight} onChange={setWeight} limits={LIMITS.weight} />
-            {tool === "calories" && <Field id="t-age" label="Age" unit="yrs" value={age} onChange={setAge} limits={LIMITS.age} />}
+            {full && <Field id="t-age" label="Age" unit="yrs" value={age} onChange={setAge} limits={LIMITS.age} />}
           </div>
-          {tool === "calories" && <Choice<ActivityId> label="Activity" value={activity} onChange={setActivity} options={ACTIVITY} />}
+          {full && <Choice<ActivityId> label="Activity" value={activity} onChange={setActivity} options={ACTIVITY} />}
           {tool !== "bmi" && <Choice<CalorieGoal> label="Your goal" value={goal} onChange={setGoal} options={goalOptions} cols="grid-cols-3" />}
+          {tool === "macros" && <Choice<SplitId> label="Eating style" value={split} onChange={setSplit} options={SPLITS} cols="grid-cols-3" />}
           <div className="flex items-center justify-between gap-3 pt-1">
             <p className="text-xs text-muted">{privacyNote}</p>
             {(age || height || weight) && <button type="button" onClick={reset} className="shrink-0 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline">Clear</button>}

@@ -8,6 +8,7 @@ import { Steps } from "@/components/cart/Steps";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { ArrowRight, Check, Download, Lock } from "@/components/ui/Icons";
 import { Bricks } from "@/components/ui/Bricks";
+import { features } from "@/config/features";
 import { bundle } from "@/content/plans";
 import { programs } from "@/content/programs";
 import { tiers } from "@/content/membership";
@@ -98,10 +99,10 @@ export function CartView() {
         <div className="mt-10 rounded-2xl border border-dashed border-line-strong p-10 text-center md:p-16">
           <Bricks />
           <p className="mt-5 font-display text-2xl font-extrabold">Your cart is empty.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted">Pick a diet plan, a workout program or a membership to get started. Everything is available the moment you pay.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">Pick a {features.dietPlans ? "diet plan, a " : ""}workout program or a membership to get started. Everything is available the moment you pay.</p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/diet-plans" className="btn-brick">Browse diet plans <ArrowRight width={16} height={16} /></Link>
-            <Link href="/workout-programs" className="btn-brick btn-brick--outline">Workout programs</Link>
+            {features.dietPlans && <Link href="/diet-plans" className="btn-brick">Browse diet plans <ArrowRight width={16} height={16} /></Link>}
+            <Link href="/workout-programs" className={features.dietPlans ? "btn-brick btn-brick--outline" : "btn-brick"}>Workout programs</Link>
             <Link href="/membership" className="text-link">Membership</Link>
           </div>
         </div>
@@ -137,7 +138,7 @@ export function CartView() {
               </div>
             )}
 
-            <Link href="/diet-plans" className="text-link mt-6">Keep shopping</Link>
+            <Link href={features.dietPlans ? "/diet-plans" : "/workout-programs"} className="text-link mt-6">Keep shopping</Link>
           </div>
 
           <div className="min-w-0 lg:sticky lg:top-28">
@@ -145,7 +146,7 @@ export function CartView() {
               <Link href="/checkout" className="btn-brick !min-h-14 w-full">Checkout <ArrowRight width={16} height={16} /></Link>
               <ul className="mt-5 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2.5"><Check width={16} height={16} className="shrink-0 text-accent" />Instant access after payment</li>
-                <li className="flex items-center gap-2.5"><Download width={16} height={16} className="shrink-0 text-accent" />Plans as an online view and a PDF</li>
+                {features.dietPlans && <li className="flex items-center gap-2.5"><Download width={16} height={16} className="shrink-0 text-accent" />Plans as an online view and a PDF</li>}
                 <li className="flex items-center gap-2.5"><Lock width={16} height={16} className="shrink-0 text-accent" />Secure checkout with Razorpay</li>
               </ul>
             </OrderSummary>

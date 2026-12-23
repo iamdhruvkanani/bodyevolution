@@ -9,6 +9,7 @@
  * per month and the saving against the monthly plan by itself.
  * Set `trial.enabled` to false to hide the free-trial line (it is optional).
  */
+import { features } from "@/config/features";
 export type Tier = {
   id: "monthly" | "quarterly" | "yearly";
   name: string;
@@ -59,7 +60,7 @@ export const tiers: Tier[] = [
 export const benefits = [
   { title: "Every workout program", body: "The full video library, week by week and day by day.", icon: "play" },
   { title: "New content every month", body: "Fresh workouts and member-only material added regularly.", icon: "calendar" },
-  { title: "Member-only diet plans", body: "Extra meal plans and recipes, free for members.", icon: "leaf" },
+  ...(features.dietPlans ? [{ title: "Member-only diet plans", body: "Extra meal plans and recipes, free for members.", icon: "leaf" } as const] : []),
   { title: "Weekly check-ins", body: "Log your week and get a reply from your coach.", icon: "chart" },
   { title: "Priority support", body: "Questions answered first, by chat.", icon: "heart" },
   { title: "Private progress tracking", body: "Weight, measurements and photos, visible only to you and your coach.", icon: "shield" },

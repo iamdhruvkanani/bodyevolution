@@ -6,16 +6,17 @@ import { BenefitsGrid, BillingSteps, H2, LibraryGrid, ValueCompare } from "@/com
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ArrowRight } from "@/components/ui/Icons";
-import { VerseWhisper } from "@/components/ui/VerseWhisper";
+import { VerseGhost } from "@/components/ui/VerseGhost";
+import { features } from "@/config/features";
 import { faqs } from "@/content/faq";
 import { perMonth, tiers } from "@/content/membership";
 import { programs } from "@/content/programs";
-import { whispers } from "@/content/quotes";
+import { statements } from "@/content/quotes";
 import { reviews } from "@/content/reviews";
 
 export const metadata: Metadata = {
   title: "Membership",
-  description: "One membership, every workout program. New content every month, member-only diet plans, weekly check-ins and priority support. Change or cancel any time.",
+  description: `One membership, every workout program. New content every month, ${features.dietPlans ? "member-only diet plans, " : ""}weekly check-ins and priority support. Change or cancel any time.`,
   alternates: { canonical: "/membership" },
 };
 
@@ -33,20 +34,17 @@ export default function MembershipPage() {
 
   return (
     <>
-      <section className="bg-surface">
-        <div className="container-page grid gap-10 py-12 md:py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+      <section className="relative overflow-hidden bg-surface">
+        <VerseGhost verse={statements.mid.sa} className="-bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
+        <div className="container-page relative grid gap-10 pb-24 pt-12 md:pb-32 md:pt-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
           <div>
             <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Membership" }]} />
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p className="eyebrow">Membership</p>
-              <i aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
-              <VerseWhisper verse={whispers.membership} />
-            </div>
+            <p className="eyebrow mt-6">Membership</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
               Everything, <span className="text-accent">every month.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
-              One membership, the whole library. Every workout program, new content every month, member-only diet plans and weekly check-ins with your coach. Change or cancel any time.
+              One membership, the whole library. Every workout program, new content every month{features.dietPlans ? ", member-only diet plans" : ""} and weekly check-ins with your coach. Change or cancel any time.
             </p>
           </div>
           <div>

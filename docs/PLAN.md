@@ -36,6 +36,11 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 - Member-only content and weekly unlock of program weeks
 
 ### Phase 3: Consultations and progress
+
+> **Built so far (screens only):** the consultation now comes first. `/book-consultation` asks the health and lifestyle questions, then a ₹500 deposit. Nothing is sent or charged yet.
+> To make it live, connect `bookConsultation()` in `src/lib/booking.ts` to the server: check the answers again, store them encrypted, create the Razorpay order, and when the payment webhook is verified create the Google Meet event and email the link.
+> Decide first: is the deposit refundable or taken off the plan price, how rescheduling works, and the coach's working hours. A lawyer should check the health data consent.
+
 - Session types, working hours, breaks and holidays, free-slot calendar
 - Pay-to-book, Google Meet link, reminders at 24h and 1h, reschedule rules
 - Health and lifestyle intake form; session notes and personalised plans per client

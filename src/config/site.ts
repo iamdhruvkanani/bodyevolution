@@ -1,3 +1,5 @@
+import { features } from "./features";
+
 /**
  * Single place for brand details and navigation.
  * Anything left empty ("") is simply not shown on the site.
@@ -5,8 +7,9 @@
 export const siteConfig = {
   name: "Body Evolution",
   tagline: "Lifestyle Changes",
-  description:
-    "Expert-led diet plans, workout video programs, memberships and online consultations, with every step of your transformation in one place.",
+  description: features.dietPlans
+    ? "Expert-led diet plans, workout video programs, memberships and online consultations, with every step of your transformation in one place."
+    : "One-to-one online coaching, workout video programs and memberships, with every step of your transformation in one place.",
 
   copyrightYear: 2026,
 
@@ -14,8 +17,10 @@ export const siteConfig = {
   paymentNote: "Secure checkout with Razorpay: UPI, cards, net banking and wallets.",
   medicalNote: "Plans and sessions are coaching guidance, not medical advice. If you have a medical condition, check with your doctor first.",
 
-  announcement: "Instant access after payment · UPI, cards & net banking",
-  announcementShort: "Instant access · UPI, cards & net banking",
+  // Before the consultation came first, this strip said:
+  // "Instant access after payment · UPI, cards & net banking" (short: "Instant access · UPI, cards & net banking")
+  announcement: "Talk to your coach first · 1:1 on Google Meet",
+  announcementShort: "Talk to your coach first · Google Meet",
 
   contactEmail: "", // e.g. "hello@yourdomain.com"
   whatsapp: "", // international format without +, e.g. "919876543210"
@@ -32,17 +37,20 @@ export const siteConfig = {
  * (src/app/[slug]/page.tsx) and are kept out of the sitemap.
  * `phase` matches docs/PLAN.md.
  */
-export const navItems = [
+const allNavItems = [
+  { label: "Consultation", href: "/book-consultation", group: "primary", live: true, phase: 3, hint: "Book a 1:1 video session" },
   { label: "Diet Plans", href: "/diet-plans", group: "primary", live: true, phase: 1, hint: "Ready-made plans for every goal" },
   { label: "Workout Programs", href: "/workout-programs", group: "primary", live: true, phase: 1, hint: "Follow-along video programs" },
   { label: "Membership", href: "/membership", group: "primary", live: true, phase: 1, hint: "Full library, every month" },
-  { label: "Consultation", href: "/book-consultation", group: "primary", live: false, phase: 3, hint: "Book a 1:1 video session" },
-  { label: "Transformations", href: "/transformations", group: "more", live: false, phase: 4, hint: "Real client results" },
-  { label: "Free Tools", href: "/free-tools", group: "more", live: false, phase: 4, hint: "BMI, calorie and protein calculators" },
+  { label: "Results", href: "/transformations", group: "primary", live: true, phase: 4, hint: "Real client results" },
+  { label: "Free Tools", href: "/free-tools", group: "more", live: true, phase: 4, hint: "Macro, calorie, BMI and protein calculators" },
   { label: "Blog", href: "/blog", group: "more", live: false, phase: 4, hint: "Nutrition and fitness articles" },
-  { label: "About", href: "/about", group: "more", live: false, phase: 4, hint: "Our story and qualifications" },
-  { label: "Contact", href: "/contact", group: "more", live: false, phase: 4, hint: "Questions? Talk to us" },
+  { label: "About", href: "/about", group: "more", live: true, phase: 4, hint: "Our story and qualifications" },
+  { label: "Contact", href: "/contact", group: "more", live: true, phase: 4, hint: "Questions? Talk to us" },
 ] as const;
+
+/** What is actually shown: diet plans drop out while they are switched off in features.ts */
+export const navItems = allNavItems.filter((i) => features.dietPlans || i.href !== "/diet-plans");
 
 export const primaryNav = navItems.filter((i) => i.group === "primary");
 export const moreNav = navItems.filter((i) => i.group === "more");
@@ -71,11 +79,11 @@ export const placeholderRoutes = [
   ...legalRoutes.filter((i) => !i.live),
 ];
 
-const hrefs = (list: readonly string[]) => list.map((h) => navItems.find((i) => i.href === h)!);
+const hrefs = (list: readonly string[]) => list.flatMap((h) => navItems.filter((i) => i.href === h));
 
 /** The three link groups in the footer */
 export const footerGroups = [
-  { title: "Shop", links: hrefs(["/diet-plans", "/workout-programs", "/membership", "/book-consultation"]).map((i) => ({ label: i.label, href: i.href })) },
+  { title: "Start", links: hrefs(["/book-consultation", "/diet-plans", "/workout-programs", "/membership"]).map((i) => ({ label: i.label, href: i.href })) },
   { title: "Company", links: hrefs(["/about", "/transformations", "/free-tools", "/blog", "/contact"]).map((i) => ({ label: i.label, href: i.href })) },
   { title: "Help", links: [{ label: "FAQ", href: "/#faq" }, { label: "Log in", href: "/login" }, { label: "Cart", href: "/cart" }] },
 ];

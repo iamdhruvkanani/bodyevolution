@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Card, DashHeading, Skeleton } from "@/components/dashboard/ui";
 import { ArrowRight, Download } from "@/components/ui/Icons";
+import { features } from "@/config/features";
 import { orders, owned } from "@/content/demo-client";
 import { tiers } from "@/content/membership";
 import { addDays, fmtDate } from "@/lib/demo";
@@ -62,7 +63,7 @@ export function BillingView() {
         <Card>
           <h2 className="font-display text-lg font-extrabold">Included in your membership</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {["Every workout program", "New content every month", "Member-only diet plans", "Weekly check-ins", "Priority support"].map((t) => <li key={t} className="flex items-center gap-2.5"><span aria-hidden="true" className="size-1.5 shrink-0 rounded-[1px] bg-accent" />{t}</li>)}
+            {["Every workout program", "New content every month", ...(features.dietPlans ? ["Member-only diet plans"] : []), "Weekly check-ins", "Priority support"].map((t) => <li key={t} className="flex items-center gap-2.5"><span aria-hidden="true" className="size-1.5 shrink-0 rounded-[1px] bg-accent" />{t}</li>)}
           </ul>
         </Card>
       </div>

@@ -58,6 +58,7 @@ const subscribe = (cb: () => void) => {
 export const useCart = (): CartState => useSyncExternalStore(subscribe, read, () => EMPTY);
 
 export function addItem(item: CartItem) {
+  if (!resolve(item)) return; // unknown, or not on sale right now
   const { items, coupon } = read();
   let next = items.filter((i) => itemKey(i) !== itemKey(item));
   if (item.kind === "membership") next = next.filter((i) => i.kind !== "membership"); // only one membership

@@ -867,3 +867,25 @@ body {
     grid-template-rows 0.35s cubic-bezier(0.7, 0, 0.2, 1),
     visibility 0s;
 }
+
+/* ------------------------------ verse ghost (one faint verse behind a section) ------------------------------ */
+.verse-ghost {
+  --vg: color-mix(in srgb, var(--foreground) 7%, transparent);
+  font-family: var(--font-sanskrit);
+  font-size: var(--vg-size, clamp(3.5rem, 8.6vw, 8rem));
+  line-height: 1.5; /* room for the marks above and below the line */
+  white-space: nowrap;
+  color: var(--vg);
+}
+.verse-ghost::before {
+  content: attr(data-t);
+}
+:root[data-theme="dark"] .verse-ghost {
+  --vg: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+:root[data-theme] .verse-ghost[data-tone="onDark"] {
+  --vg: rgb(255 255 255 / 0.075);
+}
+:root[data-theme] .verse-ghost[data-tone="onAccent"] {
+  --vg: rgb(255 255 255 / 0.14);
+}

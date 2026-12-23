@@ -11,6 +11,7 @@
  *  4. A coupon takes a percentage off what is left.
  * The server must repeat all of this when payments go live.
  */
+import { features } from "@/config/features";
 import { coupons } from "@/content/checkout";
 import { tiers } from "@/content/membership";
 import { bundle, plans } from "@/content/plans";
@@ -41,6 +42,7 @@ export const itemKey = (i: CartItem) => `${i.kind}:${i.id}`;
 /** Turn a stored item into a displayable line, or null if it no longer exists */
 export function resolve(item: CartItem): Omit<Line, "included"> | null {
   if (item.kind === "plan") {
+    if (!features.dietPlans) return null; // not on sale: see src/config/features.ts
     const p = plans.find((x) => x.id === item.id);
     if (!p) return null;
     const diet = p.diet.includes(item.diet) ? item.diet : p.diet[0];

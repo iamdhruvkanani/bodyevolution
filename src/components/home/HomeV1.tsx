@@ -15,7 +15,7 @@ import { statements } from "@/content/quotes";
 /**
  * THE ORIGINAL HOME PAGE, kept so it can be brought back at any time.
  * See it at /design/home-v1. To make it the Home page again, set
- * `homeVersion: "v1"` in src/config/site.ts.
+ * `homeVersion: "v1"` in src/config/features.ts.
  * Its sections all live in src/components/home/. Please do not delete them.
  */
 export function HomeV1() {

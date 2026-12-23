@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProgramsBrowser } from "@/components/programs-page/ProgramsBrowser";
 import { ArrowRight, Lock } from "@/components/ui/Icons";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { VerseWhisper } from "@/components/ui/VerseWhisper";
+import { VerseGhost } from "@/components/ui/VerseGhost";
 import { levels, programTrust, programs } from "@/content/programs";
 import { whispers } from "@/content/quotes";
 
@@ -23,15 +23,12 @@ export default function WorkoutProgramsPage() {
   ];
   return (
     <>
-      <section className="bg-surface">
-        <div className="container-page grid gap-10 py-12 md:py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+      <section className="relative overflow-hidden bg-surface">
+        <VerseGhost verse={whispers.programs.sa} className="-bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
+        <div className="container-page relative grid gap-10 pb-24 pt-12 md:pb-32 md:pt-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
           <div>
             <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Workout programs" }]} />
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p className="eyebrow">Workout programs</p>
-              <i aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
-              <VerseWhisper verse={whispers.programs} />
-            </div>
+            <p className="eyebrow mt-6">Workout programs</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
               Know exactly what to do <span className="text-accent">today.</span>
             </h1>

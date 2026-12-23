@@ -10,6 +10,7 @@
  * To add a question: copy an entry into the right category.
  * `link` is optional: a button-style link under the answer.
  */
+import { features } from "@/config/features";
 export type FaqCategory = "buying" | "content" | "membership" | "consult" | "health";
 
 export const faqCategories: { id: FaqCategory; label: string }[] = [
@@ -85,7 +86,7 @@ export const faqs: FaqItem[] = [
     id: "member-gets",
     category: "membership",
     q: "What does a membership include?",
-    a: "The full workout video library, new content every month, member-only diet plans, weekly check-ins, priority support and private progress tracking.",
+    a: `The full workout video library, new content every month, ${features.dietPlans ? "member-only diet plans, " : ""}weekly check-ins, priority support and private progress tracking.`,
     link: { label: "See membership", href: "#membership" },
   },
   {

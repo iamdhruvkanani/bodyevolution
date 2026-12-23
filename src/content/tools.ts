@@ -15,7 +15,10 @@ export const toolList = [
   { id: "calories", label: "Calories", short: "Daily calories", icon: "leaf" },
   { id: "protein", label: "Protein", short: "Daily protein", icon: "dumbbell" },
 ] as const;
-export type ToolId = (typeof toolList)[number]["id"];
+
+/** The Free Tools page and the current Home page: the three above plus macros, which comes first */
+export const allTools = [{ id: "macros", label: "Macros", short: "Protein, carbs and fat", icon: "calculator" }, toolList[1], toolList[0], toolList[2]] as const;
+export type ToolId = (typeof allTools)[number]["id"];
 
 /** How each number is worked out (shown beside the calculators) */
 export const methods = [
@@ -23,6 +26,27 @@ export const methods = [
   { name: "Calories", text: "The Mifflin-St Jeor equation for resting energy, multiplied by your activity level. Fat loss aims about 20% below, muscle gain about 10% above." },
   { name: "Protein", text: "Grams per kg of body weight: 0.8 to 1.0 to stay healthy, 1.2 to 1.6 to lose fat, 1.6 to 2.0 to build muscle." },
 ];
+
+/** Full names, for links from other pages */
+export const toolNames: Record<ToolId, string> = { macros: "Macro calculator", calories: "Calorie calculator", bmi: "BMI calculator", protein: "Protein calculator" };
+
+/** Shown on the Free Tools page, above the three methods */
+export const macroMethod = {
+  name: "Macros",
+  text: "Your calorie target from the Mifflin-St Jeor equation, split three ways. Protein is set by your weight and goal, fat is 20 to 35% of calories depending on the style you pick, and carbs fill the rest.",
+};
+
+/** The equation itself, for people who want to check the numbers */
+export const mifflin = {
+  male: "10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5",
+  female: "10 × weight (kg) + 6.25 × height (cm) − 5 × age − 161",
+};
+
+export const macroInfo = {
+  protein: { label: "Protein", color: "#ef7873", foods: "Dal, paneer, curd, eggs, chicken, fish, soya" },
+  carbs: { label: "Carbs", color: "#6fa8dc", foods: "Roti, rice, poha, oats, fruit, potato" },
+  fat: { label: "Fat", color: "#f0a23a", foods: "Ghee, oil, nuts, seeds, coconut" },
+} as const;
 
 export const privacyNote = "Calculated on your device. Nothing you type is sent or saved.";
 export const disclaimer =

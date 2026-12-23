@@ -7,6 +7,7 @@ import { Bar, Card, DashHeading, Skeleton } from "@/components/dashboard/ui";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { ArrowRight, Check, Download } from "@/components/ui/Icons";
 import { TabRow } from "@/components/ui/TabRow";
+import { features } from "@/config/features";
 import { grocery, owned } from "@/content/demo-client";
 import { plans, type Plan } from "@/content/plans";
 import { addDays, dayKey, fmtDate, mealKey, mondayOf, weekdayIndex } from "@/lib/demo";
@@ -43,8 +44,12 @@ export function PlansList() {
         })}
       </ul>
       <Card className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div><h2 className="font-display text-lg font-extrabold">Want another plan?</h2><p className="mt-1 text-sm text-muted">Pair a diet plan with your program for the bundle price.</p></div>
-        <Link href="/diet-plans" className="btn-brick shrink-0">Browse diet plans <ArrowRight width={16} height={16} /></Link>
+        <div><h2 className="font-display text-lg font-extrabold">Want another plan?</h2><p className="mt-1 text-sm text-muted">{features.dietPlans ? "Pair a diet plan with your program for the bundle price." : "Your coach writes each plan after a consultation. Book one to change direction or start a new goal."}</p></div>
+        {features.dietPlans ? (
+          <Link href="/diet-plans" className="btn-brick shrink-0">Browse diet plans <ArrowRight width={16} height={16} /></Link>
+        ) : (
+          <Link href="/book-consultation" className="btn-brick shrink-0">Book consultation <ArrowRight width={16} height={16} /></Link>
+        )}
       </Card>
     </>
   );
