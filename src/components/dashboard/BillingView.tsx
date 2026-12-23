@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/i18n/Link";
+import { useT } from "@/i18n/client";
 import { useState } from "react";
 import { Bar, DashHeading, Skeleton, order } from "@/components/dashboard/ui";
 import { ArrowRight, Download } from "@/components/ui/Icons";
@@ -14,6 +15,7 @@ const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 /** Billing: the membership, how to change or cancel it, and past orders. */
 export function BillingView() {
   const now = useToday();
+  const t = useT();
   const [confirm, setConfirm] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [receipt, setReceipt] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function BillingView() {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-x-8 sm:flex-row sm:items-center">
               <span className="font-display text-lg font-extrabold tabular-nums">{rupee(o.amount)}</span>
-              <button type="button" onClick={() => setReceipt(o.id)} aria-label={`Receipt for ${o.items.join(", ")}`} className="flex min-h-10 items-center gap-2 text-sm font-bold text-accent-text underline-offset-4 hover:underline"><Download width={16} height={16} />Receipt</button>
+              <button type="button" onClick={() => setReceipt(o.id)} aria-label={t("Receipt for {name}", { name: o.items.map((i) => t(i)).join(", ") })} className="flex min-h-10 items-center gap-2 text-sm font-bold text-accent-text underline-offset-4 hover:underline"><Download width={16} height={16} />Receipt</button>
             </div>
           </li>
         ))}

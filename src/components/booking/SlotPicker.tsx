@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { availability } from "@/content/availability";
-import { useLang } from "@/i18n/client";
+import { useLang, useT } from "@/i18n/client";
 import { clock, formatDate, longDay } from "@/i18n/dates";
 import { calendar, indiaDate, isOpenSlot, partOfDay, type Part } from "@/lib/slots";
 
@@ -12,6 +12,7 @@ const WEEK = Array.from({ length: 7 }, (_, i) => Date.UTC(2024, 0, 1 + i, 6)); /
 /** A small calendar of open days, then the open times on the chosen day. Hours: src/content/availability.ts */
 export function SlotPicker({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
   const lang = useLang();
+  const t = useT();
   // The clock moves on while the page is open, so past times drop out
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -75,7 +76,7 @@ export function SlotPicker({ name, value, onChange }: { name: string; value: str
                 </div>
               );
             })}
-            {away && value && value !== "other" && <p className="mt-4 text-sm font-semibold text-accent-text">For you that is {`${longDay(Date.parse(value), lang, zone)}, ${clock(Date.parse(value), lang, zone)}`}.</p>}
+            {away && value && value !== "other" && <p className="mt-4 text-sm font-semibold text-accent-text">{t("For you that is {when}.", { when: `${longDay(Date.parse(value), lang, zone)}, ${clock(Date.parse(value), lang, zone)}` })}</p>}
           </div>
         </div>
       )}

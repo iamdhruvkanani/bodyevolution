@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useT } from "@/i18n/client";
 import { order } from "@/components/dashboard/ui";
 import { fmtDate } from "@/lib/demo";
 
@@ -27,6 +28,7 @@ const H = 260, L = 34, R = 16, T = 22, B = 30;
 
 /** Weight over time. Point at it (or touch it) to read any weigh-in. Plain SVG, no chart library. */
 export function WeightChart({ points }: { points: Point[] }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(0);
   const [at, setAt] = useState<number | null>(null);
@@ -66,7 +68,7 @@ export function WeightChart({ points }: { points: Point[] }) {
       {!enough && <p className="py-10 text-muted">Log your weight twice to see a line.</p>}
       {enough && W > 0 && (
         <>
-          <svg width={W} height={H} role="img" aria-label={`Weight from ${kgs[0]} kilograms on ${short(points[0].d)} to ${kgs[last]} kilograms on ${short(points[last].d)}`} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} className="block [touch-action:pan-y]">
+          <svg width={W} height={H} role="img" aria-label={t("Weight from {a} kg on {b} to {c} kg on {d}", { a: kgs[0], b: t(short(points[0].d)), c: kgs[last], d: t(short(points[last].d)) })} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} className="block [touch-action:pan-y]">
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--line)" />

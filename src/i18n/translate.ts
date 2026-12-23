@@ -6,11 +6,14 @@ import type { Dict } from "@/i18n/config";
  *  2. its pattern, with every number as #: "6 of 6 programs" is looked up as "# of # programs"
  *     (a translation may use {1}, {2} to put the numbers in another order),
  *  3. a list, part by part: "Beginner, 6 weeks, at home",
- *  4. word by word, only when every word is known: "Monday, 21 December".
+ *  4. sentence by sentence: "You need a gym. Warm up first."
+ *  5. word by word, only when every word is known: "Monday, 21 December".
  * Anything else stays in English.
  */
 const NUMBER = /₹?\d(?:[\d,]*\d)?(?:\.\d+)?/g;
 const LETTERS = /[A-Za-z]/;
+/** Already in Hindi or Gujarati, such as a date or a sentence made with useT() */
+const DONE = /[\u0900-\u097f\u0a80-\u0aff]/;
 
 export const hasWords = (s: string) => LETTERS.test(s);
 export const patternOf = (s: string) => s.replace(NUMBER, "#");
@@ -29,21 +32,28 @@ function find(text: string, dict: Dict): string | undefined {
 }
 
 export function translate(raw: string, dict: Dict | null): string {
-  if (!dict || !hasWords(raw)) return raw;
+  if (!dict || !hasWords(raw) || DONE.test(raw)) return raw;
   const text = raw.trim().replace(/\s+/g, " ");
   const keep = (done: string) => `${raw.match(/^\s*/)![0]}${done}${raw.match(/\s*$/)![0]}`;
 
   const whole = find(text, dict);
   if (whole !== undefined) return keep(whole);
 
-  const parts = text.split(", ");
-  if (parts.length > 1) {
-    const done = parts.map((p) => find(p, dict));
-    if (done.every((d) => d !== undefined)) return keep(done.join(", "));
-  }
-  if (text.length < 40) {
-    const words = text.match(/[A-Za-z]+/g) ?? [];
-    if (words.every((w) => dict[w] !== undefined)) return keep(text.replace(/[A-Za-z]+/g, (w) => dict[w]));
+  const known = (s: string) => {
+    const words = s.length < 40 ? s.match(/[A-Za-z]+/g) : null;
+    return words?.every((w) => dict[w] !== undefined) ? s.replace(/[A-Za-z]+/g, (w) => dict[w]) : undefined;
+  };
+  const list = (s: string) => {
+    const done = s.split(", ").map((p) => find(p, dict) ?? known(p));
+    return done.every((d) => d !== undefined) ? done.join(", ") : undefined;
+  };
+  const listed = list(text);
+  if (listed !== undefined) return keep(listed);
+
+  const sentences = text.split(/(?<=[.?!]) (?=[A-Z₹\d])/);
+  if (sentences.length > 1) {
+    const done = sentences.map((s) => find(s, dict) ?? list(s));
+    if (done.every((d) => d !== undefined)) return keep(done.join(" "));
   }
   missed?.add(text);
   return raw;

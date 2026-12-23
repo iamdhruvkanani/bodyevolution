@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "@/i18n/Link";
+import { useT } from "@/i18n/client";
 import { Card, CardTitle, DashHeading, Ring, Skeleton, TickBox, order } from "@/components/dashboard/ui";
 import { Spark } from "@/components/dashboard/WeightChart";
 import { ArrowRight, Check, Play } from "@/components/ui/Icons";
@@ -15,6 +16,7 @@ import { DAY_NAMES, doneCount, greeting, programById, startedAgo, totalSessions,
 export function DashHome() {
   const now = useToday();
   const demo = useDemo();
+  const t = useT();
   if (!now) return <Skeleton />;
 
   const lead = programById(owned.programs[0].id)!;
@@ -45,7 +47,7 @@ export function DashHome() {
 
   return (
     <>
-      <DashHeading title={`${greeting(new Date().getHours())}, ${demoClient.first}.`} sub={fmtDate(now, { weekday: "long", day: "numeric", month: "long" })} />
+      <DashHeading title={t(`${greeting(new Date().getHours())}, {name}.`, { name: demoClient.first })} sub={fmtDate(now, { weekday: "long", day: "numeric", month: "long" })} />
 
       {/* Today's workout, with the week along the bottom */}
       <section aria-label="Today's workout" className="dash-in relative overflow-clip rounded-2xl bg-[#071c37] text-white" style={order(1)}>
@@ -66,7 +68,7 @@ export function DashHome() {
               <Link href={`/dashboard/programs/${lead.id}?w=${week}&d=${today}`} className="btn-brick mt-7 !min-h-14 sm:!px-8"><Play width={16} height={16} />Start workout</Link>
             ) : (
               next && (
-                <Link href={`/dashboard/programs/${lead.id}?w=${next.w}&d=${next.d}`} className="btn-brick btn-brick--light mt-7 !min-h-14 !whitespace-normal text-left sm:!px-8">Next: {next.name}, {DAY_NAMES[next.d]} <ArrowRight width={16} height={16} className="shrink-0" /></Link>
+                <Link href={`/dashboard/programs/${lead.id}?w=${next.w}&d=${next.d}`} className="btn-brick btn-brick--light mt-7 !min-h-14 !whitespace-normal text-left sm:!px-8">{t("Next: {name}, {day}", { name: t(next.name), day: t(DAY_NAMES[next.d]) })} <ArrowRight width={16} height={16} className="shrink-0" /></Link>
               )
             )}
           </div>
@@ -147,7 +149,7 @@ export function DashHome() {
 
           <section className="dash-in flex flex-col rounded-2xl bg-[#c53a37] p-6 text-white md:p-7" style={order(4)}>
             <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight">{checkedIn ? "Check-in sent." : "How did this week go?"}</h2>
-            <p className="mt-2">{checkedIn ? `${demoClient.coach.split(" ")[0]} will reply here.` : "Two minutes. Tell your coach how you felt."}</p>
+            <p className="mt-2">{checkedIn ? t("{coach} will reply here.", { coach: t(demoClient.coach.split(" ")[0]) }) : "Two minutes. Tell your coach how you felt."}</p>
             <span className="mt-auto pt-6"><Link href="/dashboard/progress#checkin" className="btn-brick btn-brick--light !min-h-12">{checkedIn ? "See your check-in" : "Do your check-in"} <ArrowRight width={16} height={16} /></Link></span>
           </section>
         </div>

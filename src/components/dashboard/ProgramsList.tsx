@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 import Link from "@/i18n/Link";
 import { Bar, DashHeading, Skeleton, order } from "@/components/dashboard/ui";
 import { ArrowRight, Play } from "@/components/ui/Icons";
@@ -13,6 +14,7 @@ import { doneCount, startedAgo, totalSessions } from "@/lib/progress";
 /** The program being followed now, large */
 function Current({ p, now, done }: { p: Program; now: Date; done: string[] }) {
   const n = doneCount(p, done), total = totalSessions(p);
+  const t = useT();
   return (
     <Link href={`/dashboard/programs/${p.id}`} className="dash-in group relative flex min-h-80 flex-col justify-end overflow-clip rounded-2xl bg-[#071c37] text-white md:min-h-96" style={order(1)}>
       {p.photo && <Image src={p.photo} alt="" fill preload sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" style={{ objectPosition: p.photoPosition }} />}
@@ -21,7 +23,7 @@ function Current({ p, now, done }: { p: Program; now: Date; done: string[] }) {
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-white/80">Week {currentWeek(startedAgo(p.id), p.weeks, now)} of {p.weeks}</span>
           <span className="mt-1 block font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl">{p.name}</span>
-          <span className="mt-5 block max-w-md"><Bar pct={(n / total) * 100} label={`${p.name} progress`} onDark /></span>
+          <span className="mt-5 block max-w-md"><Bar pct={(n / total) * 100} label={t("{name} progress", { name: t(p.name) })} onDark /></span>
           <span className="mt-2.5 block text-sm text-white/80">{n} of {total} workouts done</span>
         </span>
         <span className="btn-brick !min-h-14 self-start md:self-auto md:!px-8"><Play width={16} height={16} />Continue</span>

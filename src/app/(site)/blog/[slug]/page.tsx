@@ -52,7 +52,11 @@ export default async function PostPage({ params }: Params) {
       <article className="container-page py-12 md:py-20">
         <div className="mx-auto max-w-[44rem]">
           <Article post={p} />
-          <p className="mt-12 border-t border-line pt-5 text-muted">Body Evolution, {postDate(p.date)}{p.reviewedBy && <>. Checked by {p.reviewedBy}</>}. General guidance, not medical advice.</p>
+          <div className="mt-12 border-t border-line pt-5 text-muted">
+            <p>Body Evolution, {postDate(p.date)}</p>
+            {p.reviewedBy && <p>Checked by {p.reviewedBy}</p>}
+            <p>General guidance, not medical advice.</p>
+          </div>
         </div>
       </article>
 

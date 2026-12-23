@@ -9,7 +9,7 @@ export function RiseText({ text }: { text: string }) {
   return t(text).split(" ").map((word, i) => (
     <span key={i}>
       {i > 0 && " "}
-      <span className="rise"><span style={{ ["--i" as string]: i } as CSSProperties}>{word}</span></span>
+      <span className="rise"><span translate="no" style={{ ["--i" as string]: i } as CSSProperties}>{word}</span></span>
     </span>
   ));
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 import Link from "@/i18n/Link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import { DAY_NAMES, doneCount, startedAgo, totalSessions } from "@/lib/progress"
 export function ProgramPlayer({ program: p }: { program: Program }) {
   const now = useToday();
   const demo = useDemo();
+  const t = useT();
   // The chosen session lives in the address (?w=4&d=0), so links, refresh and Back all agree
   const q = useSearchParams();
   const [opened, setOpened] = useState<{ at: string; w: number } | null>(null);
@@ -62,8 +64,8 @@ export function ProgramPlayer({ program: p }: { program: Program }) {
         <div className="dash-in relative mt-6 aspect-video overflow-clip rounded-2xl bg-[#04122a] text-white" style={order(1)}>
           {p.photo && <Image src={p.photo} alt="" fill preload sizes="(min-width: 1280px) 50vw, 100vw" className="dash-photo object-cover opacity-55" style={{ objectPosition: p.photoPosition }} />}
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#04122a] via-[#04122a]/40 to-[#04122a]/30" />
-          <p aria-hidden="true" className="pointer-events-none absolute left-[8%] top-[16%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
-          <p aria-hidden="true" className="pointer-events-none absolute bottom-[26%] right-[8%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
+          <p aria-hidden="true" translate="no" className="pointer-events-none absolute left-[8%] top-[16%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
+          <p aria-hidden="true" translate="no" className="pointer-events-none absolute bottom-[26%] right-[8%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
           <div className="absolute inset-0 grid place-items-center text-center">
             <div>
               <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent md:size-20"><Play width={28} height={28} className="ml-1" /></span>
@@ -78,7 +80,7 @@ export function ProgramPlayer({ program: p }: { program: Program }) {
             <Check key={String(isDone)} width={18} height={18} strokeWidth={3} className={isDone ? "dash-tick text-accent" : ""} />{isDone ? "Done. Tap to undo" : "Mark workout done"}
           </button>
           {nextS && (
-            <button type="button" onClick={() => go(nextS)} className="text-link">Next: {p.week[nextS.d]} <ArrowRight width={16} height={16} /></button>
+            <button type="button" onClick={() => go(nextS)} className="text-link">{t("Next: {name}", { name: t(p.week[nextS.d]!) })} <ArrowRight width={16} height={16} /></button>
           )}
         </div>
 

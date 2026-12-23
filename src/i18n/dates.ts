@@ -11,4 +11,15 @@ export function formatDate(at: Date | number, lang: Lang, options: Intl.DateTime
   return f.format(at).replace(/\u202f/g, " ");
 }
 export const longDay = (at: Date | number, lang: Lang, zone?: string) => formatDate(at, lang, { weekday: "long", day: "numeric", month: "long" }, zone);
-export const clock = (at: Date | number, lang: Lang, zone?: string) => formatDate(at, lang, { hour: "numeric", minute: "2-digit", hour12: true }, zone);
+
+/** Part of the day, the way people say it: before noon, afternoon, evening, night */
+const parts = { hi: ["सुबह", "दोपहर", "शाम", "रात"], gu: ["સવારે", "બપોરે", "સાંજે", "રાત્રે"] };
+
+/** "8:00 am", "सुबह 8:00 बजे", "સવારે 8:00 વાગ્યે" */
+export function clock(at: Date | number, lang: Lang, zone?: string) {
+  const english = formatDate(at, "en", { hour: "numeric", minute: "2-digit", hour12: true }, zone);
+  if (lang === "en") return english;
+  const hour = Number(formatDate(at, "en", { hour: "2-digit", hourCycle: "h23" }, zone));
+  const part = parts[lang][hour < 4 || hour >= 20 ? 3 : hour < 12 ? 0 : hour < 16 ? 1 : 2];
+  return `${part} ${english.split(" ")[0]} ${lang === "hi" ? "बजे" : "વાગ્યે"}`;
+}

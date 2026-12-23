@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 import Link from "@/i18n/Link";
 import { AddFromQuery } from "@/components/cart/AddFromQuery";
 import { ProgramTile } from "@/components/programs-page/ProgramTile";
@@ -22,6 +23,7 @@ const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 function LineCard({ line }: { line: Line }) {
   const it = line.item;
+  const t = useT();
   return (
     <li className="flex gap-4 border-b border-line pb-5 sm:gap-6">
       <Link href={line.href} tabIndex={-1} aria-hidden="true" className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-panel sm:size-32">
@@ -65,7 +67,7 @@ function LineCard({ line }: { line: Line }) {
           </div>
         )}
 
-        <button type="button" onClick={() => removeItem(line.key)} aria-label={`Remove ${line.name} from your cart`} className="mt-3 min-h-9 text-sm font-semibold text-muted underline-offset-4 transition-colors hover:text-accent-text hover:underline">
+        <button type="button" onClick={() => removeItem(line.key)} aria-label={t("Remove {name} from your cart", { name: t(line.name) })} className="mt-3 min-h-9 text-sm font-semibold text-muted underline-offset-4 transition-colors hover:text-accent-text hover:underline">
           Remove
         </button>
       </div>
