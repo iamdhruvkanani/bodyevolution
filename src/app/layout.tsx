@@ -7,6 +7,7 @@ import "./globals.css";
 import "./splash.css";
 import "./parallax.css";
 import "./motion.css";
+import "./scripts.css";
 
 // Montserrat is the closest free match to the wide geometric wordmark.
 const display = Montserrat({

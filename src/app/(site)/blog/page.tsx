@@ -4,6 +4,7 @@ import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
 import { ArrowRight } from "@/components/ui/Icons";
 import { PageHero } from "@/components/ui/PageHero";
+import { VerseGhost } from "@/components/ui/VerseGhost";
 import { posts } from "@/content/blog";
 import { whispers } from "@/content/quotes";
 import Link from "@/i18n/Link";
@@ -20,8 +21,10 @@ export default function BlogPage() {
   const [first, ...rest] = posts;
   return (
     <>
-      <PageHero crumb="Blog" title="Eat well. Train well." intro="Short reads you can use today." verse={whispers.plans.sa} />
-      <div className="container-page pb-16 md:pb-24">
+      <PageHero crumb="Blog" title="Eat well. Train well." intro="Short reads you can use today." />
+      <div className="relative overflow-x-clip pb-28 md:pb-44">
+      <VerseGhost verse={whispers.plans.sa} className="bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
+      <div className="container-page relative">
         <Link href={`/blog/${first.slug}`} className="group relative -mt-12 flex min-h-[26rem] flex-col justify-end overflow-clip rounded-2xl bg-[#071c37] text-white md:-mt-20 md:min-h-[34rem]">
           <ParallaxPhoto src={first.photo} position={first.photoPosition} distance={48} preload sizes="(min-width: 1280px) 76rem, 100vw" imageClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#071c37] via-[#071c37]/55 via-45% to-transparent" />
@@ -35,6 +38,7 @@ export default function BlogPage() {
           </span>
         </Link>
         <ul className="mt-6 md:mt-10">{rest.map((p, i) => <PostRow key={p.slug} post={p} i={i} />)}</ul>
+      </div>
       </div>
       <ConsultCta title="Want it done for you?" intro="Talk to your coach, and get a plan built around your kitchen and your week." />
     </>

@@ -60,6 +60,15 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 - Security and privacy review, backups, performance pass, accessibility pass
 - Admin training session, 30 days of free fixes
 
+## Built ahead of the backend
+
+These screens are finished but need a backend before they do real work:
+
+- **Booking and payment:** the calendar shows sample hours and does not know which times are taken. Set real hours in `src/content/availability.ts`.
+- **Reminders:** the messages are written (`src/content/reminders.ts`); sending them needs a scheduler plus WhatsApp Business and email services.
+- **Chat with coach:** messages stay in the visitor's browser until accounts and a coach side exist.
+- **Friend codes:** the discount works in the cart; crediting the friend who shared needs stored orders.
+
 ## Needed from the client (blocks content, not code)
 Logo (have it), photos, bio, certificates, diet plans, workout videos, client results with permission, prices, domain, Razorpay and WhatsApp Business accounts.
 

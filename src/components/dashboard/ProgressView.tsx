@@ -116,7 +116,7 @@ export function ProgressView() {
           <CardTitle>Progress photos</CardTitle>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Lock width={15} height={15} className="shrink-0 text-accent" />Only you and your coach can see these.</p>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {["Start", "Now"].map((t) => <span key={t} className="grid aspect-[4/5] place-items-center rounded-xl border-2 border-dashed border-line-strong font-semibold text-muted">{t}</span>)}
+            {["At the start", "Now"].map((t) => <span key={t} className="grid aspect-[4/5] place-items-center rounded-xl border-2 border-dashed border-line-strong font-semibold text-muted">{t}</span>)}
           </div>
           <p className="mt-4 text-sm text-muted">You can add photos once accounts are ready.</p>
         </Card>

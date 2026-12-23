@@ -19,7 +19,7 @@ export const pages: Words = [
   ["All of them in one membership", "सारे प्रोग्राम एक मेंबरशिप में", "બધા પ્રોગ્રામ એક મેમ્બરશિપમાં"], ["The whole library, new workouts every month.", "पूरी लाइब्रेरी, हर महीने नए वर्कआउट।", "આખી લાઇબ્રેરી, દર મહિને નવાં વર્કઆઉટ."], ["See workout programs", "वर्कआउट प्रोग्राम देखें", "વર્કઆઉટ પ્રોગ્રામ જુઓ"],
 
   // Home
-  ["Change your", "बदलिए अपनी", "બદલો તમારી"], ["lifestyle", "जीवनशैली", "જીવનશૈલી"], [", not just your weight.", ", सिर्फ़ वज़न नहीं।", ", ફક્ત વજન નહીં."],
+  ["Change your", "बदलिए अपनी", "બદલો તમારી"], ["lifestyle", "जीवनशैली", "જીવનશૈલી"], [", not just your weight.", ", सिर्फ़ वज़न नहीं", ", ફક્ત વજન નહીં."],
   ["Talk to your coach first. Then get a food and training plan made for your body, your kitchen and your week.", "पहले अपने कोच से बात करें। फिर पाएँ खाने और कसरत का प्लान, जो आपके शरीर, आपकी रसोई और आपके हफ़्ते के हिसाब से बना हो।", "પહેલાં તમારા કોચ સાથે વાત કરો. પછી મેળવો ખોરાક અને કસરતનો પ્લાન, જે તમારા શરીર, તમારા રસોડા અને તમારા અઠવાડિયા પ્રમાણે બન્યો હોય."],
   ["I want to", "मैं चाहता/चाहती हूँ", "મારે જોઈએ છે"], ["Lose fat", "चर्बी घटाना", "ચરબી ઘટાડવી"], ["Build muscle", "मांसपेशियाँ बनाना", "સ્નાયુ બનાવવા"], ["Manage PCOS", "PCOS सँभालना", "PCOS સંભાળવું"], ["Eat well with diabetes", "डायबिटीज़ में सही खाना", "ડાયાબિટીસમાં સારું ખાવું"],
   ["#:# with Yash Gandhi", "यश गांधी के साथ #:#", "યશ ગાંધી સાથે #:#"], ["Google Meet, # deposit", "Google Meet, # जमा", "Google Meet, # ડિપૉઝિટ"], ["# deposit, on Google Meet", "# जमा, Google Meet पर", "# ડિપૉઝિટ, Google Meet પર"],

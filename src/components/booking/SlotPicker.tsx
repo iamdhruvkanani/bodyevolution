@@ -69,7 +69,7 @@ export function SlotPicker({ name, value, onChange }: { name: string; value: str
                     {list.map((s) => (
                       <label key={s} className={timeCls}>
                         <input type="radio" name={name} value={s} checked={value === s} onChange={() => onChange(s)} className="sr-only" />
-                        {clock(Date.parse(s), lang)}
+                        {lang === "en" ? clock(Date.parse(s), lang) : clock(Date.parse(s), lang).split(" ").slice(1).join(" ") /* the heading above already says morning or evening */}
                       </label>
                     ))}
                   </div>

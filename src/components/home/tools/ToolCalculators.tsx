@@ -43,7 +43,7 @@ function Choice<T extends string>({ label, value, options, onChange, cols = "gri
       <p className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted" id={`ch-${label}`}>{label}</p>
       <div role="radiogroup" aria-labelledby={`ch-${label}`} className={`mt-1.5 grid gap-2 ${cols}`}>
         {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="min-h-12 rounded-[3px] border border-line-strong px-3 text-left text-sm font-bold transition-colors hover:border-accent aria-checked:border-accent aria-checked:bg-accent aria-checked:text-white">
+          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="min-h-12 rounded-[3px] border border-line-strong px-3 py-1.5 text-left text-sm font-bold transition-colors hover:border-accent aria-checked:border-accent aria-checked:bg-accent aria-checked:text-white">
             {o.label}
             {o.hint && <span className="block text-[0.6875rem] font-medium opacity-70">{o.hint}</span>}
           </button>

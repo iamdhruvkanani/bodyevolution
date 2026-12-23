@@ -6,6 +6,7 @@ import { RiseText } from "@/components/motion/RiseText";
 import { Accordion } from "@/components/ui/Accordion";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
+import { VerseGhost } from "@/components/ui/VerseGhost";
 import { homeFaqs } from "@/content/home";
 import { whispers } from "@/content/quotes";
 import { alternatesFor } from "@/i18n/config";
@@ -20,9 +21,12 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero crumb="Contact" title="Talk to us." intro="Ask about coaching, programs, membership or an order." verse={whispers.faq.sa} />
+      <PageHero crumb="Contact" title="Talk to us." intro="Ask about coaching, programs, membership or an order." verse={whispers.faq.sa} verseClass="lg:hidden" />
       <div className="container-page relative grid grid-cols-[minmax(0,1fr)] items-start gap-12 py-12 md:py-20 lg:grid-cols-2 lg:gap-20">
-        <ContactWays />
+        <div className="relative overflow-clip lg:self-stretch">
+          <VerseGhost verse={whispers.faq.sa} className="bottom-0 left-0 hidden lg:block" size="clamp(3rem, 4.4vw, 4.5rem)" drift={24} />
+          <ContactWays />
+        </div>
         <div className="lg:-mt-52"><ContactForm /></div>
       </div>
       <Section className="bg-surface py-16 md:py-24" containerClassName="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">

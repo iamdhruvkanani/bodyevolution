@@ -1,0 +1,34 @@
+/*
+ * Hindi and Gujarati. Both scripts hang from a top line with marks above and below it,
+ * so they need no letter spacing, taller lines in headings, and slightly larger small text.
+ * Verses are lang="sa" and keep their own style.
+ */
+:lang(hi) *:not(:lang(sa)),
+:lang(gu) *:not(:lang(sa)) {
+  letter-spacing: 0 !important;
+}
+
+:is(:lang(hi), :lang(gu)) :is(h1, h2, h3, h4).font-display,
+:is(:lang(hi), :lang(gu)) :is(h1, h2, h3, h4) .font-display {
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+:is(:lang(hi), :lang(gu)) :is(.leading-none, .leading-tight):not(:lang(sa)) {
+  line-height: 1.3;
+}
+
+:is(:lang(hi), :lang(gu)) :is(.btn-brick, .text-link, .goal-tab) {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: none;
+}
+:is(:lang(hi), :lang(gu)) .eyebrow {
+  font-size: 0.875rem;
+}
+
+/* Room for the marks above and below, inside the mask that words rise out of */
+:is(:lang(hi), :lang(gu)) .rise {
+  padding: 0.35em 0.12em 0.2em;
+  margin: -0.35em -0.12em -0.2em;
+}

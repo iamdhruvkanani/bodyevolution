@@ -43,8 +43,18 @@ npm run build
 | Original Home page: final call to action | `src/content/final-cta.ts` |
 | Footer links, legal pages, payment and medical notes | `src/config/site.ts` (`footerGroups`, `legalRoutes`, `paymentNote`, `medicalNote`) |
 | Cart and checkout (coupons, consents, next steps) | `src/content/checkout.ts` (pricing rules: `src/lib/cart.ts`) |
+| Phone, email, hours, business name and address, complaints contact | `src/config/site.ts` (contact page layout: `src/components/contact/`) |
+| Legal pages: wording, your decisions, draft or final | `src/content/legal.ts` |
+| Call times a visitor can pick | `src/content/availability.ts` (rules: `src/lib/slots.ts`) |
+| Reminder messages before a call | `src/content/reminders.ts` |
+| Blog articles | `src/content/blog.ts` |
+| Friend codes and amounts | `src/content/referral.ts` |
+| Dashboard messages (sample) | `src/content/messages.ts` |
+| Hindi and Gujarati words | `src/i18n/words/` (guide: `docs/LANGUAGES.md`) |
+| Visitor statistics | `src/lib/track.ts` (guide: `docs/TRACKING.md`) |
+| Pictures shown when a link is shared | `src/app/share/[name]/route.tsx` |
 | Header and footer around every public page | `src/components/SiteFrame.tsx` |
-| Pages not built yet, and wrong addresses | `src/components/ui/SoonPage.tsx` |
+| Wrong addresses | `src/components/ui/SoonPage.tsx` |
 | Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (sample only; real data comes from the backend later). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
 | Original Home page: hero words, goal buttons, photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |

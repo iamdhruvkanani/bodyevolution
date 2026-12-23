@@ -82,6 +82,7 @@ export function ProgramPlayer({ program: p }: { program: Program }) {
           {nextS && (
             <button type="button" onClick={() => go(nextS)} className="text-link">{t("Next: {name}", { name: t(p.week[nextS.d]!) })} <ArrowRight width={16} height={16} /></button>
           )}
+          <Link href={`/dashboard/messages?about=${encodeURIComponent(name)}`} className="text-link">Ask about this workout</Link>
         </div>
 
         <p className="mt-7 max-w-2xl border-t border-line pt-5 leading-relaxed text-muted">
