@@ -6,11 +6,12 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import { Section } from "@/components/ui/Section";
 import { clientResults, resultsNote } from "@/content/client-results";
 import { whispers } from "@/content/quotes";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "Client results",
   description: "Before and after photos of Body Evolution clients, shared with their written permission.",
-  alternates: { canonical: "/transformations" },
+  alternates: alternatesFor("/transformations"),
 };
 
 /**

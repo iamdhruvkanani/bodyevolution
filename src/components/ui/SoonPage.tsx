@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { PageHero } from "@/components/ui/PageHero";
 import { ArrowRight } from "@/components/ui/Icons";
 import { headerNav } from "@/config/site";

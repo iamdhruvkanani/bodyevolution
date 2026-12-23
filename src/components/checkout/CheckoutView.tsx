@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { Steps } from "@/components/cart/Steps";
@@ -10,6 +10,7 @@ import { ArrowRight, Check, Lock } from "@/components/ui/Icons";
 import { consents, paymentMethods, previewNotice } from "@/content/checkout";
 import { tiers } from "@/content/membership";
 import { findCoupon, priceCart } from "@/lib/cart";
+import { track } from "@/lib/track";
 import { useCart } from "@/lib/cart-store";
 
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -82,6 +83,7 @@ export function CheckoutView() {
       formRef.current?.querySelector<HTMLElement>(`#c-${first}`)?.focus();
       return;
     }
+    track("checkout_pay");
     setPreview(true); // payment would start here once Razorpay is connected
   }
 

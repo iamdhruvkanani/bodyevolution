@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useId, useState } from "react";
 import { Plus } from "@/components/ui/Icons";
 

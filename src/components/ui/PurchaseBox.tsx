@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ArrowRight } from "@/components/ui/Icons";
 

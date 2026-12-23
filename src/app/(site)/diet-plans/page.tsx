@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { BundleBanner } from "@/components/home/plans/BundleBanner";
 import { PlanTrust } from "@/components/home/plans/PlanTrust";
 import { DietPlansBrowser } from "@/components/plans-page/DietPlansBrowser";
@@ -8,11 +8,12 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { VerseWhisper } from "@/components/ui/VerseWhisper";
 import { goals, plans } from "@/content/plans";
 import { whispers } from "@/content/quotes";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "Diet plans",
   description: "Ready-made Indian diet plans for fat loss, muscle gain, PCOS and diabetes-friendly eating. Veg or non-veg. Instant access after payment.",
-  alternates: { canonical: "/diet-plans" },
+  alternates: alternatesFor("/diet-plans"),
 };
 
 /** The Diet Plans catalogue. Plans: src/content/plans.ts. Filters: DietPlansBrowser. */

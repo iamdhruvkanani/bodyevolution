@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat, Tiro_Devanagari_Sanskrit } from "next/font/google";
+import { Anek_Devanagari, Anek_Gujarati, Inter, Montserrat, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import { Splash } from "@/components/splash/Splash";
 import { getSiteUrl, siteConfig } from "@/config/site";
+import { shareCard } from "@/lib/seo";
 import "./globals.css";
 import "./splash.css";
 import "./parallax.css";
@@ -27,6 +28,10 @@ const sans = Inter({
   subsets: ["latin"],
 });
 
+// Hindi and Gujarati. Not preloaded: a browser fetches them only when such letters are on the page.
+const hindi = Anek_Devanagari({ variable: "--font-hindi", subsets: ["devanagari"], preload: false });
+const gujarati = Anek_Gujarati({ variable: "--font-gujarati", subsets: ["gujarati"], preload: false });
+
 const title = `${siteConfig.name}: ${siteConfig.tagline}`;
 
 export const metadata: Metadata = {
@@ -34,18 +39,10 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    title,
-    description: siteConfig.description,
-    url: "/",
-    locale: "en_IN",
-  },
+  // Pages without their own picture use the site's. Next fills in each page's own title and text.
+  openGraph: shareCard("site", siteConfig.name),
   twitter: {
     card: "summary_large_image",
-    title,
-    description: siteConfig.description,
   },
 };
 
@@ -70,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
-      className={`${display.variable} ${sans.variable} ${sanskrit.variable}`}
+      className={`${display.variable} ${sans.variable} ${sanskrit.variable} ${hindi.variable} ${gujarati.variable}`}
       suppressHydrationWarning
     >
       <head>

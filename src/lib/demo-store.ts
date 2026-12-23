@@ -16,9 +16,12 @@ export type DemoState = {
   groceries: string[];
   weights: { d: string; kg: number }[];
   checkins: { week: string; rating: number; note: string }[];
+  messages: { at: number; text: string }[];
+  /** The sample messages have been opened, so the unread mark goes */
+  read: boolean;
 };
 const KEY = "be-demo";
-const EMPTY: DemoState = { done: [], meals: [], groceries: [], weights: [], checkins: [] };
+const EMPTY: DemoState = { done: [], meals: [], groceries: [], weights: [], checkins: [], messages: [], read: false };
 
 function seed(): DemoState {
   const now = startOfDay(new Date());
@@ -91,6 +94,13 @@ export const addWeight = (kg: number) => {
 export const addCheckin = (week: string, rating: number, note: string) => {
   const s = read();
   write({ ...s, checkins: [...s.checkins.filter((c) => c.week !== week), { week, rating, note }] });
+};
+export const sendMessage = (text: string) => {
+  const s = read();
+  write({ ...s, messages: [...s.messages, { at: Date.now(), text }] });
+};
+export const markRead = () => {
+  if (!read().read) write({ ...read(), read: true });
 };
 export const resetDemo = () => {
   try {

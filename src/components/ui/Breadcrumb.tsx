@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 
 /** "Home / Diet plans". The last item is the current page. */
 export function Breadcrumb({ items, onDark = false }: { items: { label: string; href?: string }[]; onDark?: boolean }) {

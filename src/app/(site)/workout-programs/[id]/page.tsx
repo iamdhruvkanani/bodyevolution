@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
+import { JsonLd } from "@/components/JsonLd";
 import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
 import { RiseText } from "@/components/motion/RiseText";
 import { ProgramPurchase } from "@/components/program-page/ProgramPurchase";
@@ -9,27 +10,32 @@ import { ProgramFit, ProgramPhases, WeekPlan } from "@/components/program-page/P
 import { ProgramTile, programFacts } from "@/components/programs-page/ProgramTile";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { levelDetails } from "@/content/program-detail";
+import { breadcrumbData, shareCard } from "@/lib/seo";
 import { programs } from "@/content/programs";
+import { alternatesFor } from "@/i18n/config";
 
 const later = { ["--d" as string]: "0.25s" } as CSSProperties;
+
+type Params = { params: Promise<{ id: string }> };
 
 export function generateStaticParams() {
   return programs.map((p) => ({ id: p.id }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/workout-programs/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const p = programs.find((x) => x.id === id);
   if (!p) return { title: "Workout program" };
   return {
     title: p.name,
     description: `${p.blurb} A ${p.weeks}-week ${p.where} program, ${p.daysPerWeek} days a week. Instant access after payment.`,
-    alternates: { canonical: `/workout-programs/${p.id}` },
+    alternates: alternatesFor(`/workout-programs/${p.id}`),
+    openGraph: shareCard(`program-${p.id}`, p.name),
   };
 }
 
 /** One program's page. Facts: src/content/programs.ts. Shared wording: src/content/program-detail.ts */
-export default async function ProgramPage({ params }: PageProps<"/workout-programs/[id]">) {
+export default async function ProgramPage({ params }: Params) {
   const { id } = await params;
   const p = programs.find((x) => x.id === id);
   if (!p) notFound();
@@ -45,6 +51,7 @@ export default async function ProgramPage({ params }: PageProps<"/workout-progra
 
   return (
     <div className="pb-20 lg:pb-0">
+      <JsonLd data={breadcrumbData([["Home", "/"], ["Workout programs", "/workout-programs"], [p.name, `/workout-programs/${p.id}`]])} />
       {/* The photo fills the opening and trails behind as you scroll */}
       <section className="relative overflow-clip bg-[#071c37] text-white">
         {/* On desktop it keeps to the right, so wide screens do not crop the person's head */}

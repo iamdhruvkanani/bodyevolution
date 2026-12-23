@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
@@ -10,11 +10,12 @@ import { CoachPhoto } from "@/components/ui/CoachPhoto";
 import { Section } from "@/components/ui/Section";
 import { coach } from "@/content/coach";
 import { statements } from "@/content/quotes";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "About",
   description: `${coach.name} coaches at Body Evolution. Every plan starts with a one-to-one conversation.`,
-  alternates: { canonical: "/about" },
+  alternates: alternatesFor("/about"),
 };
 
 /** Who is behind Body Evolution. Facts, photo and message: src/content/coach.ts (empty ones stay hidden). */

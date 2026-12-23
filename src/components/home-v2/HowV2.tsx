@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { howArt } from "@/components/home-v2/HowArt";
 import { RiseText } from "@/components/motion/RiseText";
 import { ArrowRight } from "@/components/ui/Icons";

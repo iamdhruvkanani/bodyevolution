@@ -33,8 +33,8 @@ export function OrderSummary({ priced, children, editableCoupon = true }: { pric
         {priced.coupon && (
           <div className={row}>
             <dt className="flex items-center gap-2 text-muted">
-              Coupon
-              <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--success)]/12 px-1.5 py-0.5 text-[0.625rem] font-extrabold uppercase tracking-wider text-[var(--success)]">
+              {priced.coupon.friend ? "Friend's code" : "Coupon"}
+              <span translate="no" className="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--success)]/12 px-1.5 py-0.5 text-[0.625rem] font-extrabold uppercase tracking-wider text-[var(--success)]">
                 {priced.coupon.code}
                 {editableCoupon && <button type="button" onClick={() => setCoupon(null)} aria-label={`Remove coupon ${priced.coupon.code}`} className="grid size-4 place-items-center rounded-[2px] hover:bg-[var(--success)]/20">×</button>}
               </span>
@@ -52,7 +52,7 @@ export function OrderSummary({ priced, children, editableCoupon = true }: { pric
 
       {editableCoupon && !priced.coupon && (
         <div className="mt-5 border-t border-line pt-5">
-          <label htmlFor="coupon" className="text-sm font-semibold">Have a coupon?</label>
+          <label htmlFor="coupon" className="text-sm font-semibold">Have a coupon or a friend&apos;s code?</label>
           <div className="mt-2 flex gap-2">
             <input id="coupon" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setMsg(null); }} onKeyDown={(e) => e.key === "Enter" && apply()} autoComplete="off" placeholder="Enter code" aria-invalid={!!msg} aria-describedby={msg ? "coupon-msg" : undefined} className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-background px-3 text-sm uppercase outline-none focus:border-accent focus-visible:outline-offset-0 aria-invalid:border-accent" />
             <button type="button" onClick={apply} className="btn-brick !min-h-11 !px-4">Apply</button>

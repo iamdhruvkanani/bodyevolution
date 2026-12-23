@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { Card, CardTitle, DashHeading, Ring, Skeleton, TickBox, order } from "@/components/dashboard/ui";
 import { Spark } from "@/components/dashboard/WeightChart";
 import { ArrowRight, Check, Play } from "@/components/ui/Icons";

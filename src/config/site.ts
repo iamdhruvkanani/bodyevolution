@@ -22,8 +22,14 @@ export const siteConfig = {
   announcement: "Talk to your coach first · 1:1 on Google Meet",
   announcementShort: "Talk to your coach first · Google Meet",
 
+  /**
+   * CONTACT DETAILS. Fill these in and they appear on the Contact page, in the
+   * footer, the phone menu and the legal pages. Until then they say "coming soon".
+   */
   contactEmail: "", // e.g. "hello@yourdomain.com"
   whatsapp: "", // international format without +, e.g. "919876543210"
+  phone: "", // for calls, if different from WhatsApp, e.g. "+91 98765 43210"
+  hours: "", // when you reply, e.g. "Monday to Saturday, 10 am to 7 pm"
   social: {
     instagram: "", // e.g. "https://instagram.com/yourhandle"
     youtube: "", // e.g. "https://youtube.com/@yourchannel"
@@ -31,10 +37,22 @@ export const siteConfig = {
 };
 
 /**
+ * YOUR BUSINESS, as the law and Razorpay need to see it. Used by the legal pages
+ * and the Contact page. Anything left empty shows as a highlighted gap there.
+ */
+export const business = {
+  legalName: "", // the registered name, or the owner's full name for a sole proprietor
+  address: "", // full postal address with PIN code
+  city: "", // whose courts apply, e.g. "Ahmedabad"
+  /** Indian online shopping rules ask for a named person who handles complaints */
+  grievanceOfficer: "",
+  grievanceEmail: "", // empty = contactEmail
+};
+
+/**
  * Public navigation. `group` decides where an item sits in the header
- * ("primary" = visible links, "more" = dropdown). `live` is false until the
- * real page exists; those routes show a "being designed" placeholder
- * (src/app/[slug]/page.tsx) and are kept out of the sitemap.
+ * ("primary" = visible links, "more" = dropdown). `live: false` keeps
+ * a page out of the menus and the sitemap.
  * `phase` matches docs/PLAN.md.
  */
 const allNavItems = [
@@ -44,13 +62,13 @@ const allNavItems = [
   { label: "Membership", href: "/membership", group: "primary", live: true, phase: 1, hint: "Full library, every month" },
   { label: "Results", href: "/transformations", group: "primary", live: true, phase: 4, hint: "Real client results" },
   { label: "Free Tools", href: "/free-tools", group: "more", live: true, phase: 4, hint: "Macro, calorie, BMI and protein calculators" },
-  { label: "Blog", href: "/blog", group: "more", live: false, phase: 4, hint: "Nutrition and fitness articles" },
+  { label: "Blog", href: "/blog", group: "more", live: true, phase: 4, hint: "Nutrition and fitness articles" },
   { label: "About", href: "/about", group: "more", live: true, phase: 4, hint: "Our story and qualifications" },
   { label: "Contact", href: "/contact", group: "more", live: true, phase: 4, hint: "Questions? Talk to us" },
 ] as const;
 
 /** What is actually shown: diet plans drop out while they are switched off in features.ts */
-export const navItems = allNavItems.filter((i) => features.dietPlans || i.href !== "/diet-plans");
+export const navItems = allNavItems.filter((i) => i.live && (features.dietPlans || i.href !== "/diet-plans"));
 
 export const primaryNav = navItems.filter((i) => i.group === "primary");
 export const moreNav = navItems.filter((i) => i.group === "more");
@@ -76,23 +94,13 @@ export const utilityRoutes = [
   { label: "Cart", href: "/cart", live: true },
 ] as const;
 
-/**
- * Legal pages linked from the footer. Not built yet: each needs your decisions
- * and a lawyer's check (see docs/PLAN.md, Phase 4).
- */
+/** Legal pages, linked from the footer. Words: src/content/legal.ts */
 export const legalRoutes = [
-  { label: "Privacy Policy", href: "/privacy", live: false },
-  { label: "Terms of Service", href: "/terms", live: false },
-  { label: "Refund Policy", href: "/refund-policy", live: false },
-  { label: "Medical Disclaimer", href: "/medical-disclaimer", live: false },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Refund Policy", href: "/refund-policy" },
+  { label: "Medical Disclaimer", href: "/medical-disclaimer" },
 ] as const;
-
-/** Routes that exist in the real site map but are not built yet. */
-export const placeholderRoutes = [
-  ...navItems.filter((i) => !i.live),
-  ...utilityRoutes.filter((i) => !i.live),
-  ...legalRoutes.filter((i) => !i.live),
-];
 
 const hrefs = (list: readonly string[]) => list.flatMap((h) => navItems.filter((i) => i.href === h));
 
@@ -103,8 +111,8 @@ export const footerGroups = [
   { title: "Help", links: [{ label: "FAQ", href: "/#faq" }, { label: "Log in", href: "/login" }, { label: "Cart", href: "/cart" }] },
 ];
 
-/** Home is always live; the rest join the sitemap once `live` is true. */
-export const liveNavItems = [{ label: "Home", href: "/" }, ...navItems.filter((i) => i.live)];
+/** Every public page in the menus, for the sitemap */
+export const liveNavItems = [{ label: "Home", href: "/" }, ...navItems];
 
 /**
  * Canonical site URL used for social previews and the sitemap.

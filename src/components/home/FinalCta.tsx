@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { CtaArt } from "@/components/home/cta/CtaArt";
 import { ArrowRight, Check, Phone } from "@/components/ui/Icons";
 import { Bricks } from "@/components/ui/Bricks";

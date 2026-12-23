@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { goals, type Plan } from "@/content/plans";
 

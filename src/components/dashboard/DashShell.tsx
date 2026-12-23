@@ -1,21 +1,76 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { SavedLang } from "@/components/LangMemory";
+import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowRight, Card, Chart, House, Leaf, Play } from "@/components/ui/Icons";
+import { ArrowRight, Card, Chart, Chat, ChevronDown, Gift, House, Leaf, Play } from "@/components/ui/Icons";
 import { demoClient } from "@/content/demo-client";
-import { resetDemo } from "@/lib/demo-store";
+import { sampleThread } from "@/content/messages";
+import { resetDemo, useDemo, useToday } from "@/lib/demo-store";
 
 const nav = [
   { label: "Today", href: "/dashboard", Icon: House },
   { label: "Programs", href: "/dashboard/programs", Icon: Play },
   { label: "Plans", href: "/dashboard/plans", Icon: Leaf },
   { label: "Progress", href: "/dashboard/progress", Icon: Chart },
-  { label: "Billing", href: "/dashboard/billing", Icon: Card },
+  { label: "Messages", href: "/dashboard/messages", Icon: Chat },
 ];
+/** In the desktop sidebar below the rest; on phones, in the menu behind your name */
+const more = [
+  { label: "Billing", href: "/dashboard/billing", Icon: Card },
+  { label: "Refer a friend", href: "/dashboard/refer", Icon: Gift },
+];
+/** Coach messages since the client last wrote */
+const waiting = sampleThread.length - 1 - sampleThread.map((m) => m.from).lastIndexOf("me");
+
+const Unread = ({ n, className = "" }: { n: number; className?: string }) => <span className={`grid size-5 place-items-center rounded-[3px] bg-accent text-xs font-extrabold text-white ${className}`}>{n}<span className="sr-only"> new</span></span>;
+
+/** Your name, opening a small menu */
+function AccountMenu({ active }: { active: (href: string) => boolean }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  const close = () => box.current?.removeAttribute("open");
+  useEffect(() => {
+    const away = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("focusin", away);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("focusin", away);
+    };
+  }, []);
+  const item = "flex min-h-12 items-center gap-3 rounded-[3px] px-3 font-semibold transition-colors hover:bg-surface aria-[current=page]:text-accent-text";
+  return (
+    <details
+      ref={box}
+      className="group relative"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !box.current?.open) return;
+        close();
+        box.current.querySelector<HTMLElement>("summary")?.focus();
+      }}
+    >
+      <summary aria-label="Your account" className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" translate="no" className="grid size-9 place-items-center rounded-[3px] bg-accent font-display text-sm font-extrabold text-white">{demoClient.first[0]}</span>
+        <span translate="no" className="hidden font-display text-sm font-bold md:block">{demoClient.name}</span>
+        <ChevronDown width={15} height={15} className="text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-line bg-background p-2 shadow-card">
+        <ul className="lg:hidden">
+          {more.map(({ label, href, Icon }) => <li key={href}><Link href={href} onClick={close} aria-current={active(href) ? "page" : undefined} className={item}><Icon width={19} height={19} className="text-accent" />{label}</Link></li>)}
+        </ul>
+        <div className="border-line py-1.5 max-lg:my-1.5 max-lg:border-y"><LangRow inPlace className="justify-between text-sm [&_button]:!px-2.5" /></div>
+        <Link href="/book-consultation" className={item}>Book a call</Link>
+        <Link href="/" className={item}>Back to the website</Link>
+      </div>
+    </details>
+  );
+}
 
 const Preview = ({ className = "" }: { className?: string }) => (
   <p className={`flex items-center gap-x-3 text-xs font-semibold ${className}`}>
@@ -29,9 +84,15 @@ const Preview = ({ className = "" }: { className?: string }) => (
  * phones, and a small note saying this is a preview with sample data.
  */
 export function DashShell({ children }: { children: ReactNode }) {
+  return <SavedLang><Shell>{children}</Shell></SavedLang>;
+}
+
+function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const active = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
-  const initial = demoClient.first[0];
+  const demo = useDemo();
+  const ready = useToday() !== null;
+  const unread = ready && !demo.read && demo.messages.length === 0 ? waiting : 0;
 
   return (
     <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
@@ -41,14 +102,15 @@ export function DashShell({ children }: { children: ReactNode }) {
 
         <nav aria-label="Dashboard" className="mt-10 flex-1">
           <ul className="space-y-1">
-            {nav.map(({ label, href, Icon }) => {
+            {[...nav, ...more].map(({ label, href, Icon }) => {
               const on = active(href);
               return (
-                <li key={href}>
+                <li key={href} className={href === more[0].href ? "mt-4 border-t border-white/12 pt-4" : ""}>
                   <Link href={href} aria-current={on ? "page" : undefined} className={`group relative flex min-h-12 items-center gap-3.5 rounded-[3px] px-4 font-display font-bold transition-colors ${on ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white"}`}>
                     <i aria-hidden="true" className={`absolute inset-y-2 left-0 w-1 origin-center rounded-[1px] bg-accent transition-transform duration-300 ${on ? "scale-y-100" : "scale-y-0 group-hover:scale-y-50"}`} />
                     <Icon width={19} height={19} className={on ? "text-[#ef7873]" : ""} />
                     {label}
+                    {href.endsWith("messages") && unread > 0 && <Unread n={unread} className="ml-auto" />}
                   </Link>
                 </li>
               );
@@ -56,10 +118,10 @@ export function DashShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <Link href="/book-consultation" className="group rounded-2xl bg-white/[0.07] p-4 transition-colors hover:bg-white/[0.12]">
+        <Link href="/dashboard/messages" className="group rounded-2xl bg-white/[0.07] p-4 transition-colors hover:bg-white/[0.12]">
           <span className="block text-sm text-white/70">Your coach</span>
           <span className="mt-0.5 block font-display font-extrabold">{demoClient.coach}</span>
-          <span className="mt-3 flex items-center gap-2 text-sm font-bold text-[#ef7873]">Book a call <ArrowRight width={15} height={15} className="transition-transform group-hover:translate-x-1" /></span>
+          <span className="mt-3 flex items-center gap-2 text-sm font-bold text-[#ef7873]">Send a message <ArrowRight width={15} height={15} className="transition-transform group-hover:translate-x-1" /></span>
         </Link>
         <Link href="/" className="mt-4 min-h-10 content-center px-2 text-sm font-semibold text-white/70 transition-colors hover:text-white">Back to the website</Link>
       </aside>
@@ -71,10 +133,7 @@ export function DashShell({ children }: { children: ReactNode }) {
             <Preview className="hidden sm:flex" />
             <div className="flex items-center gap-3">
               <ThemeToggle />
-              <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="grid size-9 place-items-center rounded-[3px] bg-accent font-display text-sm font-extrabold text-white">{initial}</span>
-                <span className="hidden font-display text-sm font-bold md:block">{demoClient.name}</span>
-              </span>
+              <AccountMenu active={active} />
             </div>
           </div>
         </header>
@@ -95,6 +154,7 @@ export function DashShell({ children }: { children: ReactNode }) {
                 <Link href={href} aria-current={on ? "page" : undefined} className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold transition-colors ${on ? "text-foreground" : "text-muted"}`}>
                   <i aria-hidden="true" className={`absolute inset-x-5 top-0 h-[3px] bg-accent transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
                   <Icon width={21} height={21} className={on ? "text-accent" : ""} />
+                  {href.endsWith("messages") && unread > 0 && <Unread n={unread} className="absolute left-1/2 top-2 ml-1.5" />}
                   {label}
                 </Link>
               </li>

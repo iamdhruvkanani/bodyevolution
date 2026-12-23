@@ -9,11 +9,12 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
 import { whispers } from "@/content/quotes";
 import { allTools, macroInfo, macroMethod, methods, mifflin } from "@/content/tools";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "Macro, calorie, BMI and protein calculators",
   description: "Free macro calculator using the Mifflin-St Jeor formula, plus daily calories, BMI on the Asian scale and protein. Worked out on your device, nothing is saved.",
-  alternates: { canonical: "/free-tools" },
+  alternates: alternatesFor("/free-tools"),
 };
 
 /** The calculators. Maths: src/lib/calculators.ts. Words: src/content/tools.ts */

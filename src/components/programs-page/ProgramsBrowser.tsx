@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ProgramTable } from "@/components/programs-page/ProgramTable";
 import { ProgramTile } from "@/components/programs-page/ProgramTile";
 import { ChevronDown } from "@/components/ui/Icons";

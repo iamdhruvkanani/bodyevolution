@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { SlotPicker } from "@/components/booking/SlotPicker";
 import { Info } from "@/components/ui/Icons";
 import type { Question } from "@/content/booking";
 import type { Answer } from "@/lib/booking";
@@ -32,6 +33,16 @@ export function QuestionField({ q, value, error, onChange }: { q: Question; valu
     </>
   );
   const hint = q.hint && <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">{q.hint}</p>;
+
+  if (q.type === "slot") {
+    return (
+      <fieldset id={id} tabIndex={-1} aria-describedby={describedBy} aria-invalid={error ? true : undefined} className="min-w-0 outline-none">
+        <legend className={labelCls}>{q.label}</legend>
+        {messages}
+        <SlotPicker name={id} value={text} onChange={onChange} />
+      </fieldset>
+    );
+  }
 
   if (q.options) {
     const many = q.type === "many";

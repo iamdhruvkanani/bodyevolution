@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ArrowRight, Check, Plus } from "@/components/ui/Icons";
 import { PlanCover } from "@/components/home/plans/PlanCover";
 import { saving, type Plan } from "@/content/plans";

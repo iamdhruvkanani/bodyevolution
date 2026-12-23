@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { AddFromQuery } from "@/components/cart/AddFromQuery";
 import { ProgramTile } from "@/components/programs-page/ProgramTile";
 import { OrderSummary } from "@/components/cart/OrderSummary";
@@ -15,6 +15,7 @@ import { bundle } from "@/content/plans";
 import { programs } from "@/content/programs";
 import { tiers } from "@/content/membership";
 import { addItem, removeItem, setDiet, useCart } from "@/lib/cart-store";
+import { track } from "@/lib/track";
 import { findCoupon, priceCart, type Line } from "@/lib/cart";
 
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -145,7 +146,7 @@ export function CartView() {
 
           <div className="min-w-0 lg:sticky lg:top-28">
             <OrderSummary priced={priced}>
-              <Link href="/checkout" className="btn-brick !min-h-14 w-full">Checkout <ArrowRight width={16} height={16} /></Link>
+              <Link href="/checkout" onClick={() => track("begin_checkout")} className="btn-brick !min-h-14 w-full">Checkout <ArrowRight width={16} height={16} /></Link>
               <ul className="mt-5 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2.5"><Check width={16} height={16} className="shrink-0 text-accent" />Instant access after payment</li>
                 {features.dietPlans && <li className="flex items-center gap-2.5"><Download width={16} height={16} className="shrink-0 text-accent" />Plans as an online view and a PDF</li>}
@@ -160,7 +161,7 @@ export function CartView() {
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 px-5 py-3 backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-4">
             <p className="leading-tight"><span className="block text-xs text-muted">Total</span><span className="block font-display text-2xl font-extrabold tabular-nums">{rupee(priced.total)}</span></p>
-            <Link href="/checkout" className="btn-brick !min-h-12 flex-1 !px-4">Checkout <ArrowRight width={15} height={15} /></Link>
+            <Link href="/checkout" onClick={() => track("begin_checkout")} className="btn-brick !min-h-12 flex-1 !px-4">Checkout <ArrowRight width={15} height={15} /></Link>
           </div>
         </div>
       )}

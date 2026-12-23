@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { notFound } from "next/navigation";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { PlanCard } from "@/components/home/plans/PlanCard";
@@ -13,6 +13,7 @@ import { SwipeRow } from "@/components/ui/SwipeRow";
 import { goalDetails } from "@/content/plan-detail";
 import { goals, plans } from "@/content/plans";
 import { reviews } from "@/content/reviews";
+import { alternatesFor } from "@/i18n/config";
 
 export function generateStaticParams() {
   return plans.map((p) => ({ id: p.id }));
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/diet-plans/[id]">
   return {
     title: plan.name,
     description: `${plan.forWho} A ${plan.weeks}-week Indian diet plan. Instant access after payment.`,
-    alternates: { canonical: `/diet-plans/${plan.id}` },
+    alternates: alternatesFor(`/diet-plans/${plan.id}`),
   };
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { splitLang } from "@/i18n/config";
 import { ArrowRight, Bag, User } from "@/components/ui/Icons";
 import { moreNav, primaryNav, siteConfig } from "@/config/site";
 import { useCart } from "@/lib/cart-store";
@@ -21,7 +22,7 @@ type MenuState = "closed" | "open" | "closing";
  * from theme tokens, so light and dark are styled separately in globals.css.
  */
 export function HeaderV1() {
-  const pathname = usePathname();
+  const pathname = splitLang(usePathname()).path;
   const cartCount = useCart().items.length;
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<MenuState>("closed");

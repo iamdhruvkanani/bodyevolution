@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useRef, type CSSProperties } from "react";
+import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowRight, Close, Phone, User } from "@/components/ui/Icons";
+import { ArrowRight, Close, Whatsapp, User } from "@/components/ui/Icons";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { headerNav, siteConfig } from "@/config/site";
 import { statements } from "@/content/quotes";
@@ -48,15 +49,17 @@ export function MobileMenu() {
               ))}
             </ul>
             <div className="hd-item mt-4 flex items-center justify-between" style={i(n)}>
+              <Link href="/blog" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Blog</Link>
               <Link href="/contact" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Contact</Link>
               <Link href="/login" onClick={close} className="flex min-h-12 items-center gap-2 font-semibold text-white/80"><User width={18} height={18} /> Log in</Link>
               <span className="[&_.theme-toggle]:!text-white"><ThemeToggle /></span>
             </div>
+            <LangRow onPick={close} className="hd-item mt-3 -ml-3.5" />
           </nav>
 
           <div className="container-page hd-item relative mt-auto grid gap-2.5 pb-8 pt-10" style={i(n + 1)}>
             <Link href="/book-consultation" onClick={close} className="btn-brick !min-h-14">Book a consultation <ArrowRight width={16} height={16} /></Link>
-            {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-brick btn-brick--ghost-light !min-h-13"><Phone width={16} height={16} /> WhatsApp us</a>}
+            {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-brick btn-brick--ghost-light !min-h-13"><Whatsapp width={16} height={16} /> WhatsApp us</a>}
           </div>
         </div>
       </dialog>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ArrowRight, Mail, Phone } from "@/components/ui/Icons";
 import { siteConfig } from "@/config/site";
 

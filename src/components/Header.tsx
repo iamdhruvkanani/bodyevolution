@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { MobileMenu } from "@/components/header/MobileMenu";
+import { LangMenu } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { splitLang } from "@/i18n/config";
 import { ArrowRight, Bag, Calculator, Chart, ChevronDown, Dumbbell, Leaf, User } from "@/components/ui/Icons";
 import { headerNav } from "@/config/site";
 import { levels, programs } from "@/content/programs";
@@ -25,7 +27,7 @@ const panelCls = "hd-panel absolute hidden xl:block inset-x-0 top-full border-t 
  * Links: headerNav in src/config/site.ts. The first header is HeaderV1.tsx.
  */
 export function Header() {
-  const path = usePathname();
+  const path = splitLang(usePathname()).path;
   const count = useCart().items.length;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -126,15 +128,16 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 xl:ml-0">
+            <span className="hidden sm:block"><LangMenu /></span>
             <span className="hidden sm:block"><ThemeToggle /></span>
             <Link href="/cart" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="icon-btn !size-11">
               <Bag width={20} height={20} />
               {count > 0 && <span className="absolute right-0.5 top-0.5 grid size-4.5 place-items-center rounded-[2px] bg-accent text-[0.6875rem] font-extrabold text-white">{count}</span>}
             </Link>
-            <Link href="/login" aria-label="Log in" className="icon-btn !hidden !size-11 sm:!grid xl:!flex xl:!w-auto xl:items-center xl:gap-2 xl:px-3 xl:text-[0.95rem] xl:font-semibold">
-              <User width={19} height={19} /><span className="hidden xl:inline">Log in</span>
+            <Link href="/login" aria-label="Log in" className="icon-btn !hidden !size-11 sm:!grid">
+              <User width={20} height={20} />
             </Link>
-            <Link href="/book-consultation" className="btn-brick ml-2 hidden sm:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>
+            <Link href="/book-consultation" className="btn-brick ml-2 hidden whitespace-nowrap sm:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>
             <MobileMenu />
           </div>
         </div>

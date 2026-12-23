@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import Link from "@/i18n/Link";
+import { useEffect, useState, type ReactNode } from "react";
 import { GoalLink } from "@/components/home/plans/GoalLink";
+import { SaveResult } from "@/components/tools/SaveResult";
 import { MacroResult } from "@/components/tools/MacroResult";
 import { ArrowRight, Calculator, Chart, Dumbbell, Leaf } from "@/components/ui/Icons";
 import { bmiBands, bmiCaveat, disclaimer, goalOptions, privacyNote, toolList, type ToolId } from "@/content/tools";
@@ -10,6 +11,7 @@ import {
   ACTIVITY, LIMITS, SPLITS, bmi, bmiBand, bmr, calorieTarget, healthyRange, macroSplit, maintenanceCalories, proteinRange, round,
   type ActivityId, type CalorieGoal, type Sex, type SplitId,
 } from "@/lib/calculators";
+import { track } from "@/lib/track";
 
 const icons = { chart: Chart, leaf: Leaf, dumbbell: Dumbbell, calculator: Calculator };
 const inputCls =
@@ -140,6 +142,11 @@ export function ToolCalculators({
   const okH = inRange(h, LIMITS.height), okW = inRange(w, LIMITS.weight), okA = inRange(a, LIMITS.age);
   const ready = tool === "bmi" ? okH && okW : full ? okH && okW && okA : okW;
 
+  // Counts that a result was seen, never the numbers
+  useEffect(() => {
+    if (ready && next === "consult") track("tool_result", { tool });
+  }, [ready, next, tool]);
+
   const reset = () => { setAge(""); setHeight(""); setWeight(""); };
 
   let result: ReactNode = null;
@@ -158,14 +165,17 @@ export function ToolCalculators({
           <p className="mt-3 text-sm text-white/80">Healthy range for {h} cm: <strong className="text-white">{lo.toFixed(0)} to {hi.toFixed(0)} kg</strong>.</p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">{bmiCaveat}</p>
           <NextStep kind={next} goal={bmiBand(v) === "under" ? "gain" : bmiBand(v) === "healthy" ? "maintain" : "lose"} />
+          {next === "consult" && <SaveResult tool={tool} title="My BMI" lines={[`BMI: ${v.toFixed(1)}`, band.label, `Healthy range for ${h} cm: ${lo.toFixed(0)} to ${hi.toFixed(0)} kg`]} />}
         </>
       );
     } else if (tool === "macros") {
       const b = bmr(sex, w, h, a), m = maintenanceCalories(b, activity), t = calorieTarget(m, goal, sex);
+      const macros = macroSplit(round(t.target), w, goal, split);
       result = (
         <>
-          <MacroResult macros={macroSplit(round(t.target), w, goal, split)} goal={goal} resting={round(b)} maintenance={round(m)} floored={t.floored ? (sex === "male" ? "1,500" : "1,200") : null} />
+          <MacroResult macros={macros} goal={goal} resting={round(b)} maintenance={round(m)} floored={t.floored ? (sex === "male" ? "1,500" : "1,200") : null} />
           <NextStep kind={next} goal={goal} />
+          {next === "consult" && <SaveResult tool={tool} title="My daily macros" lines={[goalOptions.find((o) => o.id === goal)!.label, `Calories: ${round(t.target).toLocaleString("en-IN")} kcal`, `Protein: ${macros.protein.grams} g`, `Carbs: ${macros.carbs.grams} g`, `Fat: ${macros.fat.grams} g`]} />}
         </>
       );
     } else if (tool === "calories") {
@@ -181,6 +191,7 @@ export function ToolCalculators({
           {t.floored && <p className="mt-4 text-xs leading-relaxed text-[#f0a23a]">Your target is held at a safe minimum of {sex === "male" ? "1,500" : "1,200"} kcal. Eating less than that needs a doctor&apos;s guidance.</p>}
           <p className="mt-4 text-xs leading-relaxed text-white/50">A starting point, not a prescription. Track how you feel and how your weight changes over 2 to 3 weeks, then adjust.</p>
           <NextStep kind={next} goal={goal} />
+          {next === "consult" && <SaveResult tool={tool} title="My daily calories" lines={[goalOptions.find((o) => o.id === goal)!.label, `Calories: ${round(t.target).toLocaleString("en-IN")} kcal`]} />}
         </>
       );
     } else {
@@ -192,6 +203,7 @@ export function ToolCalculators({
           <p className="mt-5 text-sm leading-relaxed text-white/80">Spread over 3 to 4 meals, that is roughly <strong className="text-white">{Math.round(lo / 4)} to {Math.round(hi / 3)} g</strong> each. Dal, paneer, curd, eggs, chicken, fish and soya all count.</p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">If you have kidney problems, ask your doctor before raising protein.</p>
           <NextStep kind={next} goal={goal} />
+          {next === "consult" && <SaveResult tool={tool} title="My daily protein" lines={[goalOptions.find((o) => o.id === goal)!.label, `Protein: ${lo} to ${hi} g`]} />}
         </>
       );
     }

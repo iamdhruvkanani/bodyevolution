@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ProgramBrowser } from "@/components/home/programs/ProgramBrowser";
 import { ArrowRight, Lock } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";

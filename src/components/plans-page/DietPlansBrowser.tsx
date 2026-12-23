@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { PlanCard } from "@/components/home/plans/PlanCard";
 import { PlanTable } from "@/components/plans-page/PlanTable";

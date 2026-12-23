@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ArrowRight, Calendar, Check, Lock, Play } from "@/components/ui/Icons";
 import { PurchaseBox } from "@/components/ui/PurchaseBox";
 import { programCaution } from "@/content/program-detail";

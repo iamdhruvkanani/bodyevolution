@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ArrowRight } from "@/components/ui/Icons";
 import { bundle, saving } from "@/content/plans";
 

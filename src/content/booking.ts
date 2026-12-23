@@ -3,7 +3,8 @@
  *
  * TO CHANGE A QUESTION edit its entry below. TO REMOVE ONE delete the entry.
  * TO ADD ONE copy an entry, give it a new id and pick a type:
- *   text, email, mobile, number, area (long answer), one (pick one), many (pick several)
+ *   text, email, mobile, number, area (long answer), one (pick one), many (pick several),
+ *   slot (a real call time; the hours are in src/content/availability.ts)
  * The form, the checks and the review page all follow this list.
  *
  * Health answers are sensitive personal data. Ask only what the coach really
@@ -20,7 +21,7 @@ export type Option = { id: string; label: string };
 export type Question = {
   id: string;
   label: string;
-  type: "text" | "email" | "mobile" | "number" | "area" | "one" | "many";
+  type: "text" | "email" | "mobile" | "number" | "area" | "one" | "many" | "slot";
   required?: boolean;
   hint?: string;
   placeholder?: string;
@@ -142,14 +143,12 @@ export const steps: Step[] = [
   {
     id: "time",
     short: "Time",
-    title: "When suits you?",
-    intro: "Tell us what works. Your exact time comes with your Google Meet link.",
+    title: "Pick your time",
+    intro: "Every call is one to one with your coach on Google Meet.",
     questions: [
-      {
-        id: "call-days", label: "Best days", type: "many", required: true, none: "any", hint: "Pick all that work.",
-        options: [{ id: "mon", label: "Mon" }, { id: "tue", label: "Tue" }, { id: "wed", label: "Wed" }, { id: "thu", label: "Thu" }, { id: "fri", label: "Fri" }, { id: "sat", label: "Sat" }, { id: "sun", label: "Sun" }, { id: "any", label: "Any day" }],
-      },
-      { id: "call-time", label: "Best time of day", type: "many", required: true, none: "any", hint: "India time.", options: [{ id: "morning", label: "Morning" }, { id: "afternoon", label: "Afternoon" }, { id: "evening", label: "Evening" }, { id: "any", label: "Any time" }] },
+      { id: "slot", label: "Day and time", type: "slot", required: true },
+      { id: "other-time", label: "When would suit you?", type: "text", required: true, showIf: { id: "slot", is: ["other"] }, placeholder: "For example: Sundays, or after 9 pm" },
+      { id: "remind", label: "Remind me by", type: "many", required: true, hint: "A day before and an hour before your call.", options: [{ id: "whatsapp", label: "WhatsApp" }, { id: "email", label: "Email" }] },
       { id: "ask", label: "Anything you want to ask on the call?", type: "area" },
     ],
   },

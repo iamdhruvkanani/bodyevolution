@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { addItem } from "@/lib/cart-store";
+import { track } from "@/lib/track";
 import type { CartItem } from "@/lib/cart";
 
 /**
@@ -17,8 +18,11 @@ export function AddFromQuery() {
     const q = new URLSearchParams(window.location.search);
     const plan = q.get("plan"), program = q.get("program"), membership = q.get("membership");
     const item: CartItem | null = plan ? { kind: "plan", id: plan, diet: q.get("diet") === "non-veg" ? "non-veg" : "veg" } : program ? { kind: "program", id: program } : membership === "monthly" || membership === "quarterly" || membership === "yearly" ? { kind: "membership", id: membership } : null;
-    if (item) addItem(item);
-    if (q.toString()) window.history.replaceState(null, "", "/cart");
+    if (item) {
+      addItem(item);
+      track("add_to_cart", { item: `${item.kind}:${item.id}` });
+    }
+    if (q.toString()) window.history.replaceState(null, "", window.location.pathname);
   }, []);
   return null;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { StepCards } from "@/components/home/how/StepCards";
 import { ArrowRight } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";

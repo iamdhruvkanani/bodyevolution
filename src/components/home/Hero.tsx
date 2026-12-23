@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import type { CSSProperties } from "react";
 import { GoalLink } from "@/components/home/plans/GoalLink";
 import { HeroVisual } from "@/components/home/hero/HeroVisual";

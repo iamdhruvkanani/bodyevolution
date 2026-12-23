@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { Bar, DashHeading, Skeleton, order } from "@/components/dashboard/ui";
 import { ArrowRight, Play } from "@/components/ui/Icons";
 import { owned } from "@/content/demo-client";

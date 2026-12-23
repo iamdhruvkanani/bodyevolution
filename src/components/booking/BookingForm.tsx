@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Booked } from "@/components/booking/Booked";
 import { QuestionField } from "@/components/booking/QuestionField";
-import { ArrowRight, Check, Lock } from "@/components/ui/Icons";
-import { bookingConsents, bookingPreview, consultation, draftNote, review, steps } from "@/content/booking";
+import { ArrowRight, Lock } from "@/components/ui/Icons";
+import { bookingConsents, consultation, draftNote, review, steps } from "@/content/booking";
 import { bookConsultation, checkStep, firstIncomplete, isAsked, readable, type Errors } from "@/lib/booking";
 import { clearDraft, getDraft, setAnswer, setStep, useDraft } from "@/lib/booking-draft";
+import { useLang } from "@/i18n/client";
+import { track } from "@/lib/track";
 
 const LAST = steps.length; // the review step comes after all the questions
 const without = (all: Errors, id: string): Errors => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
@@ -22,7 +25,8 @@ export function BookingForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState(false);
+  const [done, setDone] = useState<{ at: number; preview: boolean } | null>(null);
+  const lang = useLang();
   const top = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -38,7 +42,7 @@ export function BookingForm() {
 
   function goTo(n: number) {
     setErrors({});
-    setPreview(false);
+    setDone(null);
     setStep(n);
     // Wait for the new step to be on the page, then bring it into view and announce it
     requestAnimationFrame(() => {
@@ -62,7 +66,10 @@ export function BookingForm() {
     if (step) {
       const found = checkStep(step, latest);
       const first = step.questions.find((q) => found[q.id]);
-      if (!first) return goTo(at + 1);
+      if (!first) {
+        track("booking_step", { step: step.id });
+        return goTo(at + 1);
+      }
       setErrors(found);
       return focusError(`q-${first.id}`);
     }
@@ -75,11 +82,15 @@ export function BookingForm() {
     setBusy(true);
     const result = await bookConsultation(latest);
     setBusy(false);
-    setPreview(result.status === "preview");
+    track("booking_pay", {});
+    setDone({ at: result.at, preview: result.status === "preview" });
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }));
   }
 
   const names = [...steps.map((s) => s.short), review.short];
   const reached = firstIncomplete(answers); // a finished step can be reopened from the bar
+
+  if (done) return <div ref={top} className="scroll-mt-24"><Booked answers={answers} at={done.at} preview={done.preview} onBack={() => goTo(LAST)} /></div>;
 
   return (
     <div ref={top} className="scroll-mt-24">
@@ -126,7 +137,7 @@ export function BookingForm() {
           <>
             <div className="mt-8 divide-y divide-line border-y border-line">
               {steps.map((s, i) => {
-                const rows = s.questions.filter((q) => isAsked(q, answers)).map((q) => ({ q, text: readable(q, answers) })).filter((r) => r.text);
+                const rows = s.questions.filter((q) => isAsked(q, answers)).map((q) => ({ q, text: readable(q, answers, lang) })).filter((r) => r.text);
                 return (
                   <section key={s.id} aria-label={s.title} className="py-5">
                     <div className="flex items-center justify-between gap-4">
@@ -137,7 +148,7 @@ export function BookingForm() {
                       {rows.map(({ q, text }) => (
                         <div key={q.id} className={q.type === "area" || text.length > 60 ? "sm:col-span-2" : ""}>
                           <dt className="text-muted">{q.label}</dt>
-                          <dd className="mt-0.5 whitespace-pre-line break-words font-semibold">{text}</dd>
+                          <dd translate={q.options || q.type === "slot" ? undefined : "no"} className="mt-0.5 whitespace-pre-line break-words font-semibold">{text}</dd>
                         </div>
                       ))}
                     </dl>
@@ -170,13 +181,7 @@ export function BookingForm() {
                 );
               })}
             </fieldset>
-
-            {preview && (
-              <div role="status" className="mt-8 rounded-2xl border border-accent bg-accent/10 p-5">
-                <p className="flex items-center gap-2 font-display text-base font-extrabold"><Check width={18} height={18} className="text-accent" />Your form is complete.</p>
-                <p className="mt-1.5 text-sm leading-relaxed">{bookingPreview}</p>
-              </div>
-            )}
+            <p className="mt-6 text-sm text-muted">Plans change? See how to move or cancel in our <Link href="/refund-policy" className="font-semibold underline underline-offset-2 hover:text-accent-text">Refund Policy</Link>.</p>
           </>
         )}
 

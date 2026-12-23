@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { BackToTop } from "@/components/BackToTop";
+import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
-import { ArrowRight, Instagram, Mail, Phone, YouTube } from "@/components/ui/Icons";
+import { ArrowRight, Instagram, Mail, Whatsapp, YouTube } from "@/components/ui/Icons";
 import { footerGroups, legalRoutes, siteConfig } from "@/config/site";
 
 const linkCls = "inline-flex min-h-9 items-center text-sm text-white/70 transition-colors hover:text-white";
@@ -38,7 +39,7 @@ export function Footer() {
             {whatsapp && (
               <li>
                 <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                  <Phone width={16} height={16} className="mr-2.5 text-[#ef7873]" /> Chat on WhatsApp
+                  <Whatsapp width={16} height={16} className="mr-2.5 text-[#ef7873]" /> Chat on WhatsApp
                 </a>
               </li>
             )}
@@ -96,7 +97,7 @@ export function Footer() {
             <p>{siteConfig.paymentNote}</p>
             <p>{siteConfig.medicalNote}</p>
           </div>
-          <BackToTop />
+          <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end"><LangRow className="-ml-3.5 text-sm lg:ml-0" /><BackToTop /></div>
         </div>
       </div>
 

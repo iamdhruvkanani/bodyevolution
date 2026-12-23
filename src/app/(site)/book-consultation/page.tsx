@@ -5,11 +5,12 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { consultation, consultSteps } from "@/content/booking";
 import { statements } from "@/content/quotes";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "Book a consultation",
   description: `Talk one to one with ${consultation.coach} on ${consultation.where} before you get a plan. Fill in a short health and lifestyle form and book with a ₹${consultation.deposit} deposit.`,
-  alternates: { canonical: "/book-consultation" },
+  alternates: alternatesFor("/book-consultation"),
 };
 
 /** The booking form, with what happens next beside it. Questions and words: src/content/booking.ts */

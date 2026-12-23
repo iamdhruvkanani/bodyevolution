@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import type { CSSProperties } from "react";
 import { LevelBricks } from "@/components/home/programs/LevelBricks";
 import { ArrowRight, Dumbbell, House, Lock, Play } from "@/components/ui/Icons";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { levels, type Program } from "@/content/programs";
 
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;

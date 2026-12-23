@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { ArrowRight, Check } from "@/components/ui/Icons";
 import { home } from "@/content/home";
 import { benefits, perMonth, tiers, trial } from "@/content/membership";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useState } from "react";
 import { Bar, DashHeading, Skeleton, order } from "@/components/dashboard/ui";
 import { ArrowRight, Download } from "@/components/ui/Icons";

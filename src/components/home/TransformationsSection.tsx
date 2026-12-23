@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { StoryViewer } from "@/components/home/transformations/StoryViewer";
 import { ArrowRight } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";

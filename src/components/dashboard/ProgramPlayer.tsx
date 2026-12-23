@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Bar, Card, CardTitle, Skeleton, order } from "@/components/dashboard/ui";

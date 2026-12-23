@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import { useState } from "react";
 import { ArrowRight, Check } from "@/components/ui/Icons";
 import { monthlyPrice, perMonth, savingVsMonthly, tiers, type Tier } from "@/content/membership";

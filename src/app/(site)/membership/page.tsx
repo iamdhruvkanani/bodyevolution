@@ -9,11 +9,12 @@ import { features } from "@/config/features";
 import { faqs } from "@/content/faq";
 import { trial } from "@/content/membership";
 import { statements } from "@/content/quotes";
+import { alternatesFor } from "@/i18n/config";
 
 export const metadata: Metadata = {
   title: "Membership",
   description: `One membership, every workout program. New content every month, ${features.dietPlans ? "member-only diet plans, " : ""}weekly check-ins and priority support. Change or cancel any time.`,
-  alternates: { canonical: "/membership" },
+  alternates: alternatesFor("/membership"),
 };
 
 /** The Membership page. Plans, perks, trial and billing: src/content/membership.ts. Questions: src/content/faq.ts */

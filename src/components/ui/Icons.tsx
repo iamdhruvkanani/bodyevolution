@@ -45,3 +45,12 @@ export const ArrowUp = (p: P) => (<svg {...base} {...p}><path d="M12 19V5M6 11l6
 export const Card = (p: P) => (<svg {...base} {...p}><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg>);
 export const Lock2 = Lock;
 export const Pause = (p: P) => (<svg {...base} fill="currentColor" stroke="none" {...p}><rect x="6" y="5" width="4.5" height="14" rx="1" /><rect x="13.5" y="5" width="4.5" height="14" rx="1" /></svg>);
+export const Chat = (p: P) => (<svg {...base} {...p}><path d="M4 5.5h16v11H11l-5 4v-4H4z" /><path d="M8 9.5h8M8 12.8h5" /></svg>);
+export const Gift = (p: P) => (<svg {...base} {...p}><path d="M4 11h16v9.5H4zM3 7.5h18V11H3zM12 7.5v13M12 7.5C9 7.5 7 6.6 7 5a2 2 0 0 1 2-2c2 0 3 2.5 3 4.5zM12 7.5c3 0 5-.9 5-2.5a2 2 0 0 0-2-2c-2 0-3 2.5-3 4.5z" /></svg>);
+export const Copy = (p: P) => (<svg {...base} {...p}><rect x="8.5" y="8.5" width="12" height="12" rx="2" /><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" /></svg>);
+export const Bell = (p: P) => (<svg {...base} {...p}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" /></svg>);
+export const Pin = (p: P) => (<svg {...base} {...p}><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z" /><circle cx="12" cy="9.500" r="2.500" /></svg>);
+export const Send = (p: P) => (<svg {...base} {...p}><path d="M4 12l16-7.500-5 15.500-3.500-6.500zM11.500 13.500L20 4.500" /></svg>);
+export const Globe = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M3.500 9.500h17M3.500 14.500h17M12 3c-5 5.500-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18" /></svg>);
+/** WhatsApp's own shape: a speech bubble with a handset */
+export const Whatsapp = (p: P) => (<svg {...base} {...p}><path d="M3.500 20.500l1.300-4.500A8.700 8.700 0 1 1 8 19.200z" /><path d="M9 8.300c-.6.600-.8 1.500-.3 2.600.9 2 2.400 3.500 4.400 4.400 1.100.5 2 .3 2.600-.3l.4-.9-2-1.200-1 .8c-1-.5-1.800-1.300-2.300-2.300l.8-1-1.200-2z" fill="currentColor" stroke="none" /></svg>);

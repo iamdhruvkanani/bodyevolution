@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/Link";
 import type { CSSProperties } from "react";
 import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
 import { RiseText } from "@/components/motion/RiseText";

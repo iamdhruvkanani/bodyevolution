@@ -8,11 +8,13 @@
  *  3. A bundle applies once when the cart still has a diet plan AND a paid
  *     program: the highest-priced pair is charged the bundle price, if that is
  *     lower than buying them separately.
- *  4. A coupon takes a percentage off what is left.
+ *  4. One code can be used: a coupon takes a percentage off what is left, a
+ *     friend's referral code takes a fixed amount off (never below zero).
  * The server must repeat all of this when payments go live.
  */
 import { features } from "@/config/features";
 import { coupons } from "@/content/checkout";
+import { referral, sampleCodes } from "@/content/referral";
 import { tiers } from "@/content/membership";
 import { bundle, plans } from "@/content/plans";
 import { programs } from "@/content/programs";
@@ -63,12 +65,14 @@ export type Priced = {
   subtotal: number;
   included: number;
   bundle: number;
-  coupon: { code: string; label: string; amount: number } | null;
+  coupon: { code: string; label: string; amount: number; friend?: boolean } | null;
   total: number;
   hasMembership: boolean;
 };
 
-export const findCoupon = (code: string) => coupons.find((c) => c.code === code.trim().toUpperCase());
+type Code = { code: string; label: string; percent?: number; amount?: number; friend?: boolean };
+const codes: Code[] = [...coupons, ...sampleCodes.map((code) => ({ code, label: `₹${referral.friendGets} off your first order`, amount: referral.friendGets, friend: true }))];
+export const findCoupon = (code: string) => codes.find((c) => c.code === code.trim().toUpperCase());
 
 export function priceCart(items: CartItem[], couponCode?: string | null): Priced {
   const base = items.map(resolve).filter((l): l is Omit<Line, "included"> => l !== null);
@@ -89,7 +93,7 @@ export function priceCart(items: CartItem[], couponCode?: string | null): Priced
 
   const afterOffers = subtotal - included - bundleSaving;
   const found = couponCode ? findCoupon(couponCode) : undefined;
-  const coupon = found ? { code: found.code, label: found.label, amount: Math.round((afterOffers * found.percent) / 100) } : null;
+  const coupon = found ? { code: found.code, label: found.label, amount: found.amount ? Math.min(found.amount, afterOffers) : Math.round((afterOffers * (found.percent ?? 0)) / 100), friend: found.friend } : null;
   const total = afterOffers - (coupon?.amount ?? 0);
   return { lines, subtotal, included, bundle: bundleSaving, coupon, total, hasMembership };
 }
