@@ -1,113 +1,64 @@
-import Image from "next/image";
-import Link from "next/link";
-import { LevelBricks } from "@/components/home/programs/LevelBricks";
-import { Calendar, Chart, Check, Heart, Leaf, Play, Shield } from "@/components/ui/Icons";
-import { features } from "@/config/features";
-import { benefits, billingFootnote, billingSteps, monthlyPrice, perMonth, tiers } from "@/content/membership";
+import type { CSSProperties } from "react";
+import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
+import { RiseText } from "@/components/motion/RiseText";
+import { benefits, tiers } from "@/content/membership";
 import { programs } from "@/content/programs";
 
-const icons = { play: Play, calendar: Calendar, leaf: Leaf, chart: Chart, heart: Heart, shield: Shield };
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-export const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight md:text-4xl">{children}</h2>
+const nth = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
+export const H2 = ({ text }: { text: string }) => (
+  <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text={text} /></h2>
 );
 
-/** The six benefits, explained in full */
-export function BenefitsGrid() {
+/** What every member gets, beside two photos that move at different speeds */
+export function Benefits() {
+  const [a, b] = ["dumbbell-home", "calisthenics-pro"].map((id) => programs.find((p) => p.id === id));
   return (
-    <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {benefits.map((b) => {
-        const Icon = icons[b.icon];
-        return (
-          <li key={b.title} className="rounded-2xl border border-line bg-card p-6 shadow-card">
-            <span className="grid size-11 place-items-center rounded-[3px] bg-accent text-white"><Icon width={21} height={21} /></span>
-            <h3 className="mt-5 font-display text-lg font-extrabold">{b.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{b.body}</p>
-          </li>
-        );
-      })}
-      {benefits.length % 3 === 2 && (
-        <li className="flex flex-col rounded-2xl bg-panel p-6 text-white">
-          <h3 className="font-display text-lg font-extrabold">Want a plan made for you?</h3>
-          <p className="mt-2 text-sm leading-relaxed text-white/75">Membership is the video library. For food and training written around your body, talk to your coach.</p>
-          <span className="mt-auto pt-5"><Link href="/book-consultation" className="btn-brick !min-h-11">Book a consultation</Link></span>
-        </li>
-      )}
-    </ul>
-  );
-}
-
-/** Every program a member gets, each linking to its page */
-export function LibraryGrid() {
-  return (
-    <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-      {programs.map((p) => (
-        <li key={p.id}>
-          <Link href={`/workout-programs/${p.id}`} className="group block overflow-hidden rounded-2xl border border-line bg-card transition-shadow hover:shadow-[0_20px_40px_-22px_rgb(7_28_55/0.4)]">
-            <div className="relative aspect-[16/10] bg-panel">
-              {p.photo && <Image src={p.photo} alt="" fill sizes="(min-width: 768px) 30vw, 46vw" className="object-cover transition-transform duration-500 group-hover:scale-105" style={{ objectPosition: p.photoPosition }} />}
-              <span className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" aria-hidden="true" />
-              <span className="absolute bottom-2.5 left-3 text-[0.625rem] font-extrabold uppercase tracking-[0.14em] text-white">{p.weeks} weeks</span>
-              <span className="absolute right-2.5 top-2.5 rounded-[2px] bg-white/95 px-1.5 py-1 text-[0.5625rem] font-extrabold uppercase tracking-wider text-[#071c37]">Included</span>
-            </div>
-            <div className="p-3.5 md:p-4">
-              <LevelBricks level={p.level} tone="onLight" />
-              <p className="mt-2 font-display text-sm font-bold leading-snug md:text-base">{p.name}</p>
-            </div>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Buying every program one by one, against a year of membership. All figures come from the data. */
-export function ValueCompare() {
-  const separately = programs.reduce((s, p) => s + p.price, 0);
-  const yearly = tiers.find((t) => t.id === "yearly")!;
-  const quarterly = tiers.find((t) => t.id === "quarterly")!;
-  const saved = separately - yearly.price;
-  return (
-    <div className="grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr]">
-      <div className="rounded-2xl border border-line bg-card p-7">
-        <p className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">Buying separately</p>
-        <p className="mt-4 font-display text-5xl font-extrabold leading-none">{rupee(separately)}</p>
-        <p className="mt-3 text-sm text-muted">All {programs.length} programs, bought one by one, with no new content.</p>
+    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div className="relative mb-10 md:mb-0 md:pb-16">
+        {a?.photo && <div data-reveal="wipe" className="relative aspect-[4/3] w-[86%] overflow-clip rounded-2xl bg-panel md:aspect-[4/5] md:w-[74%]"><ParallaxPhoto src={a.photo} position={a.photoPosition} sizes="(min-width: 1024px) 34vw, 80vw" /></div>}
+        {b?.photo && (
+          <div className="px-view absolute -bottom-10 right-0 w-[44%] md:bottom-0 md:w-[46%]" style={{ ["--px" as string]: "-36px" } as CSSProperties}>
+            <div data-reveal="wipe" style={nth(2)} className="relative aspect-square overflow-clip rounded-2xl border-4 border-background bg-panel md:aspect-[4/5]"><ParallaxPhoto src={b.photo} position={b.photoPosition} distance={20} sizes="(min-width: 1024px) 22vw, 44vw" /></div>
+          </div>
+        )}
       </div>
-      <div aria-hidden="true" className="grid place-items-center font-display text-2xl font-extrabold text-accent md:px-2">vs</div>
-      <div className="rounded-2xl bg-accent p-7 text-white">
-        <p className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-white/85">{yearly.name} membership</p>
-        <p className="mt-4 flex items-baseline gap-2">
-          <span className="font-display text-5xl font-extrabold leading-none">{rupee(yearly.price)}</span>
-          <span className="text-sm font-semibold text-white/85">for a year · {rupee(perMonth(yearly))} / month</span>
-        </p>
-        <p className="mt-3 text-sm">Every program and every new one we add{features.dietPlans ? ", plus member-only plans" : ""}.{saved > 0 ? ` You keep ${rupee(saved)}.` : ""}</p>
+      <div>
+        <H2 text="What every member gets." />
+        <ul className="mt-8 divide-y divide-line border-y border-line">
+          {benefits.map((x, i) => (
+            <li key={x.title} data-reveal="up" style={nth(i)} className="py-4 md:py-5">
+              <h3 className="font-display text-lg font-extrabold md:text-xl">{x.title}</h3>
+              <p className="mt-1 leading-relaxed text-muted">{x.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p className="text-xs leading-relaxed text-muted md:col-span-3">
-        Just want to try it? {quarterly.name} is {rupee(quarterly.price)} for three months, and Monthly is {rupee(monthlyPrice())}. Prices shown are sample figures.
-      </p>
     </div>
   );
 }
 
-/** Billing explained as four plain steps */
-export function BillingSteps() {
+/** Every program bought one by one against a year of membership, as two bars. All figures come from the data. */
+export function ValueCompare() {
+  const apart = programs.reduce((s, p) => s + p.price, 0);
+  const yearly = tiers.find((t) => t.id === "yearly")!;
+  const max = Math.max(apart, yearly.price);
+  const rows = [
+    { label: `All ${programs.length} programs, bought one by one`, v: apart, cls: "bg-foreground/20" },
+    { label: "A year of membership, all of them and every new one", v: yearly.price, cls: "bg-accent" },
+  ];
   return (
     <div>
-      <ol className="mt-10 grid gap-8 md:grid-cols-4">
-        {billingSteps.map((s, i) => (
-          <li key={s.title} className="relative border-t-2 border-accent pt-5">
-            <span className="grid size-9 place-items-center rounded-[3px] bg-accent font-display text-base font-extrabold text-white">{i + 1}</span>
-            <h3 className="mt-4 font-display text-lg font-extrabold leading-snug">{s.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
-          </li>
+      <H2 text="Does it pay for itself?" />
+      <dl data-reveal="play" className="mt-10 space-y-8">
+        {rows.map((r, i) => (
+          <div key={r.label}>
+            <div className="flex items-end justify-between gap-6"><dt className="max-w-md font-semibold leading-snug md:text-lg">{r.label}</dt><dd className="font-display text-3xl font-extrabold leading-none tabular-nums md:text-5xl">{rupee(r.v)}</dd></div>
+            <div aria-hidden="true" className="mt-3 h-4 md:h-6"><i style={{ ...nth(i * 3), width: `${(r.v / max) * 100}%` }} className={`mo-grow block h-full rounded-[3px] ${r.cls}`} /></div>
+          </div>
         ))}
-      </ol>
-      <p className="mt-8 flex items-start gap-2.5 rounded-[3px] bg-foreground/[0.05] p-4 text-sm text-muted">
-        <Check width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
-        {billingFootnote}
-      </p>
+      </dl>
+      <p data-reveal="up" className="mt-7 text-muted">{apart > yearly.price ? "If you only want one program, buying it alone costs less." : "If you only want a program or two, buying them alone costs less."}</p>
     </div>
   );
 }
-

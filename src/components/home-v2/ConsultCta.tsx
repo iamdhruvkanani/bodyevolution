@@ -19,7 +19,7 @@ export function ConsultCta({ title = home.cta.title, intro = home.cta.intro }: {
           <CtaArt className="absolute -right-6 -top-10 hidden size-72 opacity-60 lg:block" />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
             <div className="max-w-2xl">
-              <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text={title} /></h2>
+              <h2 data-reveal="words" className="text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text={title} /></h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed md:text-lg">{intro}</p>
             </div>
             <div className="flex shrink-0 flex-col gap-3">

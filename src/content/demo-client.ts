@@ -1,9 +1,10 @@
 /**
  * DASHBOARD SAMPLE DATA. The client dashboard is a design preview until accounts
  * and the database exist (Phase 1 backend). Everything here is INVENTED: the
- * client, what she owns, her progress and her orders. Real data will come from
+ * client, what they own, their progress and their orders. Real data will come from
  * the signed-in account.
  */
+import { coach } from "@/content/coach";
 import type { CalorieGoal } from "@/lib/calculators";
 
 export const demoClient = {
@@ -11,7 +12,7 @@ export const demoClient = {
   first: "Asha",
   email: "asha@example.com",
   goal: "lose" as CalorieGoal,
-  coach: "Your coach",
+  coach: coach.name,
 };
 
 /** What the sample client owns */

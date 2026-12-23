@@ -26,7 +26,7 @@ npm run build
 | Home page words, FAQs, which programs show | `src/content/home.ts` (layout: `src/components/home-v2/`) |
 | Header links | `headerNav` in `src/config/site.ts` (layout: `src/components/Header.tsx`, phone menu: `src/components/header/MobileMenu.tsx`) |
 | Login page words and photo | `src/content/login.ts`. Connect real sign-in in `src/lib/auth.ts` |
-| Scroll movement | Parallax: `src/app/parallax.css`. Reveals: `src/app/motion.css` and `src/components/motion/RevealRoot.tsx` |
+| Scroll movement | Parallax: `src/app/parallax.css`. Reveals: `src/app/motion.css` and `src/components/motion/RevealRoot.tsx`. Dashboard: `src/app/dashboard.css` |
 | Consultation: deposit, form questions, consent wording | `src/content/booking.ts` (checks: `src/lib/booking.ts`) |
 | Coach: photo, message, qualifications | `src/content/coach.ts` |
 | Client before and after photos | `src/content/client-results.ts` |
@@ -43,6 +43,8 @@ npm run build
 | Original Home page: final call to action | `src/content/final-cta.ts` |
 | Footer links, legal pages, payment and medical notes | `src/config/site.ts` (`footerGroups`, `legalRoutes`, `paymentNote`, `medicalNote`) |
 | Cart and checkout (coupons, consents, next steps) | `src/content/checkout.ts` (pricing rules: `src/lib/cart.ts`) |
+| Header and footer around every public page | `src/components/SiteFrame.tsx` |
+| Pages not built yet, and wrong addresses | `src/components/ui/SoonPage.tsx` |
 | Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (sample only; real data comes from the backend later). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
 | Original Home page: hero words, goal buttons, photo | `src/content/hero.ts` |
 | Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/dashboard/ui";
 import { ProgramPlayer } from "@/components/dashboard/ProgramPlayer";
 import { programs } from "@/content/programs";
 
@@ -14,5 +16,5 @@ export default async function ProgramPage({ params }: PageProps<"/dashboard/prog
   const { id } = await params;
   const program = programs.find((p) => p.id === id);
   if (!program) notFound();
-  return <ProgramPlayer program={program} />;
+  return <Suspense fallback={<Skeleton />}><ProgramPlayer program={program} /></Suspense>;
 }

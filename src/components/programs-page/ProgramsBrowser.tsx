@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ProgramCard } from "@/components/home/programs/ProgramCard";
 import { ProgramTable } from "@/components/programs-page/ProgramTable";
-import { Dumbbell, House } from "@/components/ui/Icons";
-import { SwipeRow } from "@/components/ui/SwipeRow";
+import { ProgramTile } from "@/components/programs-page/ProgramTile";
+import { ChevronDown } from "@/components/ui/Icons";
 import { TabRow, type Tab } from "@/components/ui/TabRow";
 import { levels, programs, type Program } from "@/content/programs";
 import { useQueryFilters } from "@/lib/query-filters";
@@ -20,9 +19,9 @@ const sorters: Record<Sort, (a: Program, b: Program) => number> = {
   "price-desc": (a, b) => b.price - a.price,
   "weeks-asc": (a, b) => a.weeks - b.weeks,
 };
-const pill = "chip !min-h-10 !px-3.5 text-[0.8125rem] aria-checked:!border-accent aria-checked:!bg-accent aria-checked:!text-white";
+const select = "min-h-11 rounded-[3px] border border-line-strong bg-background px-3 text-sm font-semibold outline-none focus:border-accent";
 
-/** Filters (level, where, days, sort) + the program cards + a comparison table. */
+/** Filters in one bar (level, where, days, sort), the program cards, and a comparison table that stays folded until asked for. */
 export function ProgramsBrowser() {
   const { state, update, reset } = useQueryFilters(defaults, { level: LEVELS, where: ["any", "home", "gym"], days: DAYS, sort: Object.keys(sorters) });
 
@@ -40,70 +39,58 @@ export function ProgramsBrowser() {
 
   return (
     <div>
-      <div className="border-b border-line bg-background/95 py-4 backdrop-blur lg:sticky lg:top-20 lg:z-30">
-        <div className="container-page">
+      <div className="border-b border-line bg-background/95 backdrop-blur lg:sticky lg:top-20 lg:z-30">
+        <div className="container-page flex flex-col gap-x-10 gap-y-4 pb-4 pt-3 lg:flex-row lg:items-center lg:justify-between lg:py-3">
           <TabRow tabs={tabs} value={state.level} onChange={(l) => update({ level: l })} label="Filter programs by level" idPrefix="pgl" panelId="programs-results" />
-          <div className="mt-4 flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:gap-x-8 md:gap-y-3">
-            <div role="radiogroup" aria-label="Where do you train?" className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">Train at</span>
-              {(["any", "home", "gym"] as Where[]).map((w) => (
-                <button key={w} type="button" role="radio" aria-checked={state.where === w} onClick={() => update({ where: w })} className={pill}>
-                  {w === "home" && <House width={15} height={15} />}
-                  {w === "gym" && <Dumbbell width={15} height={15} />}
-                  {w === "any" ? "Anywhere" : w === "home" ? "Home" : "Gym"}
-                </button>
-              ))}
-            </div>
-            <div role="radiogroup" aria-label="Days per week" className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">Days a week</span>
-              {DAYS.map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={state.days === d} onClick={() => update({ days: d })} className={pill}>
-                  {d === "any" ? "Any" : d}
-                </button>
-              ))}
-            </div>
-            <label className="flex items-center gap-2 md:ml-auto">
-              <span className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">Sort</span>
-              <select value={state.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className="min-h-10 rounded-[3px] border border-line-strong bg-background px-3 text-sm font-semibold outline-none focus:border-accent">
-                <option value="popular">Popular</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-                <option value="weeks-asc">Shortest first</option>
-              </select>
-            </label>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <select aria-label="Where do you train?" value={state.where} onChange={(e) => update({ where: e.target.value as Where })} className={select}>
+              <option value="any">Home or gym</option>
+              <option value="home">At home</option>
+              <option value="gym">In the gym</option>
+            </select>
+            <select aria-label="Days per week" value={state.days} onChange={(e) => update({ days: e.target.value })} className={select}>
+              {DAYS.map((d) => <option key={d} value={d}>{d === "any" ? "Any days" : `${d} days a week`}</option>)}
+            </select>
+            <select aria-label="Sort programs" value={state.sort} onChange={(e) => update({ sort: e.target.value as Sort })} className={`${select} col-span-2`}>
+              <option value="popular">Popular first</option>
+              <option value="price-asc">Lowest price first</option>
+              <option value="price-desc">Highest price first</option>
+              <option value="weeks-asc">Shortest first</option>
+            </select>
           </div>
         </div>
       </div>
 
-      <div className="container-page py-10 md:py-14">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="text-sm font-semibold" aria-live="polite">Showing {shown.length} of {programs.length} programs</p>
-          {touched && <button type="button" onClick={reset} className="text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline">Clear filters</button>}
+      <div className="container-page py-8 md:py-12">
+        <div className={`mb-5 flex min-h-9 items-center justify-between gap-4 ${touched ? "" : "sr-only"}`}>
+          <p className="text-sm font-semibold" aria-live="polite">{shown.length} of {programs.length} programs</p>
+          {touched && <button type="button" onClick={reset} className="min-h-9 text-sm font-bold text-accent-text underline-offset-4 hover:underline">Clear filters</button>}
         </div>
 
         <div id="programs-results" role="tabpanel" aria-labelledby={`pgl-tab-${state.level}`}>
           {shown.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line-strong p-10 text-center">
-              <p className="font-display text-xl font-bold">No program matches all of that yet.</p>
-              <p className="mx-auto mt-2 max-w-md text-sm text-muted">Try another level or place, or tell us what you need and we will build it with you.</p>
+            <div className="py-12 text-center">
+              <p className="font-display text-2xl font-extrabold">Nothing matches all of that yet.</p>
+              <p className="mx-auto mt-2 max-w-md text-muted">Try another level or place, or ask your coach to build it with you.</p>
               <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button type="button" onClick={reset} className="btn-brick">Clear filters</button>
+                <button type="button" onClick={reset} className="btn-brick !min-h-12">Clear filters</button>
                 <Link href="/book-consultation" className="text-link">Book a consultation</Link>
               </div>
             </div>
           ) : (
-            <SwipeRow key={`${state.level}-${state.where}-${state.days}-${state.sort}`} label="Workout programs" itemLabel="program">
-              {shown.map((p, i) => <ProgramCard key={p.id} program={p} index={i} />)}
-            </SwipeRow>
+            <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+              {shown.map((p, i) => <ProgramTile key={p.id} program={p} i={i} />)}
+            </ul>
           )}
         </div>
 
         {shown.length > 1 && (
-          <div className="mt-16">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">Compare side by side</h2>
-            <p className="mt-2 max-w-xl text-sm text-muted">Price per week shows what each program really costs, whatever its length.</p>
-            <div className="mt-6"><ProgramTable list={shown} /></div>
-          </div>
+          <details className="group mt-8 border-y border-line md:mt-12">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-extrabold transition-colors hover:text-accent-text">
+              Compare them side by side <ChevronDown className="shrink-0 text-accent transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="pb-8"><ProgramTable list={shown} /></div>
+          </details>
         )}
       </div>
     </div>

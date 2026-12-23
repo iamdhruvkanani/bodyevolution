@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { MembershipV2 } from "@/components/home-v2/MembershipV2";
 import { ProgramsBrowser } from "@/components/programs-page/ProgramsBrowser";
-import { ArrowRight, Lock } from "@/components/ui/Icons";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { VerseGhost } from "@/components/ui/VerseGhost";
-import { levels, programTrust, programs } from "@/content/programs";
+import { PageHero } from "@/components/ui/PageHero";
 import { whispers } from "@/content/quotes";
 
 export const metadata: Metadata = {
@@ -15,55 +12,11 @@ export const metadata: Metadata = {
 
 /** The Workout Programs catalogue. Programs: src/content/programs.ts. Filters: ProgramsBrowser. */
 export default function WorkoutProgramsPage() {
-  const weeks = programs.map((p) => p.weeks);
-  const facts = [
-    { v: String(programs.length), l: "Programs" },
-    { v: String(levels.length), l: "Levels" },
-    { v: `${Math.min(...weeks)}–${Math.max(...weeks)}`, l: "Weeks long" },
-  ];
   return (
     <>
-      <section className="relative overflow-clip bg-surface">
-        <VerseGhost verse={whispers.programs.sa} className="-bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
-        <div className="container-page relative grid gap-10 pb-24 pt-12 md:pb-32 md:pt-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-          <div>
-            <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Workout programs" }]} />
-            <p className="eyebrow mt-6">Workout programs</p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-              Know exactly what to do <span className="text-accent">today.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
-              Follow-along videos arranged by week and day, at home or in the gym. Press play, finish the session, mark it done, and pick up tomorrow right where you stopped.
-            </p>
-          </div>
-          <div>
-            <dl className="grid grid-cols-3 divide-x divide-line border-y border-line py-5 text-center">
-              {facts.map((f) => (
-                <div key={f.l} className="px-2">
-                  <dd className="font-display text-2xl font-extrabold leading-none text-accent md:text-3xl">{f.v}</dd>
-                  <dt className="mt-2 text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">{f.l}</dt>
-                </div>
-              ))}
-            </dl>
-            <Link href="/book-consultation" className="text-link mt-4">Not sure which? Talk to a coach <ArrowRight width={16} height={16} /></Link>
-          </div>
-        </div>
-      </section>
-
+      <PageHero crumb="Workout programs" title="Know exactly what to do today." intro="Follow-along videos for every session, at home or in the gym." verse={whispers.programs.sa} />
       <ProgramsBrowser />
-
-      <section className="bg-surface py-14 md:py-20">
-        <div className="container-page flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">Want every program? Join as a member.</h2>
-            <p className="mt-2 flex max-w-xl items-start gap-2 text-sm text-muted">
-              <Lock width={15} height={15} className="mt-0.5 shrink-0 text-accent" />
-              {programTrust}
-            </p>
-          </div>
-          <Link href="/membership" className="btn-brick !min-h-12 self-start md:self-auto">See membership <ArrowRight width={16} height={16} /></Link>
-        </div>
-      </section>
+      <MembershipV2 />
     </>
   );
 }

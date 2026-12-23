@@ -46,16 +46,16 @@ export function resolve(item: CartItem): Omit<Line, "included"> | null {
     const p = plans.find((x) => x.id === item.id);
     if (!p) return null;
     const diet = p.diet.includes(item.diet) ? item.diet : p.diet[0];
-    return { key: itemKey(item), item: { ...item, diet }, name: p.name, meta: `Diet plan · ${p.weeks} weeks · ${diet === "veg" ? "Veg" : "Non-veg"}`, price: p.price, image: p.photo, position: p.photoPosition, href: `/diet-plans/${p.id}`, dietOptions: p.diet };
+    return { key: itemKey(item), item: { ...item, diet }, name: p.name, meta: `Diet plan, ${p.weeks} weeks, ${diet === "veg" ? "veg" : "non-veg"}`, price: p.price, image: p.photo, position: p.photoPosition, href: `/diet-plans/${p.id}`, dietOptions: p.diet };
   }
   if (item.kind === "program") {
     const p = programs.find((x) => x.id === item.id);
     if (!p) return null;
-    return { key: itemKey(item), item, name: p.name, meta: `Workout program · ${p.weeks} weeks · ${p.where === "home" ? "Home" : "Gym"}`, price: p.price, image: p.photo, position: p.photoPosition, href: `/workout-programs/${p.id}` };
+    return { key: itemKey(item), item, name: p.name, meta: `Workout program, ${p.weeks} weeks, ${p.where === "home" ? "at home" : "in the gym"}`, price: p.price, image: p.photo, position: p.photoPosition, href: `/workout-programs/${p.id}` };
   }
   const t = tiers.find((x) => x.id === item.id);
   if (!t) return null;
-  return { key: itemKey(item), item, name: `${t.name} membership`, meta: `${t.billed} · renews automatically`, price: t.price, href: "/membership" };
+  return { key: itemKey(item), item, name: `${t.name} membership`, meta: `${t.billed}, renews automatically`, price: t.price, href: "/membership" };
 }
 
 export type Priced = {

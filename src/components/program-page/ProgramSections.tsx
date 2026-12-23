@@ -1,109 +1,76 @@
-import { H2 } from "@/components/plan-page/PlanSections";
+import type { CSSProperties } from "react";
+import { RiseText } from "@/components/motion/RiseText";
 import { Check } from "@/components/ui/Icons";
 import { phaseRanges } from "@/content/plan-detail";
 import { workoutCheckFirst } from "@/content/program-detail";
 import type { Program } from "@/content/programs";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const nth = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
+const H2 = ({ text }: { text: string }) => <h2 data-reveal="words" className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight md:text-5xl"><RiseText text={text} /></h2>;
 
-/** What you get, worked out from the program's own facts */
-export function ProgramIncludes({ program }: { program: Program }) {
-  const items = [
-    `${program.weeks} weeks of follow-along videos`,
-    `${program.daysPerWeek} workouts a week, about ${program.minutes} minutes each`,
-    "Arranged week by week and day by day",
-    "Resume where you stopped, and mark each workout done",
-    ...(program.weeklyUnlock ? ["A new week unlocks every Monday, to keep you on track"] : []),
-    "Watch on any phone, tablet or laptop",
-  ];
-  return (
-    <div>
-      <H2>What you get</H2>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-        {items.map((t) => (
-          <li key={t} className="flex items-start gap-3 rounded-[3px] border border-line bg-card p-4 text-sm font-semibold">
-            <span className="grid size-6 shrink-0 place-items-center rounded-[3px] bg-accent text-white"><Check width={14} height={14} strokeWidth={3} /></span>
-            {t}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** A typical week, day by day */
+/** A typical week as seven bars: training days stand tall, rest days stay low. On phones it is a plain list. */
 export function WeekPlan({ program }: { program: Program }) {
   return (
-    <div>
-      <H2>A typical week</H2>
-      <p className="mt-2 max-w-xl text-sm text-muted">The same layout repeats, with the work getting a little harder as the weeks go on.</p>
-      <ol className="mt-6 grid gap-2 sm:grid-cols-7">
-        {program.week.map((session, i) => (
-          <li key={DAYS[i]} className={`rounded-[3px] p-3 sm:text-center ${session ? "bg-accent text-white" : "border border-line text-muted"}`}>
-            <span className={`block text-[0.625rem] font-extrabold uppercase tracking-[0.12em] ${session ? "text-white/80" : "text-muted"}`}>
-              <span className="sm:hidden">{DAYS[i]}</span>
-              <span className="hidden sm:inline">{DAYS[i].slice(0, 3)}</span>
-            </span>
-            <span className="mt-1 block text-sm font-bold leading-snug">{session ?? "Rest"}</span>
-            {session && <span className="mt-0.5 block text-[0.6875rem] text-white/75">{program.minutes} min</span>}
+    <section>
+      <H2 text="A typical week" />
+      <ol data-reveal="play" className="mt-8 divide-y divide-line border-y border-line sm:hidden">
+        {program.week.map((s, i) => (
+          <li key={i} className="flex min-h-12 items-center gap-4 py-2">
+            <i aria-hidden="true" style={nth(i)} className={`mo-pop h-6 w-1.5 shrink-0 rounded-[1px] ${s ? "bg-accent" : "bg-foreground/15"}`} />
+            <span className="w-28 text-muted">{DAYS[i]}</span>
+            <span className={s ? "font-bold" : "text-muted"}>{s ?? "Rest"}</span>
           </li>
         ))}
       </ol>
-    </div>
+      <ol data-reveal="play" className="mt-8 hidden h-52 grid-cols-7 items-end gap-2 sm:grid">
+        {program.week.map((s, i) => (
+          <li key={i} style={nth(i)} className={`mo-pop flex origin-bottom flex-col justify-between rounded-[3px] p-3 ${s ? "h-full bg-[#c53a37] text-white" : "h-24 bg-foreground/[0.06] text-muted"}`}>
+            <span className="text-sm font-semibold"><span className="sr-only">{DAYS[i]}</span><span aria-hidden="true">{DAYS[i].slice(0, 3)}</span></span>
+            <span className={`text-[0.9375rem] leading-tight ${s ? "font-bold" : ""}`}>{s ?? "Rest"}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
-/** Three phases across the program's weeks */
+/** Three phases along a line that fills as you reach it */
 export function ProgramPhases({ program, phases }: { program: Program; phases: { name: string; body: string }[] }) {
   const ranges = phaseRanges(program.weeks);
   return (
-    <div>
-      <H2>Your {program.weeks} weeks</H2>
-      <ol className="mt-6 grid gap-4 md:grid-cols-3">
+    <section>
+      <H2 text={`How the ${program.weeks} weeks build`} />
+      <ol data-reveal="play" className="relative mt-10 grid gap-8 pl-8 md:grid-cols-3 md:gap-10 md:pl-0">
         {phases.map((p, i) => (
-          <li key={p.name} className="border-t-2 border-accent pt-5">
-            <span className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-accent-text">{ranges[i]}</span>
-            <h3 className="mt-1.5 font-display text-lg font-extrabold">{p.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
+          <li key={p.name} className="relative md:pt-9">
+            <i aria-hidden="true" style={nth(i * 2)} className={`mo-grow absolute left-0 top-2 hidden h-0.5 bg-accent md:block ${i < phases.length - 1 ? "-right-10" : "right-0"}`} />
+            {i < phases.length - 1 && <i aria-hidden="true" className="absolute -bottom-10 -left-[1.6rem] top-3 w-0.5 bg-accent/30 md:hidden" />}
+            <i aria-hidden="true" style={nth(i * 2)} className="mo-pop absolute -left-8 top-1.5 size-4 rounded-[3px] bg-accent md:left-0 md:top-0.5" />
+            <p className="text-sm font-semibold text-accent-text">{ranges[i]}</p>
+            <h3 className="mt-1 font-display text-xl font-extrabold">{p.name}</h3>
+            <p className="mt-2 leading-relaxed text-muted">{p.body}</p>
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   );
 }
 
-/** What you will need, then good fit / check first */
-export function ProgramFit({ program, goodFor }: { program: Program; goodFor: string[] }) {
-  const need = [
-    { k: "Equipment", v: program.equipment },
-    { k: "Where", v: program.where === "home" ? "At home, in a clear space" : "At a gym" },
-    { k: "Time", v: `${program.minutes} minutes, ${program.daysPerWeek} days a week` },
-  ];
+/** Who it suits, and when to see a doctor first */
+export function ProgramFit({ goodFor }: { goodFor: string[] }) {
   return (
-    <div>
-      <H2>Is this program for you?</H2>
-      <dl className="mt-6 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {need.map((n) => (
-          <div key={n.k} className="px-0 py-4 sm:px-5 sm:first:pl-0">
-            <dt className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">You need: {n.k.toLowerCase()}</dt>
-            <dd className="mt-1.5 font-display text-lg font-bold">{n.v}</dd>
-          </div>
+    <section>
+      <H2 text="Is it for you?" />
+      <ul className="mt-8 space-y-4">
+        {goodFor.map((t, i) => (
+          <li key={t} data-reveal="up" style={nth(i)} className="flex items-start gap-3.5 text-lg font-semibold leading-snug"><Check width={22} height={22} strokeWidth={3} className="shrink-0 text-accent" />{t}</li>
         ))}
-      </dl>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-line bg-card p-6">
-          <p className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-[var(--success)]">A good fit if</p>
-          <ul className="mt-4 space-y-3 text-sm">
-            {goodFor.map((t) => <li key={t} className="flex items-start gap-2.5"><Check width={16} height={16} className="mt-0.5 shrink-0 text-[var(--success)]" />{t}</li>)}
-          </ul>
-        </div>
-        <div className="rounded-2xl border border-line bg-card p-6">
-          <p className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-accent-text">Check with your doctor first if</p>
-          <ul className="mt-4 space-y-3 text-sm">
-            {workoutCheckFirst.map((t) => <li key={t} className="flex items-start gap-2.5"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-[1px] bg-accent" />{t}</li>)}
-          </ul>
-        </div>
+      </ul>
+      <div data-reveal="up" className="mt-8 border-l-2 border-accent pl-5">
+        <h3 className="font-display font-extrabold">See your doctor first if</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-4 text-muted marker:text-accent">{workoutCheckFirst.map((t) => <li key={t}>{t}</li>)}</ul>
       </div>
-    </div>
+    </section>
   );
 }

@@ -49,13 +49,13 @@ export function PurchaseBox({
 
   return (
     <>
-      <div ref={boxRef} className="rounded-2xl border border-line bg-card p-6 shadow-card lg:sticky lg:top-28">
+      <div ref={boxRef} className="rounded-2xl border border-line bg-background p-6 shadow-card md:p-7 lg:sticky lg:top-28">
         <p className="flex items-baseline gap-3">
           <span className="font-display text-5xl font-extrabold leading-none">{rupee(price)}</span>
           <span className="text-base text-muted line-through">{rupee(was)}</span>
         </p>
-        <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.12em] text-accent-text">
-          Save {save}% <span className="font-semibold normal-case tracking-normal text-muted">· about {rupee(Math.round(price / weeks))} a week</span>
+        <p className="mt-2.5 text-sm font-bold text-accent-text">
+          Save {save}%, <span className="font-normal text-muted">about {rupee(Math.round(price / weeks))} a week</span>
         </p>
 
         {children}
@@ -76,7 +76,7 @@ export function PurchaseBox({
           ))}
         </ul>
         {after}
-        {caution && <p className="mt-5 rounded-[3px] bg-accent/10 p-3 text-xs leading-relaxed text-foreground/80">{caution}</p>}
+        {caution && <p className="mt-5 text-xs leading-relaxed text-muted">{caution}</p>}
       </div>
 
       <div

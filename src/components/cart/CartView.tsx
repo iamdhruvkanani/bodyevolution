@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddFromQuery } from "@/components/cart/AddFromQuery";
+import { ProgramTile } from "@/components/programs-page/ProgramTile";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { Steps } from "@/components/cart/Steps";
 import { DietMark } from "@/components/home/plans/DietMark";
+import { RiseText } from "@/components/motion/RiseText";
 import { ArrowRight, Check, Download, Lock } from "@/components/ui/Icons";
 import { Bricks } from "@/components/ui/Bricks";
 import { features } from "@/config/features";
@@ -20,8 +22,8 @@ const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 function LineCard({ line }: { line: Line }) {
   const it = line.item;
   return (
-    <li className="flex gap-4 rounded-2xl border border-line bg-card p-4 shadow-card sm:gap-5 sm:p-5">
-      <Link href={line.href} tabIndex={-1} aria-hidden="true" className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-panel sm:size-28">
+    <li className="flex gap-4 border-b border-line pb-5 sm:gap-6">
+      <Link href={line.href} tabIndex={-1} aria-hidden="true" className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-panel sm:size-32">
         {line.image ? (
           <Image src={line.image} alt="" fill sizes="112px" className="object-cover" style={{ objectPosition: line.position }} />
         ) : (
@@ -34,8 +36,8 @@ function LineCard({ line }: { line: Line }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={line.href} className="font-display text-base font-extrabold leading-snug hover:text-accent-text sm:text-lg">{line.name}</Link>
-            <p className="mt-1 text-xs text-muted sm:text-sm">{line.meta}</p>
+            <Link href={line.href} className="font-display text-lg font-extrabold leading-snug hover:text-accent-text sm:text-2xl">{line.name}</Link>
+            <p className="mt-1 text-sm text-muted">{line.meta}</p>
           </div>
           <div className="shrink-0 text-right">
             {line.included ? (
@@ -44,7 +46,7 @@ function LineCard({ line }: { line: Line }) {
                 <p className="text-xs text-muted line-through">{rupee(line.price)}</p>
               </>
             ) : (
-              <p className="font-display text-lg font-extrabold tabular-nums sm:text-xl">{rupee(line.price)}</p>
+              <p className="font-display text-lg font-extrabold tabular-nums sm:text-2xl">{rupee(line.price)}</p>
             )}
           </div>
         </div>
@@ -62,7 +64,7 @@ function LineCard({ line }: { line: Line }) {
           </div>
         )}
 
-        <button type="button" onClick={() => removeItem(line.key)} aria-label={`Remove ${line.name} from your cart`} className="mt-3 min-h-9 text-xs font-extrabold uppercase tracking-[0.1em] text-muted underline-offset-4 transition-colors hover:text-accent-text hover:underline">
+        <button type="button" onClick={() => removeItem(line.key)} aria-label={`Remove ${line.name} from your cart`} className="mt-3 min-h-9 text-sm font-semibold text-muted underline-offset-4 transition-colors hover:text-accent-text hover:underline">
           Remove
         </button>
       </div>
@@ -89,27 +91,27 @@ export function CartView() {
       <AddFromQuery />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">Your cart</h1>
-          <p className="mt-2 text-sm text-muted" aria-live="polite">{count === 0 ? "Nothing here yet." : `${count} ${count === 1 ? "item" : "items"}`}</p>
+          <h1 className="hero-rise font-display text-4xl font-extrabold tracking-tight md:text-6xl"><RiseText text="Your cart" /></h1>
+          <p className="mt-2 text-sm text-muted" aria-live="polite">{count === 0 ? "It is empty for now." : `${count} ${count === 1 ? "item" : "items"}`}</p>
         </div>
-        <Steps current={1} />
+        {count > 0 && <Steps current={1} />}
       </div>
 
       {count === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-line-strong p-10 text-center md:p-16">
-          <Bricks />
-          <p className="mt-5 font-display text-2xl font-extrabold">Your cart is empty.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted">Pick a {features.dietPlans ? "diet plan, a " : ""}workout program or a membership to get started. Everything is available the moment you pay.</p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            {features.dietPlans && <Link href="/diet-plans" className="btn-brick">Browse diet plans <ArrowRight width={16} height={16} /></Link>}
-            <Link href="/workout-programs" className={features.dietPlans ? "btn-brick btn-brick--outline" : "btn-brick"}>Workout programs</Link>
-            <Link href="/membership" className="text-link">Membership</Link>
+        <div className="mt-10 border-t border-line pt-10 md:mt-14 md:pt-14">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-4xl">Good places to start</h2>
+            <Link href="/membership" className="text-link">Or get them all with a membership <ArrowRight width={16} height={16} /></Link>
           </div>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 md:mt-8 md:gap-6 lg:grid-cols-3 sm:max-lg:[&>li:last-child]:hidden">
+            {programs.slice(0, 3).map((p, i) => <ProgramTile key={p.id} program={p} i={i} />)}
+          </ul>
+          {features.dietPlans && <Link href="/diet-plans" className="btn-brick mt-8">Browse diet plans <ArrowRight width={16} height={16} /></Link>}
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:gap-12">
           <div className="min-w-0">
-            <ul className="space-y-4">{priced.lines.map((l) => <LineCard key={l.key} line={l} />)}</ul>
+            <ul className="space-y-5">{priced.lines.map((l) => <LineCard key={l.key} line={l} />)}</ul>
 
             {showBundle && (
               <div className="mt-6 rounded-2xl bg-panel p-6 text-white">
@@ -157,7 +159,7 @@ export function CartView() {
       {count > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 px-5 py-3 backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-4">
-            <p className="leading-tight"><span className="block text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted">Total</span><span className="block font-display text-2xl font-extrabold tabular-nums">{rupee(priced.total)}</span></p>
+            <p className="leading-tight"><span className="block text-xs text-muted">Total</span><span className="block font-display text-2xl font-extrabold tabular-nums">{rupee(priced.total)}</span></p>
             <Link href="/checkout" className="btn-brick !min-h-12 flex-1 !px-4">Checkout <ArrowRight width={15} height={15} /></Link>
           </div>
         </div>

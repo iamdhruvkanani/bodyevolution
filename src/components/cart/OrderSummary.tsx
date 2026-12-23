@@ -24,7 +24,7 @@ export function OrderSummary({ priced, children, editableCoupon = true }: { pric
   const saved = priced.included + priced.bundle + (priced.coupon?.amount ?? 0);
   return (
     <div className="rounded-2xl border border-line bg-card p-6 shadow-card">
-      <h2 className="font-display text-lg font-extrabold">Order summary</h2>
+      <h2 className="font-display text-xl font-extrabold">Order summary</h2>
 
       <dl className="mt-5 space-y-3">
         <div className={row}><dt className="text-muted">Subtotal</dt><dd className="font-semibold tabular-nums">{rupee(priced.subtotal)}</dd></div>
@@ -52,7 +52,7 @@ export function OrderSummary({ priced, children, editableCoupon = true }: { pric
 
       {editableCoupon && !priced.coupon && (
         <div className="mt-5 border-t border-line pt-5">
-          <label htmlFor="coupon" className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">Have a coupon?</label>
+          <label htmlFor="coupon" className="text-sm font-semibold">Have a coupon?</label>
           <div className="mt-2 flex gap-2">
             <input id="coupon" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setMsg(null); }} onKeyDown={(e) => e.key === "Enter" && apply()} autoComplete="off" placeholder="Enter code" aria-invalid={!!msg} aria-describedby={msg ? "coupon-msg" : undefined} className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-background px-3 text-sm uppercase outline-none focus:border-accent focus-visible:outline-offset-0 aria-invalid:border-accent" />
             <button type="button" onClick={apply} className="btn-brick !min-h-11 !px-4">Apply</button>

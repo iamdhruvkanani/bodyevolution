@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RiseText } from "@/components/motion/RiseText";
 import { Accordion } from "@/components/ui/Accordion";
 import { ArrowRight, Calendar, Instagram, Mail, Phone, YouTube } from "@/components/ui/Icons";
 import { PageHero } from "@/components/ui/PageHero";
@@ -28,9 +29,9 @@ export default function ContactPage() {
       <PageHero crumb="Contact" title="Talk to us." intro="Have a question about coaching, programs or membership? Start here." verse={whispers.faq.sa} />
       <Section className="py-14 md:py-20" containerClassName="grid gap-14 lg:grid-cols-2 lg:gap-20">
         <div className="space-y-4">
-          <Link href="/book-consultation" className="group flex items-center gap-5 rounded-2xl bg-panel p-6 text-white md:p-7">
-            <span className="grid size-12 shrink-0 place-items-center rounded-[3px] bg-accent"><Calendar width={22} height={22} /></span>
-            <span className="flex-1"><span className="block font-display text-xl font-extrabold">Book a consultation</span><span className="mt-1 block text-sm leading-relaxed text-white/75">Best for anything about your body, food or training. One to one on Google Meet.</span></span>
+          <Link href="/book-consultation" data-reveal="up" className="group flex items-center gap-5 rounded-2xl bg-[#c53a37] p-6 text-white md:p-8">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[3px] bg-white text-[#c53a37]"><Calendar width={22} height={22} /></span>
+            <span className="flex-1"><span className="block font-display text-2xl font-extrabold">Book a consultation</span><span className="mt-1 block leading-relaxed">Best for anything about your body, food or training. One to one on Google Meet.</span></span>
             <ArrowRight className="shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
           {ways.map(({ Icon, title, body, href }) => (
@@ -40,10 +41,10 @@ export default function ContactPage() {
               <ArrowRight className="shrink-0 text-muted transition-transform group-hover:translate-x-1" />
             </a>
           ))}
-          {ways.length === 0 && <p className="rounded-2xl border border-dashed border-line-strong p-6 text-muted">Our WhatsApp and email will be listed here soon.</p>}
+          {ways.length === 0 && <p className="px-1 pt-2 text-muted">Our WhatsApp and email will be listed here soon.</p>}
         </div>
         <div>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">Common questions</h2>
+          <h2 data-reveal="words" className="font-display text-3xl font-extrabold tracking-tight md:text-5xl"><RiseText text="Common questions" /></h2>
           <div className="mt-6"><Accordion items={homeFaqs} firstOpen={false} /></div>
         </div>
       </Section>

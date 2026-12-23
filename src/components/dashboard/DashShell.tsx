@@ -10,16 +10,23 @@ import { demoClient } from "@/content/demo-client";
 import { resetDemo } from "@/lib/demo-store";
 
 const nav = [
-  { label: "Home", short: "Home", href: "/dashboard", Icon: House },
-  { label: "My programs", short: "Programs", href: "/dashboard/programs", Icon: Play },
-  { label: "My plans", short: "Plans", href: "/dashboard/plans", Icon: Leaf },
-  { label: "Progress", short: "Progress", href: "/dashboard/progress", Icon: Chart },
-  { label: "Billing", short: "Billing", href: "/dashboard/billing", Icon: Card },
+  { label: "Today", href: "/dashboard", Icon: House },
+  { label: "Programs", href: "/dashboard/programs", Icon: Play },
+  { label: "Plans", href: "/dashboard/plans", Icon: Leaf },
+  { label: "Progress", href: "/dashboard/progress", Icon: Chart },
+  { label: "Billing", href: "/dashboard/billing", Icon: Card },
 ];
 
+const Preview = ({ className = "" }: { className?: string }) => (
+  <p className={`flex items-center gap-x-3 text-xs font-semibold ${className}`}>
+    <span className="flex items-center gap-2 whitespace-nowrap"><i aria-hidden="true" className="size-1.5 rounded-[1px] bg-accent" />Preview with sample data</span>
+    <button type="button" onClick={resetDemo} className="min-h-9 text-accent-text underline underline-offset-4 hover:no-underline">Reset</button>
+  </p>
+);
+
 /**
- * The signed-in client area: a sidebar on desktop, a bottom tab bar on phones,
- * and a banner saying this is a preview with sample data.
+ * The signed-in client area: a navy sidebar on desktop, a bottom tab bar on
+ * phones, and a small note saying this is a preview with sample data.
  */
 export function DashShell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -27,71 +34,72 @@ export function DashShell({ children }: { children: ReactNode }) {
   const initial = demoClient.first[0];
 
   return (
-    <div className="min-h-dvh bg-surface">
-      {/* Preview banner */}
-      <div className="bg-panel text-white">
-        <div className="mx-auto flex min-h-9 max-w-[90rem] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5 text-center text-[0.6875rem] font-bold uppercase tracking-[0.1em]">
-          <span className="flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-[1px] bg-accent" />Preview with sample data</span>
-          <span className="hidden text-white/60 sm:inline">Sign-in and real accounts arrive with the backend</span>
-          <button type="button" onClick={resetDemo} className="min-h-8 text-[#ef7873] underline-offset-4 hover:underline">Reset sample progress</button>
-        </div>
-      </div>
+    <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      {/* Sidebar (desktop) */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-white/10 bg-[#071c37] px-5 py-7 text-white lg:flex">
+        <Link href="/" aria-label="Back to the Body Evolution website" className="self-start px-2"><Logo className="h-7 w-auto" id="hl-dash" animate={false} onDark /></Link>
 
-      <div className="mx-auto flex max-w-[90rem]">
-        {/* Sidebar (desktop) */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-background px-5 py-6 lg:flex">
-          <Link href="/" aria-label="Back to the Body Evolution website"><Logo className="h-7 w-auto" id="hl-dash" animate={false} /></Link>
-
-          <div className="mt-8 flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
-            <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[3px] bg-accent font-display text-lg font-extrabold text-white">{initial}</span>
-            <span className="min-w-0"><span className="block truncate font-display text-sm font-extrabold">{demoClient.name}</span><span className="block truncate text-xs text-muted">{demoClient.email}</span></span>
-          </div>
-
-          <nav aria-label="Dashboard" className="mt-6 flex-1">
-            <ul className="space-y-1">
-              {nav.map(({ label, href, Icon }) => (
+        <nav aria-label="Dashboard" className="mt-10 flex-1">
+          <ul className="space-y-1">
+            {nav.map(({ label, href, Icon }) => {
+              const on = active(href);
+              return (
                 <li key={href}>
-                  <Link href={href} aria-current={active(href) ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-[3px] px-3 text-sm font-bold transition-colors ${active(href) ? "bg-accent text-white" : "text-foreground/80 hover:bg-foreground/[0.06]"}`}>
-                    <Icon width={18} height={18} />
+                  <Link href={href} aria-current={on ? "page" : undefined} className={`group relative flex min-h-12 items-center gap-3.5 rounded-[3px] px-4 font-display font-bold transition-colors ${on ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white"}`}>
+                    <i aria-hidden="true" className={`absolute inset-y-2 left-0 w-1 origin-center rounded-[1px] bg-accent transition-transform duration-300 ${on ? "scale-y-100" : "scale-y-0 group-hover:scale-y-50"}`} />
+                    <Icon width={19} height={19} className={on ? "text-[#ef7873]" : ""} />
                     {label}
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </nav>
+              );
+            })}
+          </ul>
+        </nav>
 
-          <div className="space-y-1 border-t border-line pt-4">
-            <Link href="/book-consultation" className="flex min-h-11 items-center justify-between rounded-[3px] px-3 text-sm font-bold text-accent-text hover:bg-foreground/[0.06]">Book a consultation <ArrowRight width={15} height={15} /></Link>
-            <div className="flex items-center justify-between px-1">
-              <Link href="/" className="min-h-11 content-center px-2 text-xs font-extrabold uppercase tracking-[0.1em] text-muted hover:text-foreground">Back to site</Link>
+        <Link href="/book-consultation" className="group rounded-2xl bg-white/[0.07] p-4 transition-colors hover:bg-white/[0.12]">
+          <span className="block text-sm text-white/70">Your coach</span>
+          <span className="mt-0.5 block font-display font-extrabold">{demoClient.coach}</span>
+          <span className="mt-3 flex items-center gap-2 text-sm font-bold text-[#ef7873]">Book a call <ArrowRight width={15} height={15} className="transition-transform group-hover:translate-x-1" /></span>
+        </Link>
+        <Link href="/" className="mt-4 min-h-10 content-center px-2 text-sm font-semibold text-white/70 transition-colors hover:text-white">Back to the website</Link>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+          <div className="mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-4 px-5 md:px-8 lg:h-20 lg:px-12">
+            <Link href="/" aria-label="Back to the Body Evolution website" className="lg:hidden"><Logo className="h-6 w-auto" id="hl-dash-m" animate={false} /></Link>
+            <Preview className="hidden sm:flex" />
+            <div className="flex items-center gap-3">
               <ThemeToggle />
+              <span className="flex items-center gap-3">
+                <span aria-hidden="true" className="grid size-9 place-items-center rounded-[3px] bg-accent font-display text-sm font-extrabold text-white">{initial}</span>
+                <span className="hidden font-display text-sm font-bold md:block">{demoClient.name}</span>
+              </span>
             </div>
           </div>
-        </aside>
+        </header>
 
-        <div className="min-w-0 flex-1">
-          {/* Top bar (phone and tablet) */}
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-background/95 px-5 backdrop-blur lg:hidden">
-            <Link href="/" aria-label="Back to the Body Evolution website"><Logo className="h-6 w-auto" id="hl-dash-m" animate={false} /></Link>
-            <div className="flex items-center gap-2"><ThemeToggle /><span aria-hidden="true" className="grid size-9 place-items-center rounded-[3px] bg-accent font-display text-sm font-extrabold text-white">{initial}</span></div>
-          </header>
-
-          <main className="px-5 pb-28 pt-8 md:px-8 lg:px-10 lg:pb-12 lg:pt-10">{children}</main>
-        </div>
+        <main className="mx-auto max-w-[76rem] px-5 pb-28 pt-6 md:px-8 md:pt-8 lg:px-12 lg:pb-16 lg:pt-4">
+          <Preview className="-mt-3 mb-2 text-muted sm:hidden" />
+          {children}
+        </main>
       </div>
 
       {/* Bottom tab bar (phone and tablet) */}
-      <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur lg:hidden">
+      <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto grid max-w-xl grid-cols-5">
-          {nav.map(({ short, href, Icon }) => (
-            <li key={href}>
-              <Link href={href} aria-current={active(href) ? "page" : undefined} className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.625rem] font-extrabold uppercase tracking-[0.06em] ${active(href) ? "text-accent-text" : "text-muted"}`}>
-                {active(href) && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-[3px] bg-accent" />}
-                <Icon width={20} height={20} />
-                {short}
-              </Link>
-            </li>
-          ))}
+          {nav.map(({ label, href, Icon }) => {
+            const on = active(href);
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={on ? "page" : undefined} className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold transition-colors ${on ? "text-foreground" : "text-muted"}`}>
+                  <i aria-hidden="true" className={`absolute inset-x-5 top-0 h-[3px] bg-accent transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
+                  <Icon width={21} height={21} className={on ? "text-accent" : ""} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>

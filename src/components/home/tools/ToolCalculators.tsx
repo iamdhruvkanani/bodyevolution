@@ -231,13 +231,24 @@ export function ToolCalculators({
 
         {/* Result */}
         <div className="bg-panel p-5 text-white md:p-7" aria-live="polite">
-          {result ?? (
+          {result ?? (next === "consult" ? (
+            <div className="flex h-full items-center gap-5 md:flex-col md:justify-center md:gap-8 md:py-6 md:text-center">
+              {/* An empty plate, waiting for your numbers */}
+              <svg viewBox="0 0 100 100" aria-hidden="true" className="size-20 shrink-0 -rotate-90 opacity-45 md:size-44">
+                {[["#ef7873", 26, 0], ["#6fa8dc", 48, 28], ["#f0a23a", 22, 78]].map(([c, len, at]) => <circle key={c} cx="50" cy="50" r="42" fill="none" stroke={String(c)} strokeWidth="9" pathLength={100} strokeDasharray={`${Number(len)} 100`} strokeDashoffset={-Number(at)} />)}
+              </svg>
+              <div>
+                <p className="font-display text-xl font-extrabold leading-snug md:text-2xl">Your numbers appear here.</p>
+                <p className="mt-1.5 leading-relaxed text-white/75">Fill in {tool === "protein" ? "your weight" : tool === "bmi" ? "your height and weight" : "your height, weight and age"} to see them.</p>
+              </div>
+            </div>
+          ) : (
             <div className="flex h-full min-h-[14rem] flex-col justify-center">
               <span aria-hidden="true" className="mb-4 flex gap-1"><i className="h-[3px] w-5 rounded-[1px] bg-accent" /><i className="h-[3px] w-2.5 rounded-[1px] bg-accent" /></span>
               <p className="font-display text-xl font-extrabold leading-snug">Your result appears here.</p>
               <p className="mt-2 text-sm leading-relaxed text-white/60">Fill in {tool === "protein" ? "your weight" : tool === "bmi" ? "your height and weight" : "your details"} and it updates as you type.</p>
             </div>
-          )}
+          ))}
         </div>
       </div>
       <p className="border-t border-line px-5 py-3 text-[0.6875rem] leading-relaxed text-muted md:px-7">{disclaimer}</p>

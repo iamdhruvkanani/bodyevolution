@@ -42,6 +42,8 @@ export type Program = {
   photo?: string;
   /** Which part of the photo stays in view when cropped, e.g. "50% 40%" */
   photoPosition?: string;
+  /** Framing for the wide photo on the program page and dashboard, where it differs */
+  heroPosition?: string;
   trailer?: string;
 };
 
@@ -102,6 +104,7 @@ export const programs: Program[] = [
     id: "strength-builder",
     photo: "/images/stock/program-strength-builder.jpg",
     photoPosition: "50% 24%",
+    heroPosition: "50% 42%",
     name: "Strength Builder",
     level: "intermediate",
     where: "gym",

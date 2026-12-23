@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/app/dashboard.css";
 import { DashShell } from "@/components/dashboard/DashShell";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | Dashboard" }, robots: { index: false, follow: false } };

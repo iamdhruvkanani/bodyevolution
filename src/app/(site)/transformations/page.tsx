@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { PageHero } from "@/components/ui/PageHero";
 import { ResultCard } from "@/components/ui/ResultCard";
@@ -12,16 +13,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/transformations" },
 };
 
-/** Every before and after. Photos and names: src/content/client-results.ts */
+/**
+ * Every before and after. Photos and names: src/content/client-results.ts
+ * Once one real result is in, only real ones show. Until then: three empty slots (one on phones).
+ */
 export default function TransformationsPage() {
+  const real = clientResults.filter((r) => r.before && r.after);
+  const shown = real.length > 0 ? real : clientResults.slice(0, 3);
   return (
     <>
       <PageHero crumb="Results" title="Before and after." intro="Real clients, real change. Drag each photo to compare." verse={whispers.transformations.sa} />
-      <Section className="pt-12 md:pt-16">
+      <Section className="pt-12 md:pt-20">
         <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {clientResults.map((r) => <li key={r.id} data-reveal="up"><ResultCard result={r} /></li>)}
+          {shown.map((r, i) => <li key={r.id} data-reveal="up" style={{ ["--i" as string]: i % 3 } as CSSProperties} className={real.length > 0 ? "" : ["", "hidden sm:block", "hidden lg:block"][i]}><ResultCard result={r} /></li>)}
         </ul>
-        <p className="mt-10 text-sm text-muted">{resultsNote}</p>
+        <p className="mt-8 text-sm text-muted">{resultsNote}</p>
       </Section>
       <ConsultCta title="Start your own." />
     </>

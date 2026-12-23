@@ -21,9 +21,3 @@ export const consents = {
   terms: "I agree to the Terms of Service and Privacy Policy.",
   medical: "I understand these plans and programs are coaching guidance, not medical advice, and I will check with my doctor if I have a health condition.",
 };
-
-export const nextSteps = [
-  { title: "Pay securely", body: "Choose UPI, card, net banking or a wallet on the next screen." },
-  { title: "Get instant access", body: "Your plan, program or membership appears in your account at once." },
-  { title: "Check your email", body: "Your receipt and sign-in link arrive within a minute." },
-];

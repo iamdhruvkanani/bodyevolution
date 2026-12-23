@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { Steps } from "@/components/cart/Steps";
+import { RiseText } from "@/components/motion/RiseText";
 import { ArrowRight, Check, Lock } from "@/components/ui/Icons";
-import { consents, nextSteps, paymentMethods, previewNotice } from "@/content/checkout";
+import { consents, paymentMethods, previewNotice } from "@/content/checkout";
 import { tiers } from "@/content/membership";
 import { findCoupon, priceCart } from "@/lib/cart";
 import { useCart } from "@/lib/cart-store";
@@ -22,7 +23,7 @@ type Errors = Partial<Record<"name" | "email" | "mobile" | "terms" | "medical" |
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-semibold">{label}</label>
       <div className="mt-1.5">{children}</div>
       {error ? <p id={`${id}-err`} role="alert" className="mt-1.5 text-xs font-semibold text-accent-text">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
     </div>
@@ -86,10 +87,10 @@ export function CheckoutView() {
 
   if (priced.lines.length === 0) {
     return (
-      <div className="container-page py-16 text-center md:py-24">
-        <p className="font-display text-3xl font-extrabold">Nothing to check out.</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted">Your cart is empty. Add a plan, program or membership first.</p>
-        <Link href="/cart" className="btn-brick mt-7">Go to your cart</Link>
+      <div className="container-page py-16 md:py-28">
+        <h1 className="hero-rise max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"><RiseText text="Nothing to check out yet." /></h1>
+        <p className="mt-4 text-muted md:text-lg">Your cart is empty. Pick a program or a membership first.</p>
+        <Link href="/workout-programs" className="btn-brick mt-8 !min-h-14 sm:!px-8">See the programs <ArrowRight width={16} height={16} /></Link>
       </div>
     );
   }
@@ -98,7 +99,7 @@ export function CheckoutView() {
     <div className="container-page pb-16 pt-8 md:pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">Checkout</h1>
+          <h1 className="hero-rise font-display text-4xl font-extrabold tracking-tight md:text-6xl"><RiseText text="Checkout" /></h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Lock width={15} height={15} className="text-accent" />Secure checkout</p>
         </div>
         <Steps current={2} />
@@ -107,8 +108,8 @@ export function CheckoutView() {
       <form ref={formRef} onSubmit={submit} noValidate className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:gap-12">
         <div className="space-y-10">
           <section aria-labelledby="details-h">
-            <h2 id="details-h" className="font-display text-xl font-extrabold">Your details</h2>
-            <p className="mt-1 text-sm text-muted">We create your account with these details. You will sign in with a one-time code, so there is no password to remember.</p>
+            <h2 id="details-h" className="font-display text-2xl font-extrabold tracking-tight">Your details</h2>
+            <p className="mt-1 text-sm text-muted">These open your account. You sign in with a one-time code, no password.</p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field id="c-name" label="Full name" error={errors.name}>
@@ -138,7 +139,7 @@ export function CheckoutView() {
           )}
 
           <section aria-labelledby="agree-h">
-            <h2 id="agree-h" className="font-display text-xl font-extrabold">Before you pay</h2>
+            <h2 id="agree-h" className="font-display text-2xl font-extrabold tracking-tight">Before you pay</h2>
             <div className="mt-5 space-y-4">
               <Check2 id="c-terms" checked={terms} onChange={setTerms} error={errors.terms}>
                 I agree to the <Link href="/terms" className="font-semibold underline underline-offset-2 hover:text-accent-text">Terms of Service</Link> and <Link href="/privacy" className="font-semibold underline underline-offset-2 hover:text-accent-text">Privacy Policy</Link>.
@@ -148,10 +149,10 @@ export function CheckoutView() {
           </section>
 
           <section aria-labelledby="pay-h">
-            <h2 id="pay-h" className="font-display text-xl font-extrabold">Payment</h2>
-            <p className="mt-1 text-sm text-muted">You choose how to pay on the next secure screen, powered by Razorpay. Your card details never touch our website.</p>
+            <h2 id="pay-h" className="font-display text-2xl font-extrabold tracking-tight">Payment</h2>
+            <p className="mt-1 text-sm text-muted">You pay on the next secure screen, powered by Razorpay. Access opens at once, and your receipt comes by email.</p>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {paymentMethods.map((m) => <li key={m} className="rounded-[3px] border border-line-strong px-3 py-2 text-xs font-bold">{m}</li>)}
+              {paymentMethods.map((m) => <li key={m} className="rounded-[3px] border border-line-strong px-3 py-2 text-sm font-semibold">{m}</li>)}
             </ul>
 
             {preview && (
@@ -160,16 +161,6 @@ export function CheckoutView() {
                 <p className="mt-1.5 text-sm text-foreground/80">{previewNotice}</p>
               </div>
             )}
-
-            <ol className="mt-8 grid gap-5 sm:grid-cols-3">
-              {nextSteps.map((s, i) => (
-                <li key={s.title} className="border-t-2 border-accent pt-4">
-                  <span className="text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-accent-text">Step {i + 1}</span>
-                  <p className="mt-1 font-display text-base font-bold">{s.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{s.body}</p>
-                </li>
-              ))}
-            </ol>
           </section>
         </div>
 
@@ -177,7 +168,7 @@ export function CheckoutView() {
           <OrderSummary priced={priced} editableCoupon={false}>
             <button type="submit" className="btn-brick !min-h-14 w-full">Pay {rupee(priced.total)} <ArrowRight width={16} height={16} /></button>
             <p className="mt-3 text-center text-xs text-muted">By paying you confirm the details above.</p>
-            <Link href="/cart" className="mt-3 flex min-h-11 items-center justify-center text-xs font-extrabold uppercase tracking-[0.1em] text-foreground/80 hover:text-accent-text">Edit cart</Link>
+            <Link href="/cart" className="mt-3 flex min-h-11 items-center justify-center text-sm font-semibold text-foreground/80 hover:text-accent-text">Edit cart</Link>
           </OrderSummary>
 
           <ul className="mt-5 space-y-3">

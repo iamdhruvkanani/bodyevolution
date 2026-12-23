@@ -3,7 +3,7 @@ import { checkoutSteps } from "@/content/checkout";
 /** Cart, Your details, Pay. `current` is 1 to 3. */
 export function Steps({ current }: { current: 1 | 2 | 3 }) {
   return (
-    <ol aria-label="Checkout steps" className="flex items-center gap-2 text-[0.6875rem] font-extrabold uppercase tracking-[0.12em]">
+    <ol aria-label="Checkout steps" className="flex items-center gap-2 text-sm font-bold">
       {checkoutSteps.map((s, i) => {
         const n = i + 1;
         const done = n < current, active = n === current;

@@ -12,13 +12,13 @@ The photos in `public/images/stock/` are **temporary stock photos from [Pexels](
 | `plan-8-week-lean-muscle.jpg` | 8-Week Lean Muscle cover | [30635702](https://www.pexels.com/photo/grilled-chicken-meal-in-takeout-container-30635702/) | Iara Melo |
 | `plan-veg-muscle-builder.jpg` | Vegetarian Muscle Builder cover, Home page hero | [6546429](https://www.pexels.com/photo/food-healthy-vegetables-dinner-6546429/) | see Pexels page |
 | `plan-pcos-reset.jpg` | PCOS Reset cover | [5560763](https://www.pexels.com/photo/a-pair-of-tosei-on-a-wooden-tray-with-banana-leaf-5560763/) | see Pexels page |
-| `plan-diabetes-balance.jpg` | Diabetes-Friendly Balance cover | [32287751](https://www.pexels.com/photo/healthy-lunch-box-with-rice-and-vegetables-32287751/) | David Balbino |
-| `program-home-starter.jpg` | Home Starter thumbnail | [6593718](https://www.pexels.com/photo/woman-exercising-at-home-6593718/) | Anna Shvets |
+| `plan-diabetes-balance.jpg` | Diabetes-Friendly Balance cover, About page | [32287751](https://www.pexels.com/photo/healthy-lunch-box-with-rice-and-vegetables-32287751/) | David Balbino |
+| `program-home-starter.jpg` | Home Starter, About page, dashboard | [6593718](https://www.pexels.com/photo/woman-exercising-at-home-6593718/) | Anna Shvets |
 | `program-gym-foundations.jpg` | Gym Foundations thumbnail | [3775599](https://www.pexels.com/photo/woman-in-red-tank-top-doing-exercise-3775599/) | Andrea Piacquadio |
-| `program-dumbbell-home.jpg` | Dumbbell at Home thumbnail | [8846456](https://www.pexels.com/photo/man-in-black-crew-neck-t-shirt-exercising-using-dumbbells-8846456/) | see Pexels page |
+| `program-dumbbell-home.jpg` | Dumbbell at Home, Membership page | [8846456](https://www.pexels.com/photo/man-in-black-crew-neck-t-shirt-exercising-using-dumbbells-8846456/) | see Pexels page |
 | `program-strength-builder.jpg` | Strength Builder thumbnail, login page | [5327530](https://www.pexels.com/photo/a-man-doing-squats-5327530/) | Tima Miroshnichenko |
 | `program-athlete-engine.jpg` | Athlete Engine thumbnail | [20817818](https://www.pexels.com/photo/man-in-dead-lift-at-gym-20817818/) | see Pexels page |
-| `program-calisthenics-pro.jpg` | Calisthenics Pro thumbnail | [13993541](https://www.pexels.com/photo/a-man-doing-pull-ups-at-the-park-13993541/) | see Pexels page |
+| `program-calisthenics-pro.jpg` | Calisthenics Pro, Membership page | [13993541](https://www.pexels.com/photo/a-man-doing-pull-ups-at-the-park-13993541/) | see Pexels page |
 
 ## Not done on purpose
 The Transformations before/after photos are **not** filled with stock photos. Putting stock models next to made-up names, quotes and weight-loss numbers would present real people in an invented client story. Those photos must come from real clients who have given written permission (add them in `src/content/client-results.ts`).
