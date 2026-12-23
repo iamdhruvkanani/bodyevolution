@@ -1,234 +1,185 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { MobileMenu } from "@/components/header/MobileMenu";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowRight, Bag, User } from "@/components/ui/Icons";
-import { moreNav, primaryNav, siteConfig } from "@/config/site";
+import { ArrowRight, Bag, Calculator, Chart, ChevronDown, Dumbbell, Leaf, User } from "@/components/ui/Icons";
+import { headerNav } from "@/config/site";
+import { levels, programs } from "@/content/programs";
+import { allTools, toolNames } from "@/content/tools";
 import { useCart } from "@/lib/cart-store";
 
-type MenuState = "closed" | "open" | "closing";
+const toolIcons = { chart: Chart, leaf: Leaf, dumbbell: Dumbbell, calculator: Calculator };
 
+const panelId = (label: string) => `hd-${label.replace(" ", "-")}`;
+const panelCls = "hd-panel absolute hidden xl:block inset-x-0 top-full border-t border-line bg-background text-foreground shadow-[0_32px_48px_-32px_rgb(7_28_55/0.55)]";
 
 /**
- * Header = a text-only strip (scrolls away), then a flat, sticky main bar.
- * Square corners and the coral bar echo the logo's bricks. Every colour comes
- * from theme tokens, so light and dark are styled separately in globals.css.
+ * One slim bar. It starts tall and part of the page, then tightens and lifts
+ * once you scroll. A coral brick slides to the link you point at, and a coral
+ * line along the bottom shows how far down the page you are.
+ * Links: headerNav in src/config/site.ts. The first header is HeaderV1.tsx.
  */
 export function Header() {
-  const pathname = usePathname();
-  const cartCount = useCart().items.length;
+  const path = usePathname();
+  const count = useCart().items.length;
   const [scrolled, setScrolled] = useState(false);
-  const [menu, setMenu] = useState<MenuState>("closed");
-  const [menuTop, setMenuTop] = useState(0);
-  const barRef = useRef<HTMLElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [open, setOpen] = useState<string | null>(null);
+  const [brick, setBrick] = useState<{ x: number; w: number } | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const pointed = useRef<HTMLElement | null>(null);
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(closing.current);
+    };
   }, []);
 
-  function closeMenu() {
-    if (menu !== "open") return;
-    setMenu("closing");
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setMenu("closed"), 300);
+  /** Slide the brick under a link, or back under the current page when `el` is empty */
+  function moveBrick(el: HTMLElement | null = null) {
+    pointed.current = el;
+    const target = el ?? list.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const label = target?.querySelector<HTMLElement>("[data-label]") ?? target;
+    if (!label || !list.current) return setBrick(null);
+    const from = list.current.getBoundingClientRect();
+    const box = label.getBoundingClientRect();
+    setBrick({ x: box.left - from.left, w: box.width });
   }
 
-  function toggleMenu() {
-    if (menu === "open") return closeMenu();
-    // The panel starts right under the bar, wherever the strip has scrolled to.
-    setMenuTop(barRef.current?.getBoundingClientRect().bottom ?? 0);
-    clearTimeout(closeTimer.current);
-    setMenu("open");
-  }
-
-  // Menu open: lock page scroll, close on Escape.
+  // Put the brick under the current page, and keep it there when sizes or fonts change
   useEffect(() => {
-    if (menu !== "open") return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenu("closing");
-        clearTimeout(closeTimer.current);
-        closeTimer.current = setTimeout(() => setMenu("closed"), 300);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
+    if (!list.current) return;
+    const ro = new ResizeObserver(() => moveBrick(pointed.current));
+    ro.observe(list.current);
+    return () => ro.disconnect();
+  }, [path]);
 
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  function show(label: string | null) {
+    clearTimeout(closing.current);
+    setOpen(label);
+  }
+  function hideSoon() {
+    clearTimeout(closing.current);
+    closing.current = setTimeout(() => setOpen(null), 160); // time to cross the gap into the panel
+  }
+  const close = () => show(null);
+  const onBlur = (e: FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      close();
+      moveBrick();
+    }
+  };
 
-  const menuVisible = menu !== "closed";
-  const menuIsOpen = menu === "open";
-
+  const solid = scrolled || open !== null;
   return (
-    <>
-      {/* Strip: announcement + secondary links. Scrolls away with the page. */}
-      <div className="bg-panel text-white">
-        <div className="container-page flex h-9 !max-w-[80rem] items-center justify-center gap-6 xl:justify-between">
-          <p className="flex items-center gap-2.5 whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-[0.1em]">
-            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-[1px] bg-accent" />
-            <span className="sm:hidden">{siteConfig.announcementShort}</span>
-            <span className="hidden sm:inline">{siteConfig.announcement}</span>
-          </p>
-          <ul className="hidden items-center gap-6 xl:flex">
-            {moreNav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="strip-link pb-0.5 whitespace-nowrap">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            <li aria-hidden="true" className="h-3.5 w-px bg-white/25" />
-            <li>
-              <Link href="/login" className="strip-link flex items-center gap-1.5 pb-0.5 whitespace-nowrap !text-white">
-                <User width={14} height={14} /> Log in
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Main bar */}
-      <header
-        ref={barRef}
-        className={`sticky top-0 z-40 border-b border-line bg-background transition-shadow duration-300 ${
-          scrolled || menuVisible ? "shadow-[0_12px_24px_-18px_rgb(7_28_55/0.5)]" : ""
-        }`}
+    <header
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        document.querySelector<HTMLElement>(`[aria-controls="${panelId(open)}"]`)?.focus();
+        close();
+      }}
+      onBlur={onBlur}
+      className="pointer-events-none sticky top-0 z-40 h-16 bg-surface lg:h-22"
+      style={solid ? { background: "transparent" } : undefined}
+    >
+      <div
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") { hideSoon(); moveBrick(); } }}
+        className={`pointer-events-auto relative transition-[background-color,box-shadow] duration-300 ${solid ? "bg-background shadow-[0_14px_30px_-22px_rgb(7_28_55/0.7)]" : "bg-surface"}`}
       >
-        <div className="container-page flex h-16 !max-w-[80rem] items-center xl:h-20">
-          <Link href="/" aria-label="Body Evolution home" onClick={closeMenu} className="shrink-0">
-            <Logo className="h-6 w-auto min-[360px]:h-7 xl:h-8" id="hl-header" />
-          </Link>
+        <div className={`container-page flex items-center gap-3 transition-[height] duration-300 ${solid ? "h-16" : "h-16 lg:h-22"}`}>
+          <Link href="/" aria-label="Body Evolution home" className="shrink-0"><Logo className="h-7 w-auto lg:h-8" id="hl-header" /></Link>
 
-          {/* Desktop navigation */}
-          <nav aria-label="Main" className="ml-14 hidden h-full xl:block">
-            <ul className="flex h-full items-center gap-10">
-              {primaryNav.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href} data-active={active} className="nav-item relative flex h-full items-center">
-                    <Link href={item.href} aria-current={active ? "page" : undefined} className="nav-link">
-                      <span data-text={item.label}>{item.label}</span>
-                    </Link>
-                    <i aria-hidden="true" className="nav-bar" />
-                  </li>
-                );
-              })}
+          <nav aria-label="Main" className="mx-auto hidden h-full xl:block">
+            <ul ref={list} className="relative flex h-full items-center">
+              {headerNav.map((item) => (
+                <li
+                  key={item.href}
+                  className="flex h-full items-center"
+                  onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; moveBrick(e.currentTarget); show(item.panel ? item.label : null); }}
+                  onFocus={(e) => moveBrick(e.currentTarget)}
+                >
+                  <Link href={item.href} onClick={close} aria-current={isActive(item.href) ? "page" : undefined} className={`flex h-full items-center text-[0.95rem] font-semibold whitespace-nowrap ${item.panel ? "pl-3.5 pr-1 xl:pl-4.5" : "px-3.5 xl:px-4.5"}`}>
+                    <span data-label>{item.label}</span>
+                  </Link>
+                  {item.panel && (
+                    <button type="button" aria-expanded={open === item.label} aria-controls={panelId(item.label)} onClick={() => show(open === item.label ? null : item.label)} className="mr-1 grid size-7 place-items-center rounded-[3px]">
+                      <ChevronDown width={15} height={15} className={`transition-transform duration-300 ${open === item.label ? "rotate-180 text-accent" : "text-muted"}`} />
+                      <span className="sr-only">{item.label}: show more</span>
+                    </button>
+                  )}
+                </li>
+              ))}
+              {/* The brick */}
+              <li aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 mt-4 h-1 rounded-[1px] bg-accent transition-[translate,width,opacity] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ width: brick?.w ?? 0, translate: `${brick?.x ?? 0}px 0`, opacity: brick ? 1 : 0 }} />
             </ul>
           </nav>
 
-          {/* Right cluster */}
-          <div className="ml-auto flex items-center gap-1">
-            <Link href="/cart" aria-label={cartCount ? `Cart, ${cartCount} items` : "Cart"} className="icon-btn">
+          <div className="ml-auto flex items-center gap-1 xl:ml-0">
+            <span className="hidden sm:block"><ThemeToggle /></span>
+            <Link href="/cart" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="icon-btn !size-11">
               <Bag width={20} height={20} />
-              {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-[2px] bg-accent text-[10px] font-extrabold text-white">
-                  {cartCount}
-                </span>
-              )}
+              {count > 0 && <span className="absolute right-0.5 top-0.5 grid size-4.5 place-items-center rounded-[2px] bg-accent text-[0.6875rem] font-extrabold text-white">{count}</span>}
             </Link>
-            <ThemeToggle />
-
-            <Link href="/book-consultation" className="btn-brick ml-3 hidden md:inline-flex">
-              Book consultation <ArrowRight width={16} height={16} />
+            <Link href="/login" aria-label="Log in" className="icon-btn !hidden !size-11 sm:!grid xl:!flex xl:!w-auto xl:items-center xl:gap-2 xl:px-3 xl:text-[0.95rem] xl:font-semibold">
+              <User width={19} height={19} /><span className="hidden xl:inline">Log in</span>
             </Link>
-
-            <button
-              type="button"
-              aria-expanded={menuIsOpen}
-              aria-controls="mobile-menu"
-              onClick={toggleMenu}
-              className="ml-1 flex h-10 items-center gap-3 rounded-[3px] border border-line-strong px-3 font-display text-[0.72rem] font-extrabold uppercase tracking-[0.1em] transition-colors hover:border-accent xl:hidden"
-            >
-              <span className="hidden w-9 text-left sm:block">{menuIsOpen ? "Close" : "Menu"}</span>
-              <span aria-hidden="true" className="relative block h-3 w-5">
-                <i className={`absolute right-0 block h-0.5 rounded-full bg-current transition-all duration-300 ${menuIsOpen ? "top-[5px] w-5 rotate-45" : "top-0 w-5"}`} />
-                <i className={`absolute right-0 block h-0.5 rounded-full bg-current transition-all duration-300 ${menuIsOpen ? "top-[5px] w-5 -rotate-45" : "top-2.5 w-3"}`} />
-              </span>
-              <span className="sr-only">{menuIsOpen ? "Close menu" : "Open menu"}</span>
-            </button>
+            <Link href="/book-consultation" className="btn-brick ml-2 hidden sm:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>
+            <MobileMenu />
           </div>
         </div>
-      </header>
+        <span aria-hidden="true" className="hd-progress absolute inset-x-0 bottom-0 block h-[3px] bg-accent" />
 
-      {/* Mobile menu. Uses theme tokens: light panel in light mode, dark in dark mode. */}
-      {menuVisible && (
-        <nav
-          id="mobile-menu"
-          aria-label="Mobile"
-          data-state={menu}
-          style={{ top: menuTop }}
-          className="menu-panel fixed inset-x-0 bottom-0 z-30 overflow-y-auto xl:hidden"
-        >
-          <div className="container-page flex min-h-full flex-col pb-8 pt-2">
-            <ul>
-              {primaryNav.map((item, i) => {
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href} className="border-b border-line">
-                    <Link
-                      href={item.href}
-                      onClick={closeMenu}
-                      aria-current={active ? "page" : undefined}
-                      className="group flex items-end justify-between py-5"
-                    >
-                      <span className="menu-line">
-                        <span
-                          style={{ ["--i" as string]: i }}
-                          className={`font-display text-[2rem] font-extrabold uppercase leading-none tracking-tight transition-colors group-hover:text-accent-text sm:text-5xl ${active ? "text-accent-text" : ""}`}
-                        >
-                          {item.label}
-                        </span>
-                      </span>
-                      <span style={{ ["--i" as string]: i }} className="menu-fade pb-1 font-display text-xs font-bold text-accent-text">
-                        0{i + 1}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <p className="menu-fade eyebrow mt-8" style={{ ["--i" as string]: 4 }}>Explore</p>
-            <ul className="mt-2 grid grid-cols-2 gap-x-6">
-              {moreNav.map((item, i) => (
-                <li key={item.href} className="menu-fade" style={{ ["--i" as string]: 5 + i }}>
-                  <Link
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="block border-b border-line py-3.5 text-[0.95rem] font-semibold text-muted transition-colors hover:text-foreground"
-                  >
-                    {item.label}
+        {/* Programs */}
+        <div id={panelId("Programs")} className={panelCls} data-open={open === "Programs"} onPointerEnter={() => show("Programs")} inert={open !== "Programs"}>
+          <div className="container-page grid grid-cols-[minmax(0,1fr)_17rem] gap-10 py-8">
+            <ul className="grid grid-cols-3 gap-2">
+              {programs.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/workout-programs/${p.id}`} onClick={close} className="group flex items-center gap-4 rounded-xl p-2.5 transition-colors hover:bg-surface">
+                    <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-panel">
+                      {p.photo && <Image src={p.photo} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" style={{ objectPosition: p.photoPosition }} />}
+                    </span>
+                    <span><span className="block font-display text-[0.95rem] font-extrabold leading-tight">{p.name}</span><span className="mt-1 block text-sm text-muted">{levels.find((l) => l.id === p.level)?.label}, {p.weeks} weeks</span></span>
                   </Link>
                 </li>
               ))}
             </ul>
-
-            <div className="menu-fade mt-auto grid gap-3 pt-10" style={{ ["--i" as string]: 8 }}>
-              <Link href="/book-consultation" onClick={closeMenu} className="btn-brick !min-h-12">
-                Book consultation <ArrowRight width={16} height={16} />
-              </Link>
-              <Link href="/login" onClick={closeMenu} className="btn-brick btn-brick--outline !min-h-12">
-                <User width={17} height={17} /> Log in
-              </Link>
+            <div className="flex flex-col rounded-2xl bg-panel p-5 text-white">
+              <p className="font-display text-lg font-extrabold leading-snug">All of them in one membership</p>
+              <p className="mt-1.5 text-sm text-white/75">The whole library, new workouts every month.</p>
+              <Link href="/membership" onClick={close} className="btn-brick mt-5 self-start">See membership</Link>
             </div>
           </div>
-        </nav>
-      )}
-    </>
+        </div>
+
+        {/* Free tools */}
+        <div id={panelId("Free tools")} className={panelCls} data-open={open === "Free tools"} onPointerEnter={() => show("Free tools")} inert={open !== "Free tools"}>
+          <ul className="container-page grid grid-cols-4 gap-3 py-8">
+            {allTools.map((t) => {
+              const Icon = toolIcons[t.icon];
+              return (
+                <li key={t.id}>
+                  <Link href={`/free-tools?tool=${t.id}`} onClick={close} className="group flex h-full items-center gap-4 rounded-xl p-3 transition-colors hover:bg-surface">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-[3px] bg-accent text-white transition-transform duration-300 group-hover:-translate-y-0.5"><Icon width={22} height={22} /></span>
+                    <span><span className="block font-display text-[0.95rem] font-extrabold leading-tight">{toolNames[t.id]}</span><span className="mt-1 block text-sm text-muted">{t.short}</span></span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </header>
   );
 }

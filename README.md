@@ -16,6 +16,7 @@ npm run build
 | Switch | Now | What it does |
 | --- | --- | --- |
 | `homeVersion` | `"v2"` | Set to `"v1"` to bring back the original Home page. It can always be seen at `/design/home-v1`. |
+| `headerVersion` | `"v2"` | Set to `"v1"` to bring back the first header (`src/components/HeaderV1.tsx`). |
 | `dietPlans` | `false` | Set to `true` to sell ready-made diet plans again: menus, footer, cart, copy and the `/diet-plans` pages all return. Restart or redeploy after changing it. |
 
 ## What to edit
@@ -23,6 +24,9 @@ npm run build
 | What | File |
 | --- | --- |
 | Home page words, FAQs, which programs show | `src/content/home.ts` (layout: `src/components/home-v2/`) |
+| Header links | `headerNav` in `src/config/site.ts` (layout: `src/components/Header.tsx`, phone menu: `src/components/header/MobileMenu.tsx`) |
+| Login page words and photo | `src/content/login.ts`. Connect real sign-in in `src/lib/auth.ts` |
+| Scroll movement | Parallax: `src/app/parallax.css`. Reveals: `src/app/motion.css` and `src/components/motion/RevealRoot.tsx` |
 | Consultation: deposit, form questions, consent wording | `src/content/booking.ts` (checks: `src/lib/booking.ts`) |
 | Coach: photo, message, qualifications | `src/content/coach.ts` |
 | Client before and after photos | `src/content/client-results.ts` |

@@ -21,7 +21,7 @@ export function MacroRing({ macros, className = "" }: { macros: Macros; classNam
             cx="50" cy="50" r={R} fill="none" stroke={macroInfo[key].color} strokeWidth="11"
             strokeDasharray={`${Math.max(0, len - GAP)} ${C}`}
             strokeDashoffset={-before}
-            className="transition-[stroke-dasharray,stroke-dashoffset] duration-500"
+            className="mo-ring"
           />
         ))}
       </svg>

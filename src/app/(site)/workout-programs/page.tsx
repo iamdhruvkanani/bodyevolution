@@ -23,7 +23,7 @@ export default function WorkoutProgramsPage() {
   ];
   return (
     <>
-      <section className="relative overflow-hidden bg-surface">
+      <section className="relative overflow-clip bg-surface">
         <VerseGhost verse={whispers.programs.sa} className="-bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
         <div className="container-page relative grid gap-10 pb-24 pt-12 md:pb-32 md:pt-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
           <div>

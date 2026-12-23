@@ -19,7 +19,7 @@ export default function TransformationsPage() {
       <PageHero crumb="Results" title="Before and after." intro="Real clients, real change. Drag each photo to compare." verse={whispers.transformations.sa} />
       <Section className="pt-12 md:pt-16">
         <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {clientResults.map((r) => <li key={r.id}><ResultCard result={r} /></li>)}
+          {clientResults.map((r) => <li key={r.id} data-reveal="up"><ResultCard result={r} /></li>)}
         </ul>
         <p className="mt-10 text-sm text-muted">{resultsNote}</p>
       </Section>

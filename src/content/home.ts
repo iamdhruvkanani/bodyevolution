@@ -22,6 +22,9 @@ export const home = {
     // STOCK PLACEHOLDER (Pexels, see docs/IMAGE-CREDITS.md): replace with a photo of your own coach at work
     photo: "/images/stock/hero-coach.jpg",
     photoAlt: "A coach guiding a client through a workout in the gym",
+    // Also a stock placeholder: replace with a real plate from one of your plans
+    food: "/images/stock/plan-veg-muscle-builder.jpg",
+    foodAlt: "A bowl of chickpeas, vegetables and brown bread",
   },
   how: { title: "First we talk. Then you get a plan.", intro: "Every client starts with a consultation, so nothing you follow is off the shelf." },
   results: { title: "Before and after.", intro: "Real clients, real change. Drag each photo to compare." },

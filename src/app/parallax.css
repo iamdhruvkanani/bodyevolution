@@ -11,7 +11,8 @@
              negative = it moves ahead of the page (feels closer).
    px-view : driven by the element's own pass through the viewport
              (for anything mid-page). Moves from -distance to +distance.
-   Rules for px-view elements:
+   px-drift: like px-view, but sideways (the faint verses). Moves left as you scroll down.
+   Rules for px-view and px-drift elements:
    - Do not put them inside an ancestor with overflow: hidden/auto/scroll. That
      makes the ancestor the scroll container and the movement never starts.
      Use `overflow: clip` (Tailwind: overflow-clip) to crop instead.
@@ -19,13 +20,15 @@
      (Tailwind's -translate-x-1/2 etc.); wrap it in a div instead. */
 
 .px-hero,
-.px-view {
+.px-view,
+.px-drift {
   --k: 1;
 }
 
 @media (max-width: 767px) {
   .px-hero,
-  .px-view {
+  .px-view,
+  .px-drift {
     --k: 0.5;
   }
 }
@@ -41,6 +44,19 @@
       animation: px-view linear both;
       animation-timeline: view();
       animation-range: cover;
+    }
+    .px-drift {
+      animation: px-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes px-drift {
+      from {
+        translate: calc(var(--px, 0px) * var(--k)) 0;
+      }
+      to {
+        translate: calc(var(--px, 0px) * var(--k) * -1) 0;
+      }
     }
     @keyframes px-hero {
       from {

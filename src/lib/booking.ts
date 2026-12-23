@@ -11,7 +11,9 @@ export type Errors = Record<string, string>;
 const list = (a: Answer | undefined): string[] => (a === undefined || a === "" ? [] : Array.isArray(a) ? a : [a]);
 
 /** Indian mobile: optional +91 or 0, then 10 digits starting 6 to 9 */
-const mobileDigits = (v: string) => v.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+export const mobileDigits = (v: string) => v.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+export const isMobile = (v: string) => /^[6-9]\d{9}$/.test(mobileDigits(v));
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
 /** Is this question being asked, given the answers so far? */
 export const isAsked = (q: Question, answers: Answers) => !q.showIf || list(answers[q.showIf.id]).some((v) => q.showIf!.is.includes(v));
@@ -26,8 +28,8 @@ export function check(q: Question, answers: Answers): string | null {
     return "Please fill this in.";
   }
   const v = given[0];
-  if (q.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Enter a valid email address.";
-  if (q.type === "mobile" && !/^[6-9]\d{9}$/.test(mobileDigits(v))) return "Enter a 10-digit Indian mobile number.";
+  if (q.type === "email" && !isEmail(v)) return "Enter a valid email address.";
+  if (q.type === "mobile" && !isMobile(v)) return "Enter a 10-digit Indian mobile number.";
   if (q.type === "number") {
     const n = Number(v);
     const { min = 0, max = Infinity } = q;

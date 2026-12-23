@@ -1,0 +1,181 @@
+/* Scroll reveals (started by RevealRoot.tsx) and the new header's motion.
+   Everything here is off for people who prefer reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="up"][data-state] {
+    transition:
+      opacity 0.8s var(--ease-out),
+      transform 0.9s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-reveal="up"][data-state="wait"] {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  [data-reveal="wipe"][data-state] {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 130ms);
+  }
+  [data-reveal="wipe"][data-state="wait"] {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal="words"][data-state] .rise > span {
+    transition: transform 0.9s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  [data-reveal="words"][data-state="wait"] .rise > span {
+    transform: translateY(115%);
+  }
+  /* Small parts inside a [data-reveal="play"] block: they pop, grow or draw in order */
+  [data-reveal="play"][data-state] :is(.mo-pop, .mo-grow) {
+    transition:
+      transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
+      opacity 0.4s ease;
+    transition-delay: calc(0.25s + var(--i, 0) * 0.14s);
+  }
+  [data-reveal="play"][data-state="wait"] .mo-pop {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  [data-reveal="play"][data-state="wait"] .mo-grow {
+    transform: scaleX(0);
+  }
+  .mo-ring {
+    transition:
+      stroke-dasharray 0.9s var(--ease-out),
+      stroke-dashoffset 0.9s var(--ease-out);
+  }
+  [data-reveal="play"][data-state="wait"] .mo-ring {
+    stroke-dasharray: 0 264;
+    stroke-dashoffset: 0;
+  }
+
+  /* The opening headline: same rise, waiting for the splash */
+  .hero-rise .rise > span {
+    animation: hero-rise 1s var(--ease-out) both;
+    animation-delay: calc(var(--logo-delay) + var(--i, 0) * 0.07s);
+  }
+  @keyframes hero-rise {
+    from {
+      transform: translateY(115%);
+    }
+  }
+  .live-dot {
+    animation: live-dot 1.8s ease-in-out infinite;
+  }
+  @keyframes live-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* A word in its own little window. The padding leaves room for letters like g and y. */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.02em;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.rise > span {
+  display: inline-block;
+}
+.mo-grow {
+  transform-origin: left center;
+}
+
+/* ------------------------------ header ------------------------------ */
+/* How far down the page you are, along the bottom edge of the bar */
+.hd-progress {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+@supports (animation-timeline: scroll()) {
+  .hd-progress {
+    animation: hd-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes hd-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+.hd-panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.35s var(--ease-out),
+    visibility 0s 0.22s;
+}
+.hd-panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* Full-screen menu on phones and tablets */
+.hd-menu {
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.45s cubic-bezier(0.7, 0, 0.2, 1),
+    display 0.45s allow-discrete,
+    overlay 0.45s allow-discrete;
+}
+.hd-menu[open] {
+  clip-path: inset(0);
+}
+@starting-style {
+  .hd-menu[open] {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.hd-menu::backdrop {
+  background: transparent;
+}
+.hd-menu[open] .hd-item {
+  animation: hd-item 0.7s var(--ease-out) both;
+  animation-delay: calc(0.14s + var(--i, 0) * 0.05s);
+}
+@keyframes hd-item {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+html:has(.hd-menu[open]) {
+  overflow: hidden;
+}
+
+/* ------------------------------ sign in ------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .login-step {
+    animation: hd-item 0.7s var(--ease-out) both;
+  }
+  .login-photo {
+    animation: login-photo 14s var(--ease-out) both;
+  }
+  @keyframes login-photo {
+    from {
+      scale: 1.12;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-menu,
+  .hd-panel {
+    transition: none;
+  }
+  .hd-menu[open] .hd-item {
+    animation: none;
+  }
+}

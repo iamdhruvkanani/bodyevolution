@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking/BookingForm";
+import { RiseText } from "@/components/motion/RiseText";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { consultation, consultSteps } from "@/content/booking";
@@ -15,11 +16,11 @@ export const metadata: Metadata = {
 export default function BookConsultationPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-surface">
+      <section className="relative overflow-clip bg-surface">
         <VerseGhost verse={statements.close.sa} className="-bottom-3 right-0 hidden md:block" size="5.5rem" />
         <div className="container-page relative pb-10 pt-8 md:pb-32 md:pt-12">
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Consultation" }]} />
-          <h1 className="mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">Talk to {consultation.coach}.</h1>
+          <h1 className="hero-rise mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"><RiseText text={`Talk to ${consultation.coach}.`} /></h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted md:text-lg">One to one on {consultation.where}. This form helps your coach prepare, so your time goes on you.</p>
         </div>
       </section>

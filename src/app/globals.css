@@ -877,7 +877,7 @@ body {
   white-space: nowrap;
   color: var(--vg);
 }
-.verse-ghost::before {
+.verse-ghost > span::before {
   content: attr(data-t);
 }
 :root[data-theme="dark"] .verse-ghost {

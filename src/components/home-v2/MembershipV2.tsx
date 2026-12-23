@@ -10,9 +10,9 @@ export function MembershipV2() {
   return (
     <section id="membership" className="scroll-mt-28 pb-16 md:pb-24">
       <div className="container-page">
-        <div className="grid gap-10 rounded-2xl bg-panel p-7 text-white md:p-12 lg:grid-cols-[1.25fr_auto] lg:items-center lg:gap-20">
+        <div data-reveal="up" className="grid gap-10 rounded-2xl bg-panel p-7 text-white md:p-12 lg:grid-cols-[1.25fr_auto] lg:items-center lg:gap-20">
           <div>
-            <h2 className="font-display text-3xl font-extrabold leading-[1.1] tracking-tight md:text-4xl">{home.membership.title}</h2>
+            <h2 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight md:text-5xl">{home.membership.title}</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-white/75 md:text-lg">{home.membership.intro}</p>
             <ul className="mt-6 grid gap-x-8 gap-y-2.5 text-[0.95rem] font-semibold sm:grid-cols-2">
               {benefits.slice(0, 4).map((b) => (

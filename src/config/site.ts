@@ -55,9 +55,24 @@ export const navItems = allNavItems.filter((i) => features.dietPlans || i.href !
 export const primaryNav = navItems.filter((i) => i.group === "primary");
 export const moreNav = navItems.filter((i) => i.group === "more");
 
+/**
+ * The current header (Header.tsx): short labels, and which items open a panel.
+ * Consultation is left out because the header button already goes there.
+ */
+export const headerNav = (
+  [
+    { label: "Programs", href: "/workout-programs", panel: "programs" },
+    { label: "Diet plans", href: "/diet-plans" },
+    { label: "Membership", href: "/membership" },
+    { label: "Results", href: "/transformations" },
+    { label: "Free tools", href: "/free-tools", panel: "tools" },
+    { label: "About", href: "/about" },
+  ] as { label: string; href: string; panel?: "programs" | "tools" }[]
+).filter((i) => features.dietPlans || i.href !== "/diet-plans");
+
 /** Account pages reached from header icons (Phase 1). */
 export const utilityRoutes = [
-  { label: "Log in", href: "/login", live: false },
+  { label: "Log in", href: "/login", live: true },
   { label: "Cart", href: "/cart", live: true },
 ] as const;
 

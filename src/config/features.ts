@@ -6,6 +6,8 @@
 type Features = {
   /** "v2" = the current Home page. "v1" = the original one (always viewable at /design/home-v1). */
   homeVersion: "v1" | "v2";
+  /** "v2" = the current header. "v1" = the first one, with the strip on top. */
+  headerVersion: "v1" | "v2";
   /**
    * Selling ready-made diet plans. false = hidden from menus, cart, footer and
    * copy, and /diet-plans sends visitors to the consultation instead.
@@ -16,5 +18,6 @@ type Features = {
 
 export const features: Features = {
   homeVersion: "v2",
+  headerVersion: "v2",
   dietPlans: false,
 };

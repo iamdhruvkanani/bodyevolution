@@ -7,6 +7,7 @@ import { ProgramsV2 } from "@/components/home-v2/ProgramsV2";
 import { ResultsV2 } from "@/components/home-v2/ResultsV2";
 import { StickyBar } from "@/components/home-v2/StickyBar";
 import { ToolsV2 } from "@/components/home-v2/ToolsV2";
+import { RiseText } from "@/components/motion/RiseText";
 import { Accordion } from "@/components/ui/Accordion";
 import { Section } from "@/components/ui/Section";
 import { home, homeFaqs } from "@/content/home";
@@ -23,9 +24,9 @@ export function HomeV2() {
       <ProgramsV2 />
       <MembershipV2 />
       <ToolsV2 />
-      <Section id="faq" className="pt-16 md:pt-24" containerClassName="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-        <h2 className="font-display text-3xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">{home.faq.title}</h2>
-        <Accordion items={homeFaqs} />
+      <Section id="faq" className="pt-16 md:pt-28" containerClassName="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+        <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text={home.faq.title} /></h2>
+        <div data-reveal="up"><Accordion items={homeFaqs} /></div>
       </Section>
       <ConsultCta />
     </>
