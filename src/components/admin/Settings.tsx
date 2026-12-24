@@ -113,6 +113,26 @@ function People({ people, roles }: { people: Person[]; roles: { id: Role; label:
   );
 }
 
+/** Splits a backup into pieces a host will accept (Vercel refuses over 4.5 MB). Null when it is not a backup. */
+function backupParts(text: string): string[] | null {
+  let b: { bodyEvolutionBackup?: number; records?: Record<string, Record<string, unknown>>; photos?: Record<string, string> };
+  try { b = JSON.parse(text); } catch { return null; }
+  if (b?.bodyEvolutionBackup !== 1 || !b.records) return null;
+  type Part = { bodyEvolutionBackup: 1; more?: boolean; records: Record<string, Record<string, unknown>>; photos: Record<string, string> };
+  const parts: Part[] = [];
+  let size = Infinity;
+  const place = (bytes: number) => {
+    if (size + bytes > 3_000_000) { parts.push({ bodyEvolutionBackup: 1, more: true, records: {}, photos: {} }); size = 0; }
+    size += bytes;
+    return parts[parts.length - 1];
+  };
+  // Photos first, so nothing ever points at a photo that is not there yet
+  for (const [id, data] of Object.entries(b.photos ?? {})) place(data.length + 60).photos[id] = data;
+  for (const [kind, all] of Object.entries(b.records)) for (const [id, data] of Object.entries(all)) (place(new Blob([JSON.stringify(data)]).size + 300).records[kind] ??= {})[id] = data;
+  if (parts.length) delete parts[parts.length - 1].more;
+  return parts.map((p) => JSON.stringify(p));
+}
+
 function Data({ storage, samples }: { storage: NonNullable<Props["owner"]>["storage"]; samples: boolean }) {
   const [busy, run] = useAct();
   const file = useRef<HTMLInputElement>(null);
@@ -123,10 +143,20 @@ function Data({ storage, samples }: { storage: NonNullable<Props["owner"]>["stor
     if (!picked) return;
     setPutting(true);
     try {
-      const r = await fetch("/admin/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: picked });
-      const d = (await r.json()) as { n?: number; error?: string };
-      if (r.ok) { toast(`${d.n} records are back`); location.reload(); } else toast(d.error ?? "That did not work.", true);
-    } catch { toast("That did not work. Please try again.", true); }
+      const parts = backupParts(await picked.text());
+      if (!parts) toast("That is not a backup made here.", true);
+      else {
+        let n = 0;
+        for (const body of parts) {
+          const r = await fetch("/admin/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+          const d = (await r.json()) as { n?: number; error?: string };
+          if (!r.ok) throw new Error(d.error);
+          n += d.n ?? 0;
+        }
+        toast(`${n} records are back`);
+        location.reload();
+      }
+    } catch (e) { toast(`${(e instanceof Error && e.message.endsWith(".") && e.message) || "That did not finish."} You can safely restore the same file again.`, true); }
     setPutting(false);
     setPicked(null);
   };

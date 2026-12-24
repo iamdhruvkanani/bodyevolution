@@ -1,11 +1,11 @@
 # Setting up the database (Supabase)
 
-Everything you save in the admin lives here: bookings, clients, health answers, orders, website changes and photos. The website makes its own tables. There is nothing to run.
+Everything you save in the admin lives here: bookings, clients, health answers, orders, website changes and photos. The website makes its own two tables the first time it runs. To make them yourself instead, paste [database.sql](database.sql) into the SQL Editor in Supabase and press Run. Either way works.
 
 ## 1. Make the project
 
 1. Sign up at supabase.com and choose **New project**.
-2. Region: **South Asia (Mumbai)**. It cannot be changed later.
+2. Region: under **Specific regions** pick **South Asia (Mumbai)**, `ap-south-1`. The general "APAC" choice can put you in Singapore. It cannot be changed later.
 3. Database password: make a long one with **only letters and numbers**. Keep it in a password manager.
 4. If it offers the **Data API**, turn it off. This website does not use it.
 5. When the project is ready, open the database settings and turn on **Enforce SSL**.
@@ -20,7 +20,7 @@ Replace `[YOUR-PASSWORD]`, brackets included, with the real password.
 
 ## 3. Add three settings at your host
 
-On Vercel: the project, then Settings, then Environment Variables. Choose **Production** only, so test copies of the website never touch real clients. Mark them as sensitive.
+On Vercel: import the GitHub repository first, and make sure the production branch is the one with the latest work (project Settings, Environments, Production, Branch Tracking). Then the project, then Settings, then Environment Variables. Choose **Production** only, so test copies of the website never touch real clients. Mark them as sensitive.
 
 | Name | What to put |
 | --- | --- |
@@ -42,4 +42,5 @@ Never send these in a chat or an email, and never put them in the code. Deploy a
 - **Backups:** download one from Settings, then Data and backup, now and then. Check what your Supabase plan backs up by itself.
 - **Speed:** `vercel.json` runs the website in Mumbai (`bom1`), next to the database. Change both together.
 - **Encryption:** `src/server/connect.ts` refuses any connection that is not encrypted, and checks the server's certificate, whatever the address says. Supabase's own certificate is built in (valid until April 2031). For a provider with a private certificate, put it in `DATABASE_CA`. Providers with ordinary public certificates, such as Neon, need nothing extra.
+- **Large files:** Vercel refuses anything over 4.5 MB in one go. Big photos are made smaller in the browser first, backups are streamed, and restores are sent in parts.
 - **Moving house:** download a backup, change `DATABASE_URL`, and restore it. Accounts are not in the backup, so make the owner account again.

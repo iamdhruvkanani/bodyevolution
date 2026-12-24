@@ -16,10 +16,35 @@ export function PhotoShelf({ start, children }: { start: Pic[]; children: ReactN
   return <Ctx value={{ pics: [...mine.filter((p) => !known.has(p.src)), ...start], add: (p) => setMine((m) => [p, ...m]) }}>{children}</Ctx>;
 }
 
+const SMALL = 3.5 * 1024 * 1024;
+/** Hosts such as Vercel refuse anything over 4.5 MB, so a big photo is made web-sized here before it is sent */
+async function lighter(file: File): Promise<File | null> {
+  if (file.size <= SMALL) return file;
+  try {
+    const pic = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 2400 / Math.max(pic.width, pic.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(pic.width * k);
+    c.height = Math.round(pic.height * k);
+    const g = c.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(pic, 0, 0, c.width, c.height);
+    pic.close();
+    for (const [type, quality] of [["image/webp", 0.92], ["image/webp", 0.75], ["image/webp", 0.5], ["image/jpeg", 0.85]] as const) {
+      if (type === "image/jpeg") { g.globalCompositeOperation = "destination-over"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); } // JPG has no see-through parts
+      const b = await new Promise<Blob | null>((done) => c.toBlob(done, type, quality));
+      if (b?.type === type && b.size <= SMALL) return new File([b], file.name, { type });
+    }
+  } catch { /* a kind this browser cannot open */ }
+  return null;
+}
+
 export async function sendPhoto(file: File): Promise<Pic | null> {
-  if (file.size > 20 * 1024 * 1024) { toast("Choose a photo under 20 MB.", true); return null; }
+  if (file.size > 40 * 1024 * 1024) { toast("Choose a photo under 40 MB.", true); return null; }
+  const small = await lighter(file);
+  if (!small) { toast("This photo could not be opened here. Save it as a JPG and try again.", true); return null; }
   const body = new FormData();
-  body.set("photo", file);
+  body.set("photo", small);
   try {
     const r = await fetch("/admin/upload", { method: "POST", body });
     const d = (await r.json()) as Pic & { error?: string };

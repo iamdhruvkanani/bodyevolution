@@ -13,4 +13,4 @@ export async function door(area: Area, request?: Request): Promise<Me | Response
   }
   return me;
 }
-export const fileReply = (body: string, name: string, type: string) => new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8`, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });
+export const fileReply = (body: string | ReadableStream<Uint8Array>, name: string, type: string) => new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8`, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });

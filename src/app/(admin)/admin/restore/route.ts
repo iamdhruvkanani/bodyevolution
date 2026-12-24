@@ -4,9 +4,9 @@ import { door } from "@/server/door";
 import { loadSiteNow, refreshAgain, SITE_TAG } from "@/server/site";
 import { backupKinds, store } from "@/server/store";
 
-type Backup = { bodyEvolutionBackup?: number; records?: Record<string, Record<string, unknown>>; photos?: Record<string, string> };
+type Backup = { bodyEvolutionBackup?: number; more?: boolean; records?: Record<string, Record<string, unknown>>; photos?: Record<string, string> };
 
-/** Puts a backup back. Records in the file replace the ones with the same id; anything newer stays. */
+/** Puts a backup back. A large one arrives in parts, all but the last marked "more". Records in the file replace the ones with the same id; anything newer stays. */
 export async function POST(request: Request) {
   const me = await door("settings", request);
   if (me instanceof Response) return me;
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
     }
   }
   for (const [id, data] of Object.entries(b.photos ?? {})) if (/^[a-z0-9]{16,40}\.webp$/.test(id) && typeof data === "string") await store.putFile(id, Buffer.from(data, "base64"));
+  if (b.more) return Response.json({ n });
   revalidateTag(SITE_TAG, { expire: 0 });
   refreshAgain();
   await loadSiteNow();
