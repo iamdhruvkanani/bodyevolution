@@ -269,6 +269,10 @@ export const screens: Screen[] = [
     parts: [{ key: "reminders", title: "Messages", help: "{name}, {coach}, {day} and {time} are filled in for each client.", list: { type: "list", title: "when", locked: ["booked", "day", "hour"], keep: ["hoursBefore"], fields: [t("when", "When it goes out", { required: true }), t("text", "Message", { long: true, required: true, max: 900 })] } }],
   },
   {
+    id: "emails", title: "Emails", about: "What the website sends by itself", group: "details", path: "/login",
+    parts: [{ key: "emails", title: "Emails", help: "{name}, {coach}, {day}, {time}, {deposit} and {valid} are filled in for each person. Switch them on and off, and send yourself a test, under Settings, Emails.", list: { type: "list", title: "when", locked: ["received", "booked", "changed", "cancelled", "day", "hour", "message", "invite", "password", "confirm"], fields: [t("when", "When it goes out", { required: true, max: 80 }), t("subject", "Subject and heading", { required: true, max: 90 }), t("text", "Text", { long: true, max: 1200, hint: "Empty means it uses the words under Reminder messages." }), t("button", "Button", { max: 40, hint: "Empty means there is no button." })] } }],
+  },
+  {
     id: "reviews", title: "Reviews", about: "Shown on the old Home page and on diet plans", group: "old", path: "/design/home-v1",
     parts: [
       { key: "reviews", title: "Reviews", help: "The ones marked Sample are invented and never show on diet plans. Replace them with real reviews from people who agreed.", list: { type: "list", title: "name", add: "Add a review", make: { rating: 5 }, fields: [t("name", "Name", { required: true, plain: true, half: true }), t("city", "City", { plain: true, half: true }), n("rating", "Stars", 1, 5, { half: true }), t("date", "When", { half: true, placeholder: "Jan 2027" }), t("product", "What they bought", { hint: "Use the plan's exact name to show it on that plan." }), t("text", "Review", { long: true, required: true }), { type: "toggle", name: "sample", label: "This is a sample" }] } },

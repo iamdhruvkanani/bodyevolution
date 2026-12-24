@@ -5,10 +5,10 @@
  * as soon as the deposit is paid. The booking page shows these exact words, so
  * people know what to expect.
  *
- * Sending them needs the backend: a job that runs at each time from
- * reminderPlan() in src/lib/reminders.ts, an email service, and WhatsApp's
- * Business Platform, where each message below must be approved as a template
- * first. They may only go to people who picked that way of being reminded.
+ * By email they go by themselves (src/server/notify.ts, docs/EMAIL.md). By
+ * WhatsApp the coach presses send: doing that by itself needs WhatsApp's Business
+ * Platform, where each message below must be approved as a template first.
+ * They may only go to people who picked that way of being reminded.
  */
 import { live } from "@/lib/live";
 export type Reminder = { id: string; hoursBefore: number | null; when: string; text: string };

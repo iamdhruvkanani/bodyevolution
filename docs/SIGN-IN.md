@@ -12,13 +12,13 @@ Clients can sign in at `/login` and see their plan, programs, messages, weight a
 
 You can close sign-up in Settings, Switches, **Anyone can sign up**. Invites keep working.
 
-**Forgot their password?** Open the client and press **New password link**. The website does not send emails yet.
+**Forgot their password?** Once [emails](EMAIL.md) are on, they press **Forgot your password?** and get a link. Or open the client and press **New password link**.
 
 ## When a new account looks like someone you know
 
 Anyone can type any email address, so an email alone never opens a client's details. If a new account has the same email or number as one of your clients, the admin asks you: *Is this the same person?* Check with the client first, for example on WhatsApp, then press **It is the same person**. Their account then opens the details you already had.
 
-Two cases join by themselves, because the person has shown who they are: they opened your private link, or Google confirmed that the address is theirs (Gmail and company Google accounts).
+These cases join by themselves, because the person has shown who they are: they opened your private link, opened a link we sent to that address, or Google confirmed that the address is theirs (Gmail and company Google accounts).
 
 ## Turn on Continue with Google
 

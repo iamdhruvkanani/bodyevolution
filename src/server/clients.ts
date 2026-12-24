@@ -3,6 +3,7 @@ import { timingSafeEqual, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import type { Booking, Client, Order, Thread } from "@/admin/types";
+import type { Lang } from "@/i18n/config";
 import { checkPassword, cleanEmail, forget, newId, NOBODY, sha, tooMany, visitor } from "@/server/auth";
 import { allBookings, allClients, allOrders, emptyClient } from "@/server/business";
 import { blind, store } from "@/server/store";
@@ -15,7 +16,8 @@ import { blind, store } from "@/server/store";
  * signs up with an address we already know gets their own empty account, never
  * the other person's details. An account is joined to an existing client only when
  *  - they open the private link the coach sent them,
- *  - Google says the address is theirs, or
+ *  - Google says the address is theirs,
+ *  - they open a link we emailed to that address, or
  *  - the coach says it is the same person.
  */
 export type Account = {
@@ -29,7 +31,7 @@ export type Account = {
   /** Google's own id for them, or "" */
   google: string;
   /** Who made sure the email address is theirs */
-  proven: "" | "google" | "coach";
+  proven: "" | "google" | "coach" | "email";
   off: boolean;
   /** Goes up to sign them out everywhere */
   gen: number;
@@ -51,7 +53,11 @@ async function byKey(key: string) {
   return l ? await store.get<Account>("account", l.account) : undefined;
 }
 export const accountByEmail = async (email: string) => byKey(await emailKey(email));
-export const accountByGoogle = async (sub: string) => byKey(await googleKey(sub));
+/** The account must name this Google id itself: a leftover key must never let a former one in */
+export async function accountByGoogle(sub: string) {
+  const a = await byKey(await googleKey(sub));
+  return a?.google === sub ? a : undefined;
+}
 export const editAccount = (id: string, fn: (a: Account) => Account) => store.change<Account>("account", id, (a) => (a ? fn(a) : undefined));
 export const editClient = (id: string, fn: (c: Client) => Client) => store.change<Client>("client", id, (c) => (c ? fn(c) : undefined));
 
@@ -123,7 +129,7 @@ export async function signInClient(email: string, password: string): Promise<Acc
 }
 
 /* ------------------------------------------------------------- new ones */
-type Start = { name: string; email: string; mobile?: string; pass?: string; google?: string; proven: Account["proven"]; how: Account["how"]; /** An existing client this is */ client?: string };
+type Start = { name: string; email: string; mobile?: string; pass?: string; google?: string; proven: Account["proven"]; how: Account["how"]; lang?: Lang; /** An existing client this is */ client?: string };
 /** Makes an account, and a client for it unless it is for an existing one. null = the email address or Google account is in use. */
 export async function makeAccount(v: Start): Promise<Account | null> {
   const id = newId(), now = Date.now(), email = cleanEmail(v.email);
@@ -145,7 +151,7 @@ export async function makeAccount(v: Start): Promise<Account | null> {
     } else {
       const mobile = v.mobile ?? "";
       const maybe = (await allClients()).find((c) => !c.sample && !c.account && ((c.email && c.email === email) || (mobile && c.mobile === mobile)));
-      const c = emptyClient({ name: v.name, email, mobile, account: id, selfMade: true, ...(!v.proven && { unproven: true }), ...(maybe && { maybe: maybe.id }) });
+      const c = emptyClient({ name: v.name, email, mobile, account: id, selfMade: true, lang: v.lang, ...(!v.proven && { unproven: true }), ...(maybe && { maybe: maybe.id }) });
       await store.put("client", c.id, c);
       client = c.id;
     }
@@ -166,8 +172,16 @@ export async function addGoogle(a: Account, sub: string) {
   await editAccount(a.id, (x) => ({ ...x, google: sub }));
   return true;
 }
+/**
+ * Whoever made this account never showed the address was theirs, and now its real owner is here.
+ * Everything the first person could get in with stops working, on every device.
+ */
+export async function shutOut(a: Account) {
+  if (a.google) await store.remove("login", await googleKey(a.google));
+  return (await editAccount(a.id, (x) => ({ ...x, pass: "", google: "", gen: x.gen + 1 }))) ?? a;
+}
 /** The address turned out to be theirs */
-export async function prove(a: Account, by: "google" | "coach") {
+export async function prove(a: Account, by: "google" | "coach" | "email") {
   await editAccount(a.id, (x) => ({ ...x, proven: x.proven || by }));
   await editClient(a.client, (c) => ({ ...c, unproven: undefined }));
 }
@@ -179,6 +193,7 @@ export async function removeAccount(id: string) {
   await store.remove("account", id);
   await store.remove("login", await emailKey(a.email));
   if (a.google) await store.remove("login", await googleKey(a.google));
+  for (const k of ["pass", "mail"] as const) await store.remove("invite", `${k}-${id}`);
   await editClient(a.client, (c) => (c.account === id ? { ...c, account: undefined, unproven: undefined } : c));
 }
 
@@ -186,10 +201,20 @@ export async function removeAccount(id: string) {
 type Invite = { hash: string; until: number; by: string; used?: boolean };
 export const INVITE_DAYS = 7;
 /** A private link for one client. A new one cancels the last. Only its fingerprint is kept. */
-export async function makeInvite(client: string, by: string) {
+export const makeInvite = (client: string, by: string) => makeLink(client, by, INVITE_DAYS * 86_400_000);
+async function makeLink(id: string, by: string, ms: number) {
   const secret = randomBytes(24).toString("base64url");
-  await store.put<Invite>("invite", client, { hash: sha(secret), until: Date.now() + INVITE_DAYS * 86_400_000, by });
-  return `${client}.${secret}`;
+  await store.put<Invite>("invite", id, { hash: sha(secret), until: Date.now() + ms, by });
+  return `${id}.${secret}`;
+}
+/** Links we email to an account's own address: "pass" sets a new password, "mail" confirms the address */
+export const getLink = (what: "pass" | "mail", account: string, ms: number) => makeLink(`${what}-${account}`, "Website", ms);
+/** The account such a link is for, without using it up. Use it up with takeInvite(). */
+export async function readLink(what: "pass" | "mail", token: unknown): Promise<Account | null> {
+  const t = split(token);
+  if (!t || !t.client.startsWith(`${what}-`) || !good(await store.get<Invite>("invite", t.client), t.hash)) return null;
+  const a = await store.get<Account>("account", t.client.slice(what.length + 1));
+  return a && !a.off ? a : null;
 }
 function split(token: unknown) {
   const m = typeof token === "string" ? /^([\w-]{4,80})\.([\w-]{32})$/.exec(token) : null;
@@ -216,6 +241,16 @@ export type Track = { done: string[]; meals: string[]; groceries: string[]; chec
 export const noTrack: Track = { done: [], meals: [], groceries: [], checkins: [], started: {} };
 const both = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
+/** The coach's client with this address, when there is exactly one and nobody signs in to it yet */
+export async function onlyClient(email: string, not = ""): Promise<Client | undefined> {
+  const all = (await allClients()).filter((c) => !c.sample && !c.unproven && c.id !== not && c.email === email);
+  return all.length === 1 && !all[0].account ? all[0] : undefined;
+}
+/** The address is certainly theirs: if the coach already had them as a client, this is that person */
+export async function joinKnown(a: Account) {
+  const c = await onlyClient(a.email, a.client), mine = await store.get<Client>("client", a.client);
+  if (c && mine?.selfMade) await joinClients(a.client, c.id);
+}
 /** Moves everything from one client record into another, and the account with it. The first record is then gone. */
 export async function joinClients(from: string, into: string) {
   const [a, b] = await Promise.all([store.get<Client>("client", from), store.get<Client>("client", into)]);
@@ -228,7 +263,7 @@ export async function joinClients(from: string, into: string) {
   const track = await store.get<Track>("track", from);
   if (track) await store.change<Track>("track", into, (o) => { const t = { ...noTrack, ...o }; return { done: both(t.done, track.done), meals: both(t.meals, track.meals), groceries: both(t.groceries, track.groceries), checkins: [...t.checkins, ...track.checkins.filter((c) => !t.checkins.some((x) => x.week === c.week))], started: { ...track.started, ...t.started } }; });
   await editClient(into, (c) => ({
-    ...c, email: c.email || (a.unproven ? "" : a.email), mobile: c.mobile || a.mobile, city: c.city || a.city, goal: c.goal || a.goal, account: a.account ?? c.account, unproven: undefined, maybe: undefined,
+    ...c, email: c.email || (a.unproven ? "" : a.email), mobile: c.mobile || a.mobile, city: c.city || a.city, goal: c.goal || a.goal, lang: a.lang ?? c.lang, account: a.account ?? c.account, unproven: undefined, maybe: undefined,
     plan: c.plan.at ? c.plan : a.plan, notes: [...c.notes, ...a.notes].sort((x, y) => y.at - x.at),
     weights: [...c.weights, ...a.weights.filter((w) => !c.weights.some((x) => x.d === w.d))].sort((x, y) => x.d.localeCompare(y.d)),
   }));

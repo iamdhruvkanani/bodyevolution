@@ -7,6 +7,7 @@ import { act, Oops, text } from "@/server/act";
 import { cleanEmail, endAllSessions, hashPassword, log, newId, passwordProblem, roles, type Role, type Staff } from "@/server/auth";
 import { addSamples, removeSamples } from "@/server/samples";
 import { checkDatabase, type DatabaseCheck } from "@/server/connect";
+import { mailAddress, mailOn, saveMailSwitches, sendNote, type MailSwitches } from "@/server/mail";
 import { storageStatus, store } from "@/server/store";
 
 const owners = async () => (await store.all<Staff>("staff")).filter((s) => s.role === "owner" && s.active);
@@ -83,5 +84,24 @@ export async function clearSamples(): Promise<Result> {
     await removeSamples();
     await log(me.name, "Removed the sample clients and bookings");
     refresh();
+  });
+}
+
+/* --------------------------------------------------------------- emails */
+export async function setMail(v: MailSwitches): Promise<Result> {
+  return act("settings", async (me) => {
+    await saveMailSwitches({ calls: v.calls === true, reminders: v.reminders === true, messages: v.messages === true, team: v.team === true });
+    await log(me.name, "Changed which emails go out");
+    refresh();
+  });
+}
+/** Sends one to yourself, so you can see that it arrives */
+export async function testMail(): Promise<Result> {
+  return act("settings", async (me) => {
+    if (!mailOn()) throw new Oops("Email is not set up yet.");
+    const r = await sendNote(me.email, "Your emails work", `This is a test from your website. Emails go out from ${mailAddress()}.`, "/admin", "Open the admin");
+    if (!r.ok) throw new Oops(r.problem ?? "The email did not go.");
+    refresh();
+    return { note: `Sent to ${me.email}. Look in spam too` };
   });
 }

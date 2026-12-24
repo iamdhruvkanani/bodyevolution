@@ -79,6 +79,8 @@ export type Profile = Basics & {
   maybe: { id: string; name: string; about: string; stuck: boolean } | null;
   did: { workouts: number; last: { week: string; rating: number; note: string } | null } | null;
   sample: boolean;
+  /** Email is set up */
+  mail: boolean;
   orders: { id: string; number: string; when: string; what: string; total: string; state: string; tone: "good" | "wait" | "bad" | "plain" }[] | null;
 };
 

@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { bookingStates, payMethods, type BookingState } from "@/admin/types";
 import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, Toggle, useAct } from "@/components/admin/kit";
-import { ArrowRight, Check, Copy, Phone, Play, Plus, Whatsapp } from "@/components/ui/Icons";
-import { addBooking, deleteBooking, moveBooking, reminderSent, saveBooking, setBookingState, takeDeposit } from "@/server/actions/business";
+import { ArrowRight, Check, Copy, Mail, Phone, Play, Plus, Whatsapp } from "@/components/ui/Icons";
+import { addBooking, deleteBooking, mailReminder, moveBooking, reminderSent, saveBooking, setBookingState, takeDeposit } from "@/server/actions/business";
 
 export type Row = { id: string; name: string; state: BookingState; when: string; day: string; time: string; future: boolean; wish: string; meet: boolean; sample: boolean };
 export type Who = { id: string; name: string };
@@ -59,7 +59,7 @@ export function BookingList({ rows, clients, saving }: { rows: Row[]; clients: W
 export function AddCall({ clients, onClose, client = "" }: { clients: Who[]; onClose: () => void; client?: string }) {
   const [busy, run] = useAct();
   const router = useRouter();
-  const [v, setV] = useState({ client: client || (clients.length ? "" : "new"), name: "", email: "", mobile: "", date: "", time: "", paid: false, method: "UPI" });
+  const [v, setV] = useState({ client: client || (clients.length ? "" : "new"), name: "", email: "", mobile: "", date: "", time: "", paid: false, method: "UPI", remind: true });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   return (
     <Dialog title="Add a call" onClose={onClose}>
@@ -69,6 +69,7 @@ export function AddCall({ clients, onClose, client = "" }: { clients: Who[]; onC
         <Text label="Date" type="date" required value={v.date} onChange={set("date")} />
         <Text label="Time" type="time" required value={v.time} onChange={set("time")} />
         <div className="sm:col-span-2"><Toggle label="Deposit already paid" on={v.paid} onChange={(paid) => setV({ ...v, paid })} /></div>
+        <div className="sm:col-span-2"><Toggle label="Email them reminders" hint="The day before and an hour before, if they have an email address." on={v.remind} onChange={(remind) => setV({ ...v, remind })} /></div>
         {v.paid && <Select label="Paid by" value={v.method} onChange={set("method")} className="sm:col-span-2">{payMethods.map((m) => <option key={m}>{m}</option>)}</Select>}
         <button disabled={busy} className="btn-brick mt-2 !min-h-12 sm:col-span-2">{busy ? "Adding" : "Add the call"}</button>
       </form>
@@ -78,8 +79,10 @@ export function AddCall({ clients, onClose, client = "" }: { clients: Who[]; onC
 
 export type Detail = {
   id: string; name: string; client: string; mobile: string; email: string; state: BookingState; when: string; date: string; time: string; wish: string; deposit: string; paid: boolean; meet: string; notes: string; from: string; agreed: string; past: boolean;
+  /** Email is set up and they have an address, so they hear about changes by themselves */
+  mail: boolean; told: boolean;
   answers: { title: string; rows: { q: string; a: string }[] }[];
-  reminders: { id: string; when: string; text: string; sent: boolean; link: string }[];
+  reminders: { id: string; when: string; text: string; sent: boolean; link: string; /** When it goes by itself, or "" */ goes: string }[];
 };
 
 export function BookingDetail({ b }: { b: Detail }) {
@@ -105,7 +108,7 @@ export function BookingDetail({ b }: { b: Detail }) {
             {b.state === "confirmed" && b.past && <><button type="button" disabled={busy} onClick={() => state("done", "Marked as done")} className="btn-brick"><Check width={17} height={17} />It happened</button><button type="button" disabled={busy} onClick={() => state("missed", "Marked as missed")} className="btn-brick btn-brick--ghost-light">They missed it</button></>}
             {over && <button type="button" disabled={busy} onClick={() => state(b.paid ? "confirmed" : "waiting", "Booking is open again")} className="btn-brick btn-brick--ghost-light">Open it again</button>}
             <button type="button" onClick={() => setMoving(true)} className="btn-brick btn-brick--ghost-light">{b.date ? "Move" : "Set a time"}</button>
-            {!over && <Sure className="btn-brick btn-brick--ghost-light" ask={`This frees the time. ${b.name} is not told automatically, so message them too.`} yes="Cancel the call" onYes={() => state("cancelled", "Call cancelled")}>Cancel call</Sure>}
+            {!over && <Sure className="btn-brick btn-brick--ghost-light" ask={b.mail && b.told ? `This frees the time. ${b.name} gets an email about it.` : `This frees the time. ${b.name} is not told automatically, so message them too.`} yes="Cancel the call" onYes={() => state("cancelled", "Call cancelled")}>Cancel call</Sure>}
           </div>
         </section>
 
@@ -150,14 +153,16 @@ export function BookingDetail({ b }: { b: Detail }) {
 
         {b.reminders.length > 0 && (
           <Panel title="Reminders" i={4}>
-            <p className="-mt-2 mb-4 text-sm text-muted">Sending by itself is not connected yet. Send each one on WhatsApp with one tap.</p>
+            <p className="-mt-2 mb-4 text-sm text-muted">{b.mail ? "Send any of these on WhatsApp or by email with one tap. One you have sent does not go again by itself." : "Send each one on WhatsApp with one tap."}</p>
             <ul className="divide-y divide-line">
               {b.reminders.map((r) => (
                 <li key={r.id} className="py-3">
                   <p className="flex items-center justify-between gap-3 font-bold">{r.when}<button type="button" disabled={busy} onClick={() => run(() => reminderSent(b.id, r.id), r.sent ? "Marked as not sent" : "Marked as sent")} className="min-h-9 text-sm font-semibold text-muted underline underline-offset-4 hover:text-foreground">{r.sent ? "Sent" : "Mark as sent"}</button></p>
+                  {r.goes && !r.sent && <p className="mt-1 text-sm font-semibold text-accent-text">Goes by email {r.goes}</p>}
                   <p className="mt-1 text-sm text-muted">{r.text}</p>
-                  <div className="mt-2 flex gap-2">
-                    {r.link && <a href={r.link} target="_blank" rel="noreferrer" onClick={() => !r.sent && run(() => reminderSent(b.id, r.id), "Marked as sent")} className={smallBtn}><Whatsapp width={16} height={16} />Send</a>}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {r.link && <a href={r.link} aria-label={`WhatsApp: ${r.when}`} target="_blank" rel="noreferrer" onClick={() => !r.sent && run(() => reminderSent(b.id, r.id), "Marked as sent")} className={smallBtn}><Whatsapp width={16} height={16} />WhatsApp</a>}
+                    {b.mail && b.meet && <button type="button" disabled={busy} onClick={() => run(() => mailReminder(b.id, r.id), "Email sent")} aria-label={`Email: ${r.when}`} className={smallBtn}><Mail width={16} height={16} />Email</button>}
                     <button type="button" onClick={() => run(async () => { await navigator.clipboard.writeText(r.text); return { ok: true }; }, "Copied")} className={smallBtn}><Copy width={15} height={15} />Copy</button>
                   </div>
                 </li>
@@ -173,7 +178,7 @@ export function BookingDetail({ b }: { b: Detail }) {
           <form className="grid grid-cols-2 gap-4" onSubmit={(e) => { e.preventDefault(); run(() => moveBooking(b.id, to.date, to.time), "Time changed", () => setMoving(false)); }}>
             <Text label="Date" type="date" required value={to.date} onChange={(e) => setTo({ ...to, date: e.target.value })} />
             <Text label="Time" type="time" required value={to.time} onChange={(e) => setTo({ ...to, time: e.target.value })} />
-            <p className="col-span-2 text-sm text-muted">India time. Send them the new time yourself; the reminders update.</p>
+            <p className="col-span-2 text-sm text-muted">{b.mail && b.told && b.meet ? "India time. They get the new time by email." : "India time. Send them the new time yourself; the reminders update."}</p>
             <button disabled={busy} className="btn-brick col-span-2 !min-h-12">Save the time</button>
           </form>
         </Dialog>

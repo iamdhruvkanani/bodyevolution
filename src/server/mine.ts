@@ -9,6 +9,7 @@ import { slotEnd } from "@/lib/slots";
 import { accessOf, allBookings, allOrders } from "@/server/business";
 import { noTrack, type Account, type Track } from "@/server/clients";
 import { googleOn } from "@/server/google";
+import { mailOn } from "@/server/mail";
 import { store } from "@/server/store";
 
 /** What this account may open. Used both to draw the pages and to check what they send. */
@@ -43,6 +44,6 @@ export async function mineOf(a: Account): Promise<Mine | null> {
     thread: items.map((x) => ({ from: x.from === "client" ? "me" as const : "coach" as const, at: x.at, text: x.text, own: true })),
     unread: items.filter((x, i) => x.from === "coach" && i > lastMine && x.at > (talk?.seen ?? 0)).length,
     state: { done: t.done, meals: t.meals, groceries: t.groceries, weights: c.weights, checkins: t.checkins },
-    login: { password: !!a.pass, google: !!a.google, canGoogle: googleOn() },
+    login: { password: !!a.pass, google: !!a.google, canGoogle: googleOn(), confirm: !a.proven && mailOn() },
   };
 }

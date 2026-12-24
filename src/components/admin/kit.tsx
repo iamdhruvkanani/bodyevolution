@@ -154,9 +154,11 @@ export function Dialog({ title, onClose, children, wide = false }: { title: stri
   useEffect(() => {
     const el = box.current;
     if (el && !el.open) el.showModal();
+    // Next keeps the last screen hidden for a while. A window left open there would block every click on the new one.
+    return () => el?.close();
   }, []);
   return (
-    <dialog ref={box} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === box.current && box.current?.close()} className={`adm-dialog m-auto max-h-[88dvh] w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-line bg-background p-0 text-foreground shadow-card backdrop:bg-[#071c37]/60 ${wide ? "max-w-4xl" : "max-w-lg"}`}>
+    <dialog ref={box} aria-labelledby={id} onClose={() => !box.current?.open && onClose()} onClick={(e) => e.target === box.current && box.current?.close()} className={`adm-dialog m-auto max-h-[88dvh] w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-line bg-background p-0 text-foreground shadow-card backdrop:bg-[#071c37]/60 ${wide ? "max-w-4xl" : "max-w-lg"}`}>
       <div className="p-5 md:p-7">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id={id} className="font-display text-2xl font-extrabold tracking-tight">{title}</h2>

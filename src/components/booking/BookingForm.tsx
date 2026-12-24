@@ -85,7 +85,7 @@ export function BookingForm() {
     setBusy(true);
     setProblem("");
     const result: BookingResult = features.takeBookings
-      ? await sendBooking(cleanAnswers(latest), bookingConsents.map((c) => c.id)).catch(() => ({ status: "failed" as const, at: 0, message: "That did not send. Please try again, or message us." }))
+      ? await sendBooking(cleanAnswers(latest), bookingConsents.map((c) => c.id), lang).catch(() => ({ status: "failed" as const, at: 0, message: "That did not send. Please try again, or message us." }))
       : notSent();
     setBusy(false);
     if (result.status === "failed") return setProblem(result.message);

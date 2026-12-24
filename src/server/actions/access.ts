@@ -5,6 +5,8 @@ import type { Client, Result } from "@/admin/types";
 import { act, Oops } from "@/server/act";
 import { log, type Me } from "@/server/auth";
 import { editAccount, editClient, joinClients, makeInvite, prove, removeAccount, type Account } from "@/server/clients";
+import { mailOn } from "@/server/mail";
+import { mailInvite } from "@/server/notify";
 import { store } from "@/server/store";
 
 /** What the coach can do about a client's sign-in. Nobody here ever sees a password. */
@@ -29,6 +31,20 @@ export async function invite(id: string): Promise<Result> {
     const token = await makeInvite(c.id, me.name);
     await log(me.name, a ? `Made a new password link for ${c.name}` : `Invited ${c.name} to the website`);
     return { secret: token }; // not "note": that is shown as a message on screen
+  });
+}
+/** Makes a link and emails it to them, without showing it here */
+export async function emailInvite(id: string): Promise<Result> {
+  return act("business", async (me) => {
+    if (!mailOn()) throw new Oops("Email is not set up yet.");
+    const c = await find(id), a = c.account ? await store.get<Account>("account", c.account) : undefined;
+    if (a?.off) throw new Oops("Their sign-in is switched off. Switch it on first.");
+    const to = a?.email ?? c.email;
+    if (!to) throw new Oops("Add their email address first.");
+    const r = await mailInvite(c, to, await makeInvite(c.id, me.name));
+    if (!r.ok) throw new Oops(r.problem ?? "The email did not go.");
+    await log(me.name, a ? `Emailed ${c.name} a new password link` : `Invited ${c.name} by email`);
+    refresh();
   });
 }
 export async function switchAccess(id: string, on: boolean): Promise<Result> {

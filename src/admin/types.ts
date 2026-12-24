@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n/config";
 import type { Answers } from "@/lib/booking";
 
 /** The business records the admin works with. Stored encrypted: see src/server/store.ts */
@@ -25,6 +26,8 @@ export type Booking = {
   sent: string[];
   answers: Answers;
   notes: string;
+  /** When each email about this call went out */
+  mailed?: Partial<Record<"received" | "booked" | "cancelled" | "day" | "hour" | "nolink", number>>;
   from: "website" | "admin";
   /** When they ticked the agreements on the form */
   agreedAt?: number;
@@ -48,6 +51,8 @@ export type Client = {
   notes: { at: number; by: string; text: string }[];
   weights: { d: string; kg: number }[];
   sample?: boolean;
+  /** The language they read in */
+  lang?: Lang;
   /** Their sign-in, once they have one (kind "account") */
   account?: string;
   /** They signed up by themselves */

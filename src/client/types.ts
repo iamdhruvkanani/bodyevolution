@@ -31,6 +31,6 @@ export type Mine = {
   thread: Talk[];
   unread: number;
   state: MyState;
-  login: { password: boolean; google: boolean; canGoogle: boolean };
+  login: { password: boolean; google: boolean; canGoogle: boolean; /** Their address still needs confirming, and we can email them */ confirm: boolean };
 };
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;

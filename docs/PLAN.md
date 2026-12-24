@@ -11,7 +11,7 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 | Database + auth | Supabase (Postgres, email + mobile OTP, row-level security, private file storage) | One service for accounts, private health data and progress photos |
 | Payments | Razorpay (UPI, cards, net banking, wallets, subscriptions) | Required by the plan; standard for India |
 | Video | Mux or Cloudflare Stream (signed playback, adaptive bitrate) | Protected, smooth on slow mobile data |
-| Email | Resend | Receipts, welcome, reminders |
+| Email | Your own mailbox (Hostinger), see [EMAIL.md](EMAIL.md) | Bookings, reminders, passwords |
 | WhatsApp | WhatsApp Business Cloud API (optional) | Reminders and nudges |
 | Bookings | Own availability engine + Google Calendar API (Meet links) | No Zoom needed |
 
@@ -65,7 +65,7 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 These screens are finished but need a backend before they do real work:
 
 - **Booking and payment:** the calendar shows sample hours and does not know which times are taken. Set real hours in `src/content/availability.ts`.
-- **Reminders:** the messages are written (`src/content/reminders.ts`); sending them needs a scheduler plus WhatsApp Business and email services.
+- **Reminders:** the messages are written (`src/content/reminders.ts`); email sends them by itself ([EMAIL.md](EMAIL.md)); WhatsApp needs a WhatsApp Business service.
 - **Chat with coach:** messages stay in the visitor's browser until accounts and a coach side exist.
 - **Friend codes:** the discount works in the cart; crediting the friend who shared needs stored orders.
 

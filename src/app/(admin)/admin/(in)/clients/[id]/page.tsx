@@ -9,6 +9,7 @@ import { indiaDate } from "@/lib/slots";
 import { can } from "@/server/auth";
 import { accessOf, allBookings, allOrders } from "@/server/business";
 import type { Account, Track } from "@/server/clients";
+import { mailOn } from "@/server/mail";
 import { gate } from "@/server/gate";
 import { store } from "@/server/store";
 
@@ -31,6 +32,7 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
         notes: c.notes.map((n) => ({ ...n, when: when(n.at, now) })), weights: c.weights,
         calls: bookings.filter((b) => b.client === c.id).reverse().map((b) => ({ id: b.id, when: when(b.slot, now), state: bookingStates[b.state], tone: tone(b.state) })),
         access: accessOf(mine, now).map((a) => ({ name: a.name, open: a.open, until: a.until ? `${a.open ? "until" : "ended"} ${date(a.until)}` : `since ${date(a.since)}` })),
+        mail: mailOn(),
         signIn: account ? { email: account.email, how: [account.pass && "Password", account.google && "Google"].filter(Boolean).join(" and "), seen: when(account.seen, now), since: date(account.createdAt), off: account.off, checked: !!account.proven } : null,
         maybe: other ? { id: other.id, name: other.name, about: [other.mobile && `+91 ${other.mobile}`, other.email].filter(Boolean).join(", "), stuck: !!other.account } : null, sample: !!c.sample,
         did: track ? { workouts: track.done.length, last: track.checkins.at(-1) ?? null } : null,

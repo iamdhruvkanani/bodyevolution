@@ -6,13 +6,13 @@ import { useState } from "react";
 import { waLink } from "@/admin/when";
 import type { Profile } from "@/components/admin/Clients";
 import { Dialog, inputCls, Panel, smallBtn, Sure, Tag, toast, useAct } from "@/components/admin/kit";
-import { Copy, Whatsapp } from "@/components/ui/Icons";
-import { invite, notSame, removeAccess, samePerson, signThemOut, switchAccess } from "@/server/actions/access";
+import { Copy, Mail, Whatsapp } from "@/components/ui/Icons";
+import { emailInvite, invite, notSame, removeAccess, samePerson, signThemOut, switchAccess } from "@/server/actions/access";
 
 /** How this client signs in to the website, and what you can do about it */
 export function SignIn({ c }: { c: Profile }) {
   const [busy, run] = useAct();
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(""), to = c.mail ? (c.signIn?.email ?? c.email) : "";
   const s = c.signIn, first = c.name.split(" ")[0];
   const make = () => run(() => invite(c.id), "Link ready", (r) => { if (r.ok && r.secret) setLink(`${window.location.origin}/join#${r.secret}`); });
   const words = s ? `Hi ${first}, here is your private link to set a new password for Body Evolution. It works once, for 7 days: ${link}` : `Hi ${first}, here is your private link to your Body Evolution account. Your plan and our messages are inside. It works once, for 7 days: ${link}`;
@@ -48,6 +48,7 @@ export function SignIn({ c }: { c: Profile }) {
           <div className="mt-4 flex flex-wrap gap-3">
             {c.mobile && <a href={waLink(c.mobile, words)} target="_blank" rel="noreferrer" className="btn-brick"><Whatsapp width={18} height={18} />Send on WhatsApp</a>}
             <button type="button" onClick={copy} className="btn-brick btn-brick--outline"><Copy width={17} height={17} />Copy link</button>
+            {to && <button type="button" disabled={busy} onClick={() => run(() => emailInvite(c.id), `Sent to ${to}`, (r) => { if (r.ok) setLink(""); })} className="btn-brick btn-brick--outline"><Mail width={17} height={17} />Email it</button>}
           </div>
         </Dialog>
       )}

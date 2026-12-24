@@ -7,7 +7,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { Card, CardTitle, DashHeading, Skeleton } from "@/components/dashboard/ui";
 import { Check, Google } from "@/components/ui/Icons";
 import Link from "@/i18n/Link";
-import { saveDetails, setPassword, signOutEverywhere, type Reply } from "@/server/actions/account";
+import { saveDetails, sendConfirm, setPassword, signOutEverywhere, type Reply } from "@/server/actions/account";
 
 const inputCls = "mt-2 min-h-12 w-full rounded-[3px] border border-line-strong bg-background px-4 text-base outline-none focus:border-accent";
 const Field = ({ label, ...p }: { label: string } & ComponentProps<"input">) => <label className="block"><span className="text-sm font-semibold">{label}</span><input {...p} className={inputCls} /></label>;
@@ -39,7 +39,7 @@ export function AccountView() {
   const [old, setOld] = useState("");
   const [next, setNext] = useState("");
   const [note, setNote] = useState("");
-  const details = useSave(), pass = useSave();
+  const details = useSave(), pass = useSave(), mail = useSave();
   // Back from Google (?why=...)
   useEffect(() => {
     const why = new URLSearchParams(window.location.search).get("why");
@@ -65,7 +65,7 @@ export function AccountView() {
           <form className="mt-5 grid gap-5" onSubmit={(e: FormEvent) => { e.preventDefault(); void details.run(() => saveDetails(who), "Saved"); }}>
             <Field label="Name" autoComplete="name" required maxLength={80} value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} />
             <Field label="Mobile number" type="tel" inputMode="tel" autoComplete="tel-national" required maxLength={16} value={who.mobile} onChange={(e) => setWho({ ...who, mobile: e.target.value })} />
-            <div><span className="text-sm font-semibold">Email address</span><p translate="no" className="mt-1 break-all text-muted">{email}</p></div>
+            <div><span className="text-sm font-semibold">Email address</span><p translate="no" className="mt-1 break-all text-muted">{email}</p>{login.confirm && <div className="mt-1 flex flex-wrap items-center gap-x-4">{mail.line ?? <span className="text-sm text-muted">Not confirmed yet.</span>}{!mail.line && <button type="button" disabled={mail.busy} onClick={() => void mail.run(sendConfirm, "We sent you a link. Look in spam too.")} className="min-h-11 text-sm font-semibold text-accent-text underline underline-offset-4">Email me the link</button>}</div>}</div>
             <div className="flex flex-wrap items-center gap-4"><button disabled={details.busy} className="btn-brick !min-h-12 disabled:opacity-60">Save</button>{details.line}</div>
           </form>
         </Card>

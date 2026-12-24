@@ -5,6 +5,7 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { ArrowRight, ChevronDown, Info } from "@/components/ui/Icons";
 import { login } from "@/content/login";
+import { useLang } from "@/i18n/client";
 import Link from "@/i18n/Link";
 import { lookAround, signIn, signUp, type FormState } from "@/server/actions/account";
 
@@ -34,7 +35,7 @@ export function useFocusOnError(state: FormState) {
   useEffect(() => { if (state?.field) document.querySelector<HTMLElement>(`[name="${state.field}"]`)?.focus(); }, [state]);
 }
 
-export function SignInForm({ google, signUp: open, why, join }: { google: boolean; signUp: boolean; why?: string; join: boolean }) {
+export function SignInForm({ google, signUp: open, why, then, mail }: { google: boolean; signUp: boolean; why?: string; /** Where to go after signing in */ then?: "join" | "confirm"; mail: boolean }) {
   const [state, act, busy] = useActionState(signIn, null);
   useFocusOnError(state);
   // Nobody is signed in here, so the website's menu says "Log in" again
@@ -45,17 +46,17 @@ export function SignInForm({ google, signUp: open, why, join }: { google: boolea
       <Trouble>{state && !state.field ? state.error : !state && why}</Trouble>
       {google && <><div className="mt-8"><GoogleButton purpose="in" /></div><Or /></>}
       <form action={act} noValidate className={google ? "" : "mt-8"}>
-        {join && <input type="hidden" name="join" value="1" />}
+        {then && <input type="hidden" name="then" value={then} />}
         <div className="grid gap-5">
           <Box label="Email address" name="email" type="email" inputMode="email" autoComplete="username" maxLength={200} defaultValue={state?.email} error={wrong(state, "email")} />
           <PasswordField label="Password" name="password" autoComplete="current-password" error={wrong(state, "password")} />
         </div>
         <Submit busy={busy}>Sign in</Submit>
       </form>
-      <details className="group mt-3">
+      {mail ? <p className="mt-3"><Link href="/forgot" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text">Forgot your password?</Link></p> : <details className="group mt-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-accent-text [&::-webkit-details-marker]:hidden">Forgot your password? <ChevronDown width={15} height={15} className="transition-transform group-open:rotate-180" /></summary>
         <p className="pb-2 text-sm leading-relaxed text-muted">Your coach can send you a private link to set a new one. <Link href="/contact" className={link}>Ask for a link</Link></p>
-      </details>
+      </details>}
       <div className="mt-5 border-t border-line pt-5 text-muted">
         {open ? <p>New here? <Link href="/signup" className={link}>Create an account</Link></p> : <p>New here? <Link href="/book-consultation" className={link}>Start with a consultation</Link></p>}
         <form action={lookAround}><button className="mt-1 min-h-11 text-sm font-semibold underline underline-offset-4 hover:text-foreground">See a sample dashboard</button></form>
@@ -65,7 +66,7 @@ export function SignInForm({ google, signUp: open, why, join }: { google: boolea
 }
 
 export function SignUpForm({ google }: { google: boolean }) {
-  const [state, act, busy] = useActionState(signUp, null);
+  const [state, act, busy] = useActionState(signUp, null), lang = useLang();
   useFocusOnError(state);
   return (
     <div className="login-step" data-ready>
@@ -79,6 +80,7 @@ export function SignUpForm({ google }: { google: boolean }) {
           <Box label="Mobile number" name="mobile" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} defaultValue={state?.mobile} error={wrong(state, "mobile")} />
           <PasswordField label="Password" hint="At least 8 characters" name="password" autoComplete="new-password" error={wrong(state, "password")} />
         </div>
+        <input type="hidden" name="lang" value={lang} />
         <div aria-hidden="true" className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <Submit busy={busy}>Create my account</Submit>
       </form>

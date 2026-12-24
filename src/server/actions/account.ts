@@ -1,8 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { redirect, unstable_rethrow } from "next/navigation";
-import type { Thread } from "@/admin/types";
+import type { Client, Thread } from "@/admin/types";
+import { isOtherLang, type Lang } from "@/i18n/config";
 import type { Tick } from "@/client/types";
 import { features } from "@/config/features";
 import { plans } from "@/content/plans";
@@ -11,9 +13,11 @@ import { isEmail, isMobile, mobileDigits } from "@/lib/booking";
 import { indiaDate } from "@/lib/slots";
 import { text } from "@/server/act";
 import { checkPassword, cleanEmail, hashPassword, log, passwordProblem, tooMany, visitor } from "@/server/auth";
-import { closeSession, editAccount, editClient, getAccount, joinClients, makeAccount, noTrack, openSession, prove, readInvite, signInClient, startLooking, takeInvite, type Account, type Track } from "@/server/clients";
+import { closeSession, editAccount, editClient, accountByEmail, getAccount, joinClients, joinKnown, makeAccount, noTrack, openSession, prove, readInvite, readLink, shutOut, signInClient, startLooking, takeInvite, type Account, type Track } from "@/server/clients";
 import { goToGoogle, googleOn } from "@/server/google";
+import { mailOn } from "@/server/mail";
 import { opens } from "@/server/mine";
+import { clientWrote, mailConfirm, mailPassword, tellTeam } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
 import { store, StorageError } from "@/server/store";
 
@@ -22,6 +26,8 @@ export type FormState = { error: string; field?: string; name?: string; email?: 
 export type Reply = { ok: true } | { ok: false; error: string; out?: boolean };
 
 const field = (f: FormData, k: string) => (typeof f.get(k) === "string" ? (f.get(k) as string) : "");
+const langOf = (v: string): Lang => (isOtherLang(v) ? v : "en");
+const reads = async (a: Account) => (await store.get<Client>("client", a.client))?.lang;
 const SLOW = "Too many tries. Please wait 15 minutes.";
 const OFF = "This account is switched off. Please message us.";
 const FAILED = "That didn't go through. Please try again.";
@@ -52,7 +58,8 @@ export async function signIn(_: FormState, f: FormData): Promise<FormState> {
     return null;
   });
   if (r) return r;
-  redirect(field(f, "join") === "1" ? "/join" : "/dashboard");
+  const then = field(f, "then");
+  redirect(then === "join" || then === "confirm" ? `/${then}` : "/dashboard");
 }
 
 export async function signUp(_: FormState, f: FormData): Promise<FormState> {
@@ -68,14 +75,85 @@ export async function signUp(_: FormState, f: FormData): Promise<FormState> {
     const bad = weak(pass, email);
     if (bad) return { ...back, error: bad, field: "password" };
     if (await tooMany(`new:${await visitor()}`, 25, 60 * 60_000)) return { ...back, error: "Too many tries. Please wait an hour, or message us." };
-    const a = await makeAccount({ name, email, mobile: mobileDigits(mobile), pass: await hashPassword(pass), proven: "", how: "signup" });
+    const a = await makeAccount({ name, email, mobile: mobileDigits(mobile), pass: await hashPassword(pass), proven: "", how: "signup", lang: langOf(field(f, "lang")) });
     if (!a) return { ...back, error: "This email already has an account. Sign in instead.", field: "email" };
     await log("Website", "Someone made an account");
     await openSession(a);
+    if (mailOn()) after(async () => {
+      if (!(await tooMany(`mailto:${email}`, 4, 24 * 60 * 60_000))) await mailConfirm(a, langOf(field(f, "lang")));
+      await tellTeam(`${name} made an account`, "They signed up on the website. Say hello, or see who they are.", `/admin/clients/${a.client}`, "Open their page");
+    });
     return null;
   });
   if (r) return r;
   redirect("/dashboard?new=1");
+}
+
+/* ------------------------------------------------------ links by email */
+export type Asked = { sent?: boolean; error?: string; email?: string } | null;
+/** "Forgot your password?" The answer is the same whether or not the address has an account, so nobody can find out who has one. */
+export async function askPassword(_: Asked, f: FormData): Promise<Asked> {
+  const email = cleanEmail(field(f, "email")).slice(0, 200);
+  try {
+    if (!isEmail(email)) return { email, error: "Enter a valid email address." };
+    if (!mailOn()) return { email, error: FAILED };
+    if (await tooMany(`forgot:${await visitor()}`, 10)) return { email, error: SLOW };
+    after(async () => {
+      const a = await accountByEmail(email);
+      if (a && !a.off && !(await tooMany(`forgot:${a.id}`, 3, 60 * 60_000))) await mailPassword(a, await reads(a));
+    });
+    return { sent: true, email };
+  } catch (e) {
+    console.error("Password link failed:", e instanceof Error ? e.message : e);
+    return { email, error: FAILED };
+  }
+}
+const OLD_LINK = "This link has expired or was already used. Ask for a new one.";
+export async function openReset(token: string): Promise<{ email: string } | null> {
+  if (await tooMany(`invite:${await visitor()}`, 40)) return null;
+  const a = await readLink("pass", token);
+  return a && { email: a.email };
+}
+/** Sets the new password. Opening the link shows that the address is theirs. */
+export async function resetPassword(_: FormState, f: FormData): Promise<FormState> {
+  const token = field(f, "token"), pass = field(f, "password");
+  const r = await safely({}, async () => {
+    if (await tooMany(`invite:${await visitor()}`, 40)) return { error: SLOW };
+    const a = await readLink("pass", token);
+    if (!a) return { error: OLD_LINK };
+    const bad = weak(pass, a.email);
+    if (bad) return { error: bad, field: "password" };
+    const hash = await hashPassword(pass);
+    if (!(await takeInvite(token))) return { error: OLD_LINK };
+    if (!a.proven) await shutOut(a);
+    const now = await editAccount(a.id, (x) => ({ ...x, pass: hash, gen: x.gen + 1 }));
+    if (!now) return { error: OLD_LINK };
+    await prove(now, "email");
+    await joinKnown(now);
+    await openSession((await store.get<Account>("account", a.id)) ?? now);
+    return null;
+  });
+  if (r) return r;
+  redirect("/dashboard");
+}
+/**
+ * The button in "Confirm your email address". It only counts for someone who is signed in to that
+ * account: otherwise the owner of an address could confirm an account a stranger made with it.
+ */
+export async function confirmEmail(token: string): Promise<"done" | "signin" | "old"> {
+  try {
+    if (await tooMany(`invite:${await visitor()}`, 40)) return "old";
+    const a = await readLink("mail", token), me = await getAccount();
+    if (!a) return me?.proven ? "done" : "old";
+    if (me?.id !== a.id) return "signin";
+    if (!(await takeInvite(token))) return "old";
+    await prove(a, "email");
+    await joinKnown(a);
+    return "done";
+  } catch (e) {
+    console.error("Confirming failed:", e instanceof Error ? e.message : e);
+    return "old";
+  }
 }
 
 export async function signOut() {
@@ -183,6 +261,14 @@ async function mine(fn: (a: Account) => Promise<void>): Promise<Reply> {
     return { ok: false, error: "That did not save. Please try again." };
   }
 }
+export async function sendConfirm(): Promise<Reply> {
+  return mine(async (a) => {
+    if (a.proven) return;
+    if (await tooMany(`confirm:${a.id}`, 4, 60 * 60_000)) throw new Say(SLOW);
+    const r = await mailConfirm(a, await reads(a));
+    if (!r.ok) throw new Say("The email did not go. Please try again later.");
+  });
+}
 const change = (client: string, fn: (t: Track) => Track) => store.change<Track>("track", client, (o) => fn({ ...noTrack, ...o }));
 const setIn = (list: string[], key: string, on: boolean, most: number) => (on ? (list.includes(key) ? list : [...list, key].slice(-most)) : list.filter((k) => k !== key));
 
@@ -219,6 +305,7 @@ async function toCoach(a: Account, words: string) {
   if (await tooMany(`say:${a.id}`, 40)) throw new Say("That is a lot of messages. Please wait a few minutes.");
   const now = Date.now();
   await store.change<Thread>("thread", a.client, (o) => ({ ...(o ?? { client: a.client }), items: [...(o?.items ?? []), { at: now, from: "client" as const, text: words, via: "Website" }].slice(-2000), unread: true, seen: now }));
+  after(() => clientWrote(a.client, a.name));
 }
 export async function say(words: string): Promise<Reply> {
   return mine(async (a) => {

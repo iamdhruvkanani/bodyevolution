@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
 import { features } from "@/config/features";
-import { allClients } from "@/server/business";
 import { log } from "@/server/auth";
-import { accountByEmail, accountByGoogle, addGoogle, editAccount, getAccount, joinClients, makeAccount, openSession, prove, readInvite, takeInvite, type Account } from "@/server/clients";
+import { accountByEmail, accountByGoogle, addGoogle, getAccount, joinClients, joinKnown, makeAccount, onlyClient, openSession, prove, readInvite, shutOut, takeInvite, type Account } from "@/server/clients";
 import { backFromGoogle, googleOn, type GooglePerson } from "@/server/google";
 import { loadSiteNow } from "@/server/site";
 import { store } from "@/server/store";
@@ -39,11 +38,10 @@ export async function GET(request: NextRequest) {
       // Google cannot be certain about this address, so the password decides
       if (!person.sure) return sorry("password");
       // Whoever made this account never showed the address was theirs. Now its owner is here: only they may keep a way in.
-      if (!same.proven) await editAccount(same.id, (a) => ({ ...a, pass: "", google: "", gen: a.gen + 1 }));
-      const now = (await store.get<Account>("account", same.id))!;
+      const now = same.proven ? same : await shutOut(same);
       if (!(await addGoogle(now, person.sub))) return sorry("google");
       await prove(now, "google");
-      await joinKnown(now, person);
+      await joinKnown(now);
       return await enter((await store.get<Account>("account", now.id))!);
     }
     // New here. If the coach already has exactly one client with this address, it is them.
@@ -65,16 +63,6 @@ async function enter(a: Account, fresh = false) {
   await openSession(a);
   return to(fresh ? "/dashboard?new=1" : "/dashboard");
 }
-/** The coach's client with this address, when there is exactly one and nobody signs in to it yet */
-async function onlyClient(email: string, not = ""): Promise<Client | undefined> {
-  const all = (await allClients()).filter((c) => !c.sample && !c.unproven && c.id !== not && c.email === email);
-  return all.length === 1 && !all[0].account ? all[0] : undefined;
-}
-async function joinKnown(a: Account, person: GooglePerson) {
-  const c = await onlyClient(person.email, a.client), mine = await store.get<Client>("client", a.client);
-  if (c && mine?.selfMade && c.id !== a.client) await joinClients(a.client, c.id);
-}
-
 /** Came from a private link */
 async function join(person: GooglePerson, known: Account | undefined, invite: string) {
   const c = await readInvite(invite);

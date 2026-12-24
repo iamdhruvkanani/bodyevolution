@@ -1,17 +1,20 @@
 /** @jsxImportSource react */
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Dialog, inputCls, Panel, Pills, Select, smallBtn, Sure, Tag, Text, toast, Toggle, useAct } from "@/components/admin/kit";
 import { Download, Plus } from "@/components/ui/Icons";
 import { changeMyPassword } from "@/server/actions/auth";
 import { savePart } from "@/server/actions/content";
 import type { DatabaseCheck } from "@/server/connect";
-import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff } from "@/server/actions/settings";
+import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff, setMail, testMail } from "@/server/actions/settings";
 
 type Role = "owner" | "coach" | "editor";
 export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean };
 export type Person = { id: string; name: string; email: string; role: Role; active: boolean; me: boolean };
+type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; team: boolean };
+export type Mail = { on: boolean; from: string; me: string; switches: MailSwitches; clock: { on: boolean; last: string }; team: string[]; rows: { when: string; to: string; what: string; ok: boolean; problem?: string }[] };
 export type Props = {
   me: { name: string; email: string };
   owner: null | {
@@ -23,16 +26,18 @@ export type Props = {
     samples: boolean;
     legalDraft: boolean;
     google: boolean;
+    mail: Mail;
   };
 };
 
 export function Settings({ me, owner, start }: Props & { start: string }) {
-  const [tab, setTab] = useState<string>(!owner ? "me" : ["people", "data", "log", "me"].includes(start) ? start : "switches");
+  const [tab, setTab] = useState<string>(!owner ? "me" : ["people", "emails", "data", "log", "me"].includes(start) ? start : "switches");
   return (
     <>
-      {owner && <div className="mb-6"><Pills label="Settings" value={tab} onChange={setTab} options={[["switches", "Switches"], ["people", "People"], ["data", "Data and backup"], ["log", "Activity"], ["me", "My account"]]} /></div>}
+      {owner && <div className="mb-6"><Pills label="Settings" value={tab} onChange={setTab} options={[["switches", "Switches"], ["people", "People"], ["emails", "Emails"], ["data", "Data and backup"], ["log", "Activity"], ["me", "My account"]]} /></div>}
       {owner && tab === "switches" && <SwitchPanel start={owner.switches} legalDraft={owner.legalDraft} google={owner.google} />}
       {owner && tab === "people" && <People people={owner.people} roles={owner.roles} />}
+      {owner && tab === "emails" && <Emails m={owner.mail} />}
       {owner && tab === "data" && <Data storage={owner.storage} samples={owner.samples} />}
       {owner && tab === "log" && <Panel title="Activity"><ul className="-my-3 divide-y divide-line">{owner.log.map((l, i) => <li key={i} className="flex flex-wrap justify-between gap-x-6 py-3"><span><strong>{l.who}</strong> {l.what.charAt(0).toLowerCase() + l.what.slice(1)}</span><span className="text-sm text-muted">{l.when}</span></li>)}</ul></Panel>}
       {tab === "me" && <Mine me={me} />}
@@ -69,6 +74,46 @@ function SwitchPanel({ start, legalDraft, google }: { start: Switches; legalDraf
           <Toggle label="New Home page" hint="Off brings back the first Home page." on={v.homeVersion === "v2"} disabled={busy} onChange={(on) => put({ homeVersion: on ? "v2" : "v1" }, "Home page changed")} />
           <Toggle label="New header" hint="Off brings back the first header." on={v.headerVersion === "v2"} disabled={busy} onChange={(on) => put({ headerVersion: on ? "v2" : "v1" }, "Header changed")} />
         </div>
+      </Panel>
+    </div>
+  );
+}
+
+function Emails({ m }: { m: Mail }) {
+  const [v, setV] = useState(m.switches);
+  const [busy, run] = useAct();
+  const put = (x: Partial<MailSwitches>) => {
+    const next = { ...v, ...x };
+    setV(next);
+    run(async () => { const r = await setMail(next); if (!r.ok) setV(v); return r; });
+  };
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <Panel title="Your mailbox" right={<Tag tone={m.on ? "good" : "wait"}>{m.on ? "On" : "Not set up"}</Tag>}>
+        {m.on ? (
+          <>
+            <p className="text-muted">Emails go out from</p>
+            <p className="font-semibold [overflow-wrap:anywhere]">{m.from}</p>
+            <button type="button" disabled={busy} onClick={() => run(testMail)} className="btn-brick mt-5">{busy ? "Sending" : "Send me a test"}</button>
+            <p className="mt-3 text-sm text-muted">It goes to {m.me}.</p>
+          </>
+        ) : <p className="leading-relaxed text-muted">Add the address and password of your mailbox to your hosting settings and emails start by themselves. The steps are in docs/EMAIL.md.</p>}
+      </Panel>
+      <Panel title="Reminder clock" i={1} right={<Tag tone={m.clock.on ? "good" : "wait"}>{m.clock.on ? "On" : m.clock.last ? "Stopped" : "Not set up"}</Tag>}>
+        <p className="leading-relaxed text-muted">Something has to look every few minutes whether a reminder is due. Supabase does it for free. The steps are in docs/EMAIL.md.</p>
+        {m.clock.last && <p className="mt-3 text-sm font-semibold">Last looked: {m.clock.last}</p>}
+      </Panel>
+      <Panel title="What goes out" i={2}>
+        <div className="grid gap-6">
+          <Toggle label="Calls" hint="Form received, booked with the Meet link, changed, cancelled." on={v.calls} disabled={busy} onChange={(calls) => put({ calls })} />
+          <Toggle label="Reminders" hint="The day before and an hour before, to people who chose email." on={v.reminders} disabled={busy} onChange={(reminders) => put({ reminders })} />
+          <Toggle label="New messages" hint="Tells a client with an account that you wrote. At most one an hour." on={v.messages} disabled={busy} onChange={(messages) => put({ messages })} />
+          <Toggle label="Tell our team" hint={`New forms, accounts and messages, to ${m.team.join(", ") || "nobody yet"}.`} on={v.team} disabled={busy} onChange={(team) => put({ team })} />
+          <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Private links and new passwords always go out, because people ask for them. <Link href="/admin/website/emails" className="font-semibold text-accent-text underline underline-offset-4">Change the words</Link></p>
+        </div>
+      </Panel>
+      <Panel title="Last emails" i={3}>
+        {m.rows.length ? <ul className="-my-3 divide-y divide-line">{m.rows.map((r, i) => <li key={i} className="py-3"><p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><span className="font-semibold [overflow-wrap:anywhere]">{r.to}</span><Tag tone={r.ok ? "good" : "bad"}>{r.ok ? "Sent" : "Not sent"}</Tag></p><p className="text-sm text-muted">{r.what}, {r.when}</p>{r.problem && <p className="mt-1 text-sm font-semibold text-accent-text">{r.problem}</p>}</li>)}</ul> : <p className="text-muted">Nothing sent yet.</p>}
       </Panel>
     </div>
   );

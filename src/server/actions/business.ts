@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { bookingStates, clientStates, orderStates, payMethods, type Booking, type BookingState, type Client, type ClientState, type Order, type OrderItem, type OrderState, type Result, type Thread } from "@/admin/types";
 import { consultation } from "@/content/booking";
 import { isEmail, isMobile, mobileDigits } from "@/lib/booking";
@@ -8,8 +9,17 @@ import { act, moment, Oops, text } from "@/server/act";
 import { log, newId, type Me } from "@/server/auth";
 import { allBookings, allOrders, catalogue, clientFor, depositItem, emptyClient, freeSlot, holdSlot, makeOrder } from "@/server/business";
 import { removeAccount } from "@/server/clients";
+import { mailOn } from "@/server/mail";
+import { coachWrote, emailReminder, tellAboutCall } from "@/server/notify";
 import { store } from "@/server/store";
 
+/** Saves a line in the activity list and, when a call changed, emails the client. Gives back what to say on screen. */
+async function told(me: Me, what: string, id: string, said: string) {
+  await log(me.name, what);
+  const note = await tellAboutCall(id, said);
+  refresh();
+  return note ? { note } : undefined;
+}
 const done = (me: Me, what: string) => log(me.name, what).then(() => refresh());
 const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 async function editBooking(id: string, fn: (b: Booking) => Booking) {
@@ -31,7 +41,7 @@ function person(v: { name?: string; email?: string; mobile?: string }) {
 }
 
 /* ------------------------------------------------------------- bookings */
-export async function addBooking(v: { client?: string; name?: string; email?: string; mobile?: string; date: string; time: string; paid: boolean; method: string; notes?: string }): Promise<Result> {
+export async function addBooking(v: { client?: string; name?: string; email?: string; mobile?: string; date: string; time: string; paid: boolean; method: string; notes?: string; remind?: boolean }): Promise<Result> {
   return act("business", async (me) => {
     const slot = moment(v.date, v.time);
     const c = v.client ? await store.get<Client>("client", String(v.client)) : await clientFor(person(v));
@@ -40,7 +50,7 @@ export async function addBooking(v: { client?: string; name?: string; email?: st
     if (!(await holdSlot(slot, id))) throw new Oops("You already have a call at that time.");
     const deposit = consultation.deposit;
     const order = v.paid === true ? await makeOrder({ at: Date.now(), client: c.id, name: c.name, items: [depositItem(deposit)], total: deposit, method: payMethods.includes(v.method) ? v.method : "UPI", state: "paid", note: "" }) : null;
-    await store.put<Booking>("booking", id, { id, createdAt: Date.now(), client: c.id, name: c.name, email: c.email, mobile: c.mobile, slot, wish: "", state: order ? "confirmed" : "waiting", deposit, paid: !!order, order: order?.id ?? "", meet: "", remind: [], sent: [], answers: {}, notes: text(v.notes, 8000), from: "admin" });
+    await store.put<Booking>("booking", id, { id, createdAt: Date.now(), client: c.id, name: c.name, email: c.email, mobile: c.mobile, slot, wish: "", state: order ? "confirmed" : "waiting", deposit, paid: !!order, order: order?.id ?? "", meet: "", remind: v.remind === true && c.email ? ["email"] : [], sent: [], answers: {}, notes: text(v.notes, 8000), from: "admin" });
     await done(me, `Added a call with ${c.name}`);
     return { id };
   });
@@ -54,9 +64,10 @@ export async function setBookingState(id: string, state: BookingState): Promise<
     const off = state === "cancelled";
     if (now.state === "cancelled" && !off && now.slot && !(await holdSlot(now.slot, now.id))) throw new Oops("Someone else has that time now. Move this booking first.");
     if (off) await freeSlot(now.slot, now.id);
-    await editBooking(id, (b) => ({ ...b, state }));
+    // Cancelled: if it opens again later, the client gets the details afresh
+    await editBooking(id, (b) => ({ ...b, state, ...(b.state === "cancelled" && !off && { sent: [], mailed: { received: b.mailed?.received } }) }));
     if (state === "done") await store.change<Client>("client", now.client, (c) => (c && c.state === "lead" ? { ...c, state: "active" } : undefined));
-    await done(me, `Marked ${now.name}'s call as ${bookingStates[state].toLowerCase()}`);
+    return told(me, `Marked ${now.name}'s call as ${bookingStates[state].toLowerCase()}`, now.id, off ? "Call cancelled" : "Saved");
   });
 }
 
@@ -70,7 +81,7 @@ export async function moveBooking(id: string, date: string, time: string): Promi
     await freeSlot(old.slot, old.id);
     // The reminders carry the time, so they need to go out again
     await editBooking(id, (b) => ({ ...b, slot, sent: [], state: b.state === "missed" || b.state === "cancelled" ? (b.paid ? "confirmed" : "waiting") : b.state }));
-    await done(me, `Moved ${old.name}'s call`);
+    return told(me, `Moved ${old.name}'s call`, old.id, "Time changed");
   });
 }
 
@@ -78,8 +89,9 @@ export async function saveBooking(id: string, v: { meet?: string; notes?: string
   return act("business", async (me) => {
     const meet = v.meet === undefined ? undefined : text(v.meet, 300);
     if (meet && !/^https:\/\/[^\s]+$/.test(meet)) throw new Oops("Paste the full link, starting with https://");
-    const b = await editBooking(id, (o) => ({ ...o, ...(meet !== undefined && { meet }), ...(v.notes !== undefined && { notes: text(v.notes, 8000) }) }));
-    await done(me, `${meet !== undefined ? "Set the call link" : "Wrote notes"} for ${b.name}`);
+    const b = await editBooking(id, (o) => ({ ...o, ...(meet !== undefined && { meet, ...(meet !== o.meet && o.mailed?.booked && { sent: o.sent.filter((s) => s !== "booked") }) }), ...(v.notes !== undefined && { notes: text(v.notes, 8000) }) }));
+    if (meet === undefined) return done(me, `Wrote notes for ${b.name}`);
+    return told(me, `Set the call link for ${b.name}`, b.id, "Link saved");
   });
 }
 
@@ -94,13 +106,24 @@ export async function takeDeposit(id: string, method: string): Promise<Result> {
     if (!first) return;
     const order = await makeOrder({ at: Date.now(), client: b.client, name: b.name, items: [depositItem(b.deposit)], total: b.deposit, method: payMethods.includes(method) ? method : "UPI", state: "paid", note: "", ...(b.sample && { sample: true }) });
     await editBooking(id, (o) => ({ ...o, order: order.id }));
-    await done(me, `Marked ${b.name}'s deposit as paid`);
+    return told(me, `Marked ${b.name}'s deposit as paid`, b.id, "Deposit recorded");
   });
 }
 
 export async function reminderSent(id: string, reminder: string): Promise<Result> {
   return act("business", async () => {
     await editBooking(id, (b) => ({ ...b, sent: b.sent.includes(reminder) ? b.sent.filter((s) => s !== reminder) : [...b.sent, text(reminder, 40)] }));
+    refresh();
+  });
+}
+
+/** Sends one reminder by email now */
+export async function mailReminder(id: string, reminder: string): Promise<Result> {
+  return act("business", async () => {
+    if (!mailOn()) throw new Oops("Email is not set up yet.");
+    const r = await emailReminder(String(id), String(reminder));
+    if (!r) throw new Oops("This call needs a time, a Meet link and an email address first.");
+    if (!r.ok) throw new Oops(r.problem ?? "The email did not go.");
     refresh();
   });
 }
@@ -197,6 +220,7 @@ export async function writeMessage(client: string, message: string, from: "coach
     const c = await store.get<Client>("client", String(client));
     if (!c) throw new Oops("This client no longer exists.");
     await store.change<Thread>("thread", String(client), (o) => ({ ...(o ?? { client }), items: [...(o?.items ?? []), { at: Date.now(), from: from === "client" ? ("client" as const) : ("coach" as const), text: t, ...(from !== "client" && { by: me.name }), via: c.account ? "Website" : "WhatsApp" }].slice(-2000), unread: from === "client" }));
+    if (from !== "client") after(() => coachWrote(c));
     refresh();
   });
 }

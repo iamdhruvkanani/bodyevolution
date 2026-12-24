@@ -12,6 +12,12 @@ export async function siteDict(lang: Lang) {
   const { site } = await import("@/i18n/words");
   return toDict(site, lang);
 }
+/** Words for emails */
+export async function mailDict(lang: Lang) {
+  if (lang === "en") return null;
+  const { site, app } = await import("@/i18n/words");
+  return toDict([...site, ...app], lang);
+}
 /** Words for the client dashboard and sign-in */
 export async function appDict(lang: Lang) {
   if (lang === "en") return null;

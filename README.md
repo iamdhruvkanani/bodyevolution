@@ -55,6 +55,7 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | Blog articles | `src/content/blog.ts` |
 | Friend codes and amounts | `src/content/referral.ts` |
 | Dashboard messages (sample) | `src/content/messages.ts` |
+| Automatic emails | Words: `src/content/emails.ts`. Setting up the mailbox: [docs/EMAIL.md](docs/EMAIL.md) |
 | Hindi and Gujarati words | `src/i18n/words/` (guide: `docs/LANGUAGES.md`) |
 | Visitor statistics | `src/lib/track.ts` (guide: `docs/TRACKING.md`) |
 | Pictures shown when a link is shared | `src/app/share/[name]/route.tsx` |

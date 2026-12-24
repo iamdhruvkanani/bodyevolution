@@ -1,12 +1,15 @@
 "use server";
 
+import { after } from "next/server";
 import type { Booking, Client } from "@/admin/types";
 import { features } from "@/config/features";
 import { bookingConsents, consultation, steps } from "@/content/booking";
+import { isOtherLang } from "@/i18n/config";
 import { checkStep, cleanAnswers, mobileDigits, type Answers, type BookingResult } from "@/lib/booking";
 import { log, newId, tooMany, visitor } from "@/server/auth";
 import { getAccount } from "@/server/clients";
 import { answerText, clientFor, freeSlot, holdSlot } from "@/server/business";
+import { formArrived } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
 import { store } from "@/server/store";
 
@@ -15,7 +18,7 @@ import { store } from "@/server/store";
  * trusted: it is cut to the questions we ask, checked again and rate limited.
  * It only works while "Keep booking forms" is on (features.takeBookings).
  */
-export async function sendBooking(given: Answers, agreed: string[]): Promise<BookingResult> {
+export async function sendBooking(given: Answers, agreed: string[], reads = "en"): Promise<BookingResult> {
   const at = Date.now();
   await loadSiteNow();
   if (!features.takeBookings) return { status: "preview", at };
@@ -39,11 +42,14 @@ export async function sendBooking(given: Answers, agreed: string[]): Promise<Boo
   try {
     const who = { name: answerText(answers, "name").slice(0, 80), email: answerText(answers, "email").toLowerCase(), mobile: mobileDigits(answerText(answers, "mobile")) };
     const goal = steps.flatMap((s) => s.questions).find((q) => q.id === "goal")?.options?.find((o) => o.id === answerText(answers, "goal"))?.label ?? "";
-    const city = answerText(answers, "city").slice(0, 60), me = await getAccount();
+    const city = answerText(answers, "city").slice(0, 60), me = await getAccount(), lang = isOtherLang(String(reads)) ? (reads as "hi" | "gu") : ("en" as const);
     // Signed in: it is theirs, whatever email they typed. Their own gaps are filled in on the way.
     const own = me && (await store.change<Client>("client", me.client, (c) => (c?.account === me.id ? { ...c, mobile: c.mobile || who.mobile, city: c.city || city, goal: c.goal || goal } : undefined)));
     const client = own?.account === me?.id && own ? own : await clientFor({ ...who, city, goal });
-    await store.put<Booking>("booking", id, { id, createdAt: at, client: client.id, ...who, slot, wish: slot ? "" : answerText(answers, "other-time") || "Another time", state: "waiting", deposit: consultation.deposit, paid: false, order: "", meet: "", remind: [answers.remind ?? []].flat(), sent: [], answers, notes: "", from: "website", agreedAt: at });
+    await store.change<Client>("client", client.id, (c) => (c && c.lang !== lang ? { ...c, lang } : undefined));
+    const booking: Booking = { id, createdAt: at, client: client.id, ...who, slot, wish: slot ? "" : answerText(answers, "other-time") || "Another time", state: "waiting", deposit: consultation.deposit, paid: false, order: "", meet: "", remind: [answers.remind ?? []].flat(), sent: [], answers, notes: "", from: "website", agreedAt: at };
+    await store.put<Booking>("booking", id, booking);
+    after(() => formArrived(booking));
     await log("Website", "New booking form");
     return { status: "saved", at };
   } catch (e) {
