@@ -100,7 +100,7 @@ function Emails({ m }: { m: Mail }) {
         ) : <p className="leading-relaxed text-muted">Add the address and password of your mailbox to your hosting settings and emails start by themselves. The steps are in docs/EMAIL.md.</p>}
       </Panel>
       <Panel title="Reminder clock" i={1} right={<Tag tone={m.clock.on ? "good" : "wait"}>{m.clock.on ? "On" : m.clock.last ? "Stopped" : "Not set up"}</Tag>}>
-        <p className="leading-relaxed text-muted">Something has to look every few minutes whether a reminder is due. Supabase does it for free. The steps are in docs/EMAIL.md.</p>
+        <p className="leading-relaxed text-muted">Something has to look every few minutes whether a reminder is due. Supabase can do it. The steps are in docs/EMAIL.md.</p>
         {m.clock.last && <p className="mt-3 text-sm font-semibold">Last looked: {m.clock.last}</p>}
       </Panel>
       <Panel title="What goes out" i={2}>
