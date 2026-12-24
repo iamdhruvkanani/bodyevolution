@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // Private areas get added here as they are built.
-        disallow: ["/dashboard", "/admin", "/api", "/design", "/cart", "/checkout", "/login", "/signup", "/join", "/forgot", "/reset", "/confirm", "/tasks", "/auth"],
+        disallow: ["/dashboard", "/admin", "/api", "/design", "/cart", "/checkout", "/login", "/signup", "/join", "/forgot", "/reset", "/confirm", "/tasks", "/auth", "/count", "/my-news"],
       },
     ],
     sitemap: `${getSiteUrl()}/sitemap.xml`,

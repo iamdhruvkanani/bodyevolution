@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics/Analytics";
+import { Counter } from "@/components/analytics/Counter";
 import { ReferralNote } from "@/components/cart/ReferralNote";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -22,6 +23,7 @@ export async function SiteFrame({ children, lang = "en" }: { children: ReactNode
         <RevealRoot />
         <ReferralNote />
         <Analytics />
+        <Counter />
         <LangMemory />
       </div>
     </LangProvider>

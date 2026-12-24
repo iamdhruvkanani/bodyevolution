@@ -31,6 +31,9 @@ export type Booking = {
   from: "website" | "admin";
   /** When they ticked the agreements on the form */
   agreedAt?: number;
+  /** What brought them here, see figures.ts */
+  source?: string;
+  link?: string;
   sample?: boolean;
 };
 
@@ -53,6 +56,8 @@ export type Client = {
   sample?: boolean;
   /** The language they read in */
   lang?: Lang;
+  /** How they found you: worked out on the website, or picked by you */
+  source?: string;
   /** Their sign-in, once they have one (kind "account") */
   account?: string;
   /** They signed up by themselves */

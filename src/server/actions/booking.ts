@@ -12,6 +12,7 @@ import { answerText, clientFor, freeSlot, holdSlot } from "@/server/business";
 import { formArrived } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
 import { store } from "@/server/store";
+import { cameFrom } from "@/server/visits";
 
 /**
  * A consultation form sent from the website. Open to anyone, so nothing in it is
@@ -42,12 +43,12 @@ export async function sendBooking(given: Answers, agreed: string[], reads = "en"
   try {
     const who = { name: answerText(answers, "name").slice(0, 80), email: answerText(answers, "email").toLowerCase(), mobile: mobileDigits(answerText(answers, "mobile")) };
     const goal = steps.flatMap((s) => s.questions).find((q) => q.id === "goal")?.options?.find((o) => o.id === answerText(answers, "goal"))?.label ?? "";
-    const city = answerText(answers, "city").slice(0, 60), me = await getAccount(), lang = isOtherLang(String(reads)) ? (reads as "hi" | "gu") : ("en" as const);
+    const city = answerText(answers, "city").slice(0, 60), me = await getAccount(), from = await cameFrom(), lang = isOtherLang(String(reads)) ? (reads as "hi" | "gu") : ("en" as const);
     // Signed in: it is theirs, whatever email they typed. Their own gaps are filled in on the way.
     const own = me && (await store.change<Client>("client", me.client, (c) => (c?.account === me.id ? { ...c, mobile: c.mobile || who.mobile, city: c.city || city, goal: c.goal || goal } : undefined)));
     const client = own?.account === me?.id && own ? own : await clientFor({ ...who, city, goal });
-    await store.change<Client>("client", client.id, (c) => (c && c.lang !== lang ? { ...c, lang } : undefined));
-    const booking: Booking = { id, createdAt: at, client: client.id, ...who, slot, wish: slot ? "" : answerText(answers, "other-time") || "Another time", state: "waiting", deposit: consultation.deposit, paid: false, order: "", meet: "", remind: [answers.remind ?? []].flat(), sent: [], answers, notes: "", from: "website", agreedAt: at };
+    await store.change<Client>("client", client.id, (c) => (c && (c.lang !== lang || (!c.source && from.source)) ? { ...c, lang, source: c.source || from.source } : undefined));
+    const booking: Booking = { id, createdAt: at, client: client.id, ...who, slot, wish: slot ? "" : answerText(answers, "other-time") || "Another time", state: "waiting", deposit: consultation.deposit, paid: false, order: "", meet: "", remind: [answers.remind ?? []].flat(), sent: [], answers, notes: "", from: "website", agreedAt: at, ...from };
     await store.put<Booking>("booking", id, booking);
     after(() => formArrived(booking));
     await log("Website", "New booking form");

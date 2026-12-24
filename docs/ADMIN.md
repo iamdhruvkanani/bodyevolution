@@ -11,8 +11,8 @@ Open **`/admin`** on the website. It is in English, works on a phone and is hidd
 | Role | Sees |
 | --- | --- |
 | Owner | Everything |
-| Coach | Bookings, call times, clients, messages |
-| Editor | Website, verses, words, photos |
+| Coach | Bookings, call times, clients, messages, and Reports without money |
+| Editor | Website, verses, words, photos, and Reports about the website only |
 
 ## What is where
 
@@ -23,6 +23,7 @@ Open **`/admin`** on the website. It is in English, works on a phone and is hidd
 | Clients | Details, weight, plans you write for them, notes, their website account (invite, new password link, switch off), download or delete everything about one person |
 | Messages | One conversation per client. Someone with an account reads and answers in their dashboard. For anyone else, "Send" opens WhatsApp with the words filled in |
 | Orders | What people paid, refunds, a spreadsheet |
+| Reports | Visitors, pages, where people leave the booking form, calls, clients, money with a monthly goal, and links for your posts. Any dates, compared with the time before. As a spreadsheet, on paper or as a PDF |
 | Website | Every page's words, photos, prices, questions, articles, menus and Google titles |
 | Sanskrit verses | One verse for every section: change it, hide it, or make it softer or stronger |
 | Words | Any other text on the website, in English, Hindi and Gujarati, and what still needs a translation |
@@ -36,6 +37,14 @@ Saving puts a change on the website at once. Every edit screen has **Earlier ver
 **Booking forms:** Settings, "Keep booking forms" starts off. While it is off the public form is a preview and sends nothing. While it is on, forms arrive in Bookings and the time is held. No money is taken: ask for the deposit yourself and press "Mark as paid".
 
 **Client accounts:** Settings, "Anyone can sign up". Invites, matching new accounts to people you know, and Google sign-in: [SIGN-IN.md](SIGN-IN.md).
+
+**Reports:** counting starts by itself once the site is online. What is counted, and what is never kept: [TRACKING.md](TRACKING.md).
+
+- Use **Links** for everything you post. Make one link for your Instagram bio, one for each reel and one for WhatsApp, and Reports shows how many people each one brings and how many of them book.
+- "Found you through" is filled in by itself for people who book or sign up on the website. For everyone else, pick it on the client's page under Edit.
+- "Visitors" counts people per day. Someone who comes on Monday and on Friday counts twice.
+- Your own team is left out in every browser where someone opened `/admin`. Open it once on each phone you use.
+- The switch is under Settings, "Count visits".
 
 ## Host settings
 

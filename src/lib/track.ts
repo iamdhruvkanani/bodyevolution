@@ -1,9 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { countStep } from "@/lib/count";
 
 /**
- * VISITOR STATISTICS (Google Analytics 4). Off until NEXT_PUBLIC_GA_ID is set,
+ * VISITOR STATISTICS. track() goes to two places: our own count for the admin's Reports
+ * (count.ts), and Google Analytics 4. Google is off until NEXT_PUBLIC_GA_ID is set,
  * and then only for visitors who press Allow. Setup and how to read it: docs/TRACKING.md
  *
  * Rule: say WHAT step was reached, never what was typed. No names, health
@@ -29,7 +31,7 @@ export type Consent = "yes" | "no" | null;
 
 const listeners = new Set<() => void>();
 let memory: Consent = null; // for private mode
-const read = (): Consent => {
+export const consentNow = (): Consent => {
   try {
     const v = localStorage.getItem(KEY);
     return v === "yes" || v === "no" ? v : memory;
@@ -54,9 +56,9 @@ const subscribe = (cb: () => void) => {
   };
 };
 /** undefined on the server, so nothing flashes before the browser knows */
-export const useConsent = (): Consent | undefined => useSyncExternalStore<Consent | undefined>(subscribe, read, () => undefined);
+export const useConsent = (): Consent | undefined => useSyncExternalStore<Consent | undefined>(subscribe, consentNow, () => undefined);
 
-const on = () => GA_ID !== "" && typeof window !== "undefined" && read() === "yes";
+const on = () => GA_ID !== "" && typeof window !== "undefined" && consentNow() === "yes";
 /** The page address without anything after "?": a goal such as ?goal=pcos must not reach Google */
 const cleanUrl = (url: string) => {
   try {
@@ -97,5 +99,6 @@ export function trackPage() {
   send("event", "page_view", { page_location: cleanUrl(location.href) });
 }
 export function track<K extends keyof Events>(name: K, data?: Events[K]) {
+  countStep([name, ...Object.values((data ?? {}) as Record<string, string>)].join(":"));
   if (on() && started) send("event", name, data ?? {});
 }

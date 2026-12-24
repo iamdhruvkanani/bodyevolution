@@ -23,6 +23,8 @@ type Features = {
   takeBookings: boolean;
   /** People can make their own account. false = only clients you invite can. */
   signUp: boolean;
+  /** Count visits for the admin's Reports, without cookies or names (docs/TRACKING.md) */
+  countVisits: boolean;
 };
 
 export const features: Features = live("features", {
@@ -31,4 +33,5 @@ export const features: Features = live("features", {
   dietPlans: false,
   takeBookings: false,
   signUp: true,
+  countVisits: true,
 });

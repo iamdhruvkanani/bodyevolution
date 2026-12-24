@@ -15,15 +15,18 @@ import { connect, plainly, StorageError, type Sql } from "@/server/connect";
  * Kinds in PRIVATE hold personal and health details. They are encrypted before
  * they are stored, with DATA_KEY. See docs/ADMIN.md.
  */
-export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting" | "account" | "login" | "ticket" | "invite" | "track" | "mail";
+export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting" | "account" | "login" | "ticket" | "invite" | "track" | "mail" | "visit" | "salt" | "day";
 /** What a backup holds: everything but accounts, sign-ins and counters */
-export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "track", "media", "setting"];
+export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "track", "media", "setting", "day"];
 const PRIVATE = new Set<Kind>(["booking", "client", "order", "thread", "account", "track", "mail"]);
 
 type Json = unknown;
 interface Driver {
   get(kind: Kind, id: string): Promise<Json | undefined>;
   all(kind: Kind): Promise<Map<string, Json>>;
+  /** Only the ids from one up to another, in plain letter order */
+  range(kind: Kind, from: string, to: string): Promise<Map<string, Json>>;
+  removeRange(kind: Kind, from: string, to: string): Promise<void>;
   /** Saves; with `fresh` only if nothing is there yet. Says whether it saved. */
   put(kind: Kind, id: string, data: Json, fresh?: boolean): Promise<boolean>;
   /** Reads, changes and saves in one go, so two people cannot overwrite each other */
@@ -69,6 +72,12 @@ const files: Driver = {
     return own(all, id) ? all[id] : undefined;
   },
   all: async (kind) => new Map(Object.entries(await readKind(kind))),
+  range: async (kind, from, to) => new Map(Object.entries(await readKind(kind)).filter(([id]) => id >= from && id <= to)),
+  removeRange: (kind, from, to) =>
+    inTurn(async () => {
+      const all = await readKind(kind), keep = Object.entries(all).filter(([id]) => id < from || id > to);
+      if (keep.length !== Object.keys(all).length) await swapIn(fileOf(kind), JSON.stringify(Object.fromEntries(keep)));
+    }),
   put: (kind, id, data, fresh) =>
     inTurn(async () => {
       const all = await readKind(kind);
@@ -107,6 +116,15 @@ const database: Driver = {
     const sql = await connect();
     const rows = await sql`select id, data from public.be_records where kind = ${kind}`;
     return new Map(rows.map((r) => [r.id as string, r.data as Json]));
+  },
+  async range(kind, from, to) {
+    const sql = await connect();
+    const rows = await sql`select id, data from public.be_records where kind = ${kind} and id collate "C" >= ${from} and id collate "C" <= ${to}`;
+    return new Map(rows.map((r) => [r.id as string, r.data as Json]));
+  },
+  async removeRange(kind, from, to) {
+    const sql = await connect();
+    await sql`delete from public.be_records where kind = ${kind} and id collate "C" >= ${from} and id collate "C" <= ${to}`;
   },
   async put(kind, id, data, fresh) {
     const sql = await connect();
@@ -212,6 +230,11 @@ export const store = {
     const rows = await driver.all(kind);
     return Promise.all([...rows].map(async ([id, d]) => [id, (await unlock(kind, id, d)) as T] as [string, T]));
   },
+  async range<T>(kind: Kind, from: string, to: string): Promise<[string, T][]> {
+    const rows = await driver.range(kind, from, to);
+    return Promise.all([...rows].map(async ([id, d]) => [id, (await unlock(kind, id, d)) as T] as [string, T]));
+  },
+  removeRange: (kind: Kind, from: string, to: string) => driver.removeRange(kind, from, to),
   async put<T>(kind: Kind, id: string, data: T) {
     await driver.put(kind, id, await lock(kind, id, data));
   },

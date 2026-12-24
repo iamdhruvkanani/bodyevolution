@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { pickSources, sourceName } from "@/admin/figures";
 import { clientStates, type ClientState } from "@/admin/types";
 import { AddCall } from "@/components/admin/Bookings";
 import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, useAct } from "@/components/admin/kit";
@@ -13,8 +14,8 @@ import { SamePerson, SignIn } from "@/components/admin/Access";
 import { addNote, addWeight, deleteClient, removeNote, removeWeight, saveClient, savePlan, setFollowUp } from "@/server/actions/business";
 
 export type Card = { id: string; name: string; mobile: string; email: string; city: string; goal: string; state: ClientState; next: string; followUp: string; due: boolean; sample: boolean };
-type Basics = { name: string; email: string; mobile: string; city: string; goal: string; state: ClientState; followUp: string };
-const empty: Basics = { name: "", email: "", mobile: "", city: "", goal: "", state: "lead", followUp: "" };
+type Basics = { name: string; email: string; mobile: string; city: string; goal: string; state: ClientState; followUp: string; source: string };
+const empty: Basics = { name: "", email: "", mobile: "", city: "", goal: "", state: "lead", followUp: "", source: "" };
 
 function ClientForm({ start = empty, id = null, onDone }: { start?: Basics; id?: string | null; onDone: (id: string) => void }) {
   const [v, setV] = useState(start);
@@ -27,7 +28,8 @@ function ClientForm({ start = empty, id = null, onDone }: { start?: Basics; id?:
       <Text label="Email" type="email" value={v.email} onChange={set("email")} />
       <Text label="City" value={v.city} onChange={set("city")} />
       <Select label="Status" value={v.state} onChange={set("state")}>{Object.entries(clientStates).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
-      <Text label="Goal" value={v.goal} onChange={set("goal")} className="sm:col-span-2" />
+      <Text label="Goal" value={v.goal} onChange={set("goal")} />
+      <Select label="Found you through" value={v.source} onChange={set("source")}><option value="">Not known</option>{[...new Set([...pickSources, ...(start.source ? [start.source] : [])])].map((k) => <option key={k} value={k}>{sourceName(k)}</option>)}</Select>
       <button disabled={busy} className="btn-brick mt-2 !min-h-12 sm:col-span-2">{busy ? "Saving" : id ? "Save details" : "Add client"}</button>
     </form>
   );
@@ -100,7 +102,7 @@ export function ClientProfile({ c }: { c: Profile }) {
         <section className="dash-in rounded-2xl bg-[#071c37] p-5 text-white md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3"><p className="max-w-md font-display text-xl font-extrabold tracking-tight md:text-2xl">{c.goal || "No goal written yet"}</p><span className="rounded-[3px] bg-white/15 px-3 py-1.5 text-sm font-bold">{clientStates[c.state]}</span></div>
           <p className="mt-3 text-white/75 [overflow-wrap:anywhere]">{[c.mobile && `+91 ${c.mobile}`, c.email, c.city].filter(Boolean).join(", ")}</p>
-          <p className="mt-1 text-sm text-white/60">Since {c.since}</p>
+          <p className="mt-1 text-sm text-white/60">Since {c.since}{c.source && `, found you through ${sourceName(c.source)}`}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {c.mobile && <><a href={`https://wa.me/91${c.mobile}`} target="_blank" rel="noreferrer" className="btn-brick"><Whatsapp width={18} height={18} />WhatsApp</a><a href={`tel:+91${c.mobile}`} aria-label="Call" className="btn-brick btn-brick--ghost-light !px-3.5"><Phone width={17} height={17} /></a></>}
             <Link href={`/admin/messages?client=${c.id}`} className="btn-brick btn-brick--ghost-light"><Chat width={17} height={17} />Messages</Link>
@@ -151,7 +153,7 @@ export function ClientProfile({ c }: { c: Profile }) {
         </div>
       </div>
 
-      {open === "edit" && <Dialog title="Edit details" onClose={() => setOpen(null)}><ClientForm id={c.id} start={{ name: c.name, email: c.email, mobile: c.mobile, city: c.city, goal: c.goal, state: c.state, followUp: c.followUp }} onDone={() => setOpen(null)} /></Dialog>}
+      {open === "edit" && <Dialog title="Edit details" onClose={() => setOpen(null)}><ClientForm id={c.id} start={{ name: c.name, email: c.email, mobile: c.mobile, city: c.city, goal: c.goal, state: c.state, followUp: c.followUp, source: c.source }} onDone={() => setOpen(null)} /></Dialog>}
       {open === "call" && <AddCall client={c.id} clients={[]} onClose={() => setOpen(null)} />}
       {open === "plan" && <Dialog title={`${c.name}'s plan`} wide onClose={() => setOpen(null)}><div className="grid gap-5 md:grid-cols-2"><Area label="Food" rows={12} maxLength={12000} placeholder={"Breakfast: \nLunch: \nSnack: \nDinner: "} value={plan.food} onChange={(e) => setPlan({ ...plan, food: e.target.value })} /><Area label="Training" rows={12} maxLength={12000} placeholder={"Monday: \nTuesday: "} value={plan.training} onChange={(e) => setPlan({ ...plan, training: e.target.value })} /></div><button type="button" disabled={busy} onClick={() => run(() => savePlan(c.id, plan.food, plan.training), "Plan saved", () => setOpen(null))} className="btn-brick mt-5 !min-h-12">Save plan</button></Dialog>}
     </div>

@@ -7,6 +7,7 @@ import type { Lang } from "@/i18n/config";
 import { checkPassword, cleanEmail, forget, newId, NOBODY, sha, tooMany, visitor } from "@/server/auth";
 import { allBookings, allClients, allOrders, emptyClient } from "@/server/business";
 import { blind, store } from "@/server/store";
+import { cameFrom } from "@/server/visits";
 
 /**
  * CLIENT ACCOUNTS. Separate from the admin's staff accounts (auth.ts): another
@@ -151,7 +152,7 @@ export async function makeAccount(v: Start): Promise<Account | null> {
     } else {
       const mobile = v.mobile ?? "";
       const maybe = (await allClients()).find((c) => !c.sample && !c.account && ((c.email && c.email === email) || (mobile && c.mobile === mobile)));
-      const c = emptyClient({ name: v.name, email, mobile, account: id, selfMade: true, lang: v.lang, ...(!v.proven && { unproven: true }), ...(maybe && { maybe: maybe.id }) });
+      const c = emptyClient({ name: v.name, email, mobile, account: id, selfMade: true, lang: v.lang, source: (await cameFrom()).source, ...(!v.proven && { unproven: true }), ...(maybe && { maybe: maybe.id }) });
       await store.put("client", c.id, c);
       client = c.id;
     }
@@ -263,7 +264,7 @@ export async function joinClients(from: string, into: string) {
   const track = await store.get<Track>("track", from);
   if (track) await store.change<Track>("track", into, (o) => { const t = { ...noTrack, ...o }; return { done: both(t.done, track.done), meals: both(t.meals, track.meals), groceries: both(t.groceries, track.groceries), checkins: [...t.checkins, ...track.checkins.filter((c) => !t.checkins.some((x) => x.week === c.week))], started: { ...track.started, ...t.started } }; });
   await editClient(into, (c) => ({
-    ...c, email: c.email || (a.unproven ? "" : a.email), mobile: c.mobile || a.mobile, city: c.city || a.city, goal: c.goal || a.goal, lang: a.lang ?? c.lang, account: a.account ?? c.account, unproven: undefined, maybe: undefined,
+    ...c, email: c.email || (a.unproven ? "" : a.email), mobile: c.mobile || a.mobile, city: c.city || a.city, goal: c.goal || a.goal, source: c.source || a.source, lang: a.lang ?? c.lang, account: a.account ?? c.account, unproven: undefined, maybe: undefined,
     plan: c.plan.at ? c.plan : a.plan, notes: [...c.notes, ...a.notes].sort((x, y) => y.at - x.at),
     weights: [...c.weights, ...a.weights.filter((w) => !c.weights.some((x) => x.d === w.d))].sort((x, y) => x.d.localeCompare(y.d)),
   }));

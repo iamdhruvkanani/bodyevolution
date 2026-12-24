@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Toasts } from "@/components/admin/kit";
-import { Bag, Book, Calendar, Chat, Close, Globe, House, Menu, Picture, Sliders, Sparkle, User } from "@/components/ui/Icons";
+import { Bag, Book, Calendar, Chart, Chat, Close, Globe, House, Menu, Picture, Sliders, Sparkle, User } from "@/components/ui/Icons";
 import { logout } from "@/server/actions/auth";
 
 type Area = "business" | "money" | "site" | "settings";
@@ -17,6 +17,7 @@ const nav: { label: string; href: string; Icon: typeof House; area?: Area; group
   { label: "Clients", href: "/admin/clients", Icon: User, area: "business", group: 0 },
   { label: "Messages", href: "/admin/messages", Icon: Chat, area: "business", group: 0, badge: "messages" },
   { label: "Orders", href: "/admin/orders", Icon: Bag, area: "money", group: 0 },
+  { label: "Reports", href: "/admin/reports", Icon: Chart, group: 0 },
   { label: "Website", href: "/admin/website", Icon: Globe, area: "site", group: 1 },
   { label: "Sanskrit verses", href: "/admin/verses", Icon: Sparkle, area: "site", group: 1 },
   { label: "Words", href: "/admin/words", Icon: Book, area: "site", group: 1 },
@@ -31,6 +32,8 @@ export function AdminShell({ children, me, areas, counts }: { children: ReactNod
   const items = nav.filter((n) => !n.area || areas.includes(n.area));
   const active = (href: string) => (href === "/admin" ? path === href : path.startsWith(href));
   const tabs = items.slice(0, 4);
+  // Your own team is not counted as visitors (src/lib/count.ts)
+  useEffect(() => { try { localStorage.setItem("be-staff", "1"); } catch { /* private mode */ } }, []);
   useEffect(() => {
     if (!menu) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
@@ -70,16 +73,16 @@ export function AdminShell({ children, me, areas, counts }: { children: ReactNod
   );
 
   return (
-    <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:!block">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-[3px] focus:bg-background focus:px-4 focus:py-3 focus:font-bold">Skip to the page</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-[#071c37] px-5 py-6 text-white lg:flex">
+      <aside className="sticky top-0 hidden print:!hidden h-dvh flex-col overflow-y-auto bg-[#071c37] px-5 py-6 text-white lg:flex">
         <Link href="/admin" aria-label="Admin home" className="self-start px-2"><Logo className="h-7 w-auto" id="hl-adm" animate={false} onDark /></Link>
         <nav aria-label="Admin" className="mt-8 flex-1">{list}</nav>
         {foot}
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+        <header className="sticky top-0 z-40 print:hidden border-b border-line bg-surface/90 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
           <div className="mx-auto flex h-14 max-w-[80rem] items-center justify-between gap-4 px-5 md:px-8 lg:h-16 lg:justify-end lg:px-12">
             <Link href="/admin" aria-label="Admin home" className="lg:hidden"><Logo className="h-6 w-auto" id="hl-adm-m" animate={false} /></Link>
             <ThemeToggle />
@@ -88,7 +91,7 @@ export function AdminShell({ children, me, areas, counts }: { children: ReactNod
         <main id="admin-main" tabIndex={-1} className="mx-auto max-w-[80rem] px-5 pb-32 pt-6 outline-none md:px-8 md:pt-8 lg:px-12 lg:pb-20 lg:pt-2">{children}</main>
       </div>
 
-      <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {tabs.map(({ label, href, Icon, badge }) => {
             const on = active(href);

@@ -1,8 +1,25 @@
 # Visitor statistics
 
-Uses Google Analytics 4. It is off until you add an ID.
+There are two, and they do not need each other:
 
-## Turning it on
+1. **Our own count**, for Reports in the admin. On from the start.
+2. **Google Analytics 4**, off until you add an ID.
+
+## Our own count
+
+Code: `src/lib/count.ts` (browser), `src/app/count/route.ts` and `src/server/visits.ts` (server), `src/admin/figures.ts` (adding up).
+
+**Kept:** pages opened and for how long, the steps in the table below, phone, tablet or computer, language, a rough city (only on Vercel, which works it out), and where someone came from: another website, a friend's link, or the `utm_source` and `utm_campaign` in a link made under Reports, Links.
+
+**Never kept:** names, internet addresses, the browser's name, anything after `?` in an address, anything typed. Nothing is saved in the visitor's browser.
+
+**How two pages become one visitor:** the server mixes the internet address and browser name with a secret that is new every day, and keeps only the result. After midnight (India) the day is added up to totals, and the visits and the secret are deleted. So nobody can be followed from one day to the next, not even by us.
+
+**Left out:** robots, your own team (any browser that opened `/admin`), browsers that send "do not track" or Global Privacy Control, and anyone who turns it off on the privacy page.
+
+**A client's or booking's "found you through"** is the one thing that is linked to a person. It is copied when they send the form or make an account, and the privacy page says so.
+
+## Turning on Google Analytics
 
 1. Create a property at analytics.google.com and copy the ID that starts with `G-`.
 2. Set `NEXT_PUBLIC_GA_ID=G-XXXXXXX` where the website is hosted, then deploy again.
@@ -25,4 +42,4 @@ To see where people leave the form: in Google Analytics open Explore, choose Fun
 ## Rules
 
 - Never pass anything a visitor typed or chose about their health to `track()`. Say which step, not what they answered.
-- The dashboard and login are not tracked.
+- The client dashboard, the login page and the admin are not tracked.

@@ -23,6 +23,7 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | `headerVersion` | `"v2"` | Set to `"v1"` to bring back the first header (`src/components/HeaderV1.tsx`). |
 | `dietPlans` | `false` | Set to `true` to sell ready-made diet plans again: menus, footer, cart, copy and the `/diet-plans` pages all return. |
 | `takeBookings` | `false` | Set to `true` to keep booking forms: they arrive in the admin and hold the time picked. |
+| `countVisits` | `true` | Counts visits for Reports in the admin, without cookies. See [docs/TRACKING.md](docs/TRACKING.md). |
 
 ## What to edit
 

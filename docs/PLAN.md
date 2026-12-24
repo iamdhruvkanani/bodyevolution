@@ -54,7 +54,7 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 - Policies: Privacy, Terms, Refund, Medical Disclaimer
 - Abandoned-cart reminders, WhatsApp notifications, Instagram feed and WhatsApp button
 - Analytics, ad tracking (optional), Search Console, Google Business Profile, SEO and structured data
-- Admin: business dashboard, clients, bookings, website content, staff roles (**built**, see [ADMIN.md](ADMIN.md)); reports
+- Admin: business dashboard, clients, bookings, website content, staff roles (**built**, see [ADMIN.md](ADMIN.md)); reports (**built**)
 
 ### Phase 5: Launch
 - Security and privacy review, backups, performance pass, accessibility pass

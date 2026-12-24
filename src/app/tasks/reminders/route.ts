@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sendDueReminders } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
+import { tidy } from "@/server/visits";
 
 export const maxDuration = 60;
 const print = (s: string) => createHash("sha256").update(s).digest();
@@ -15,6 +16,7 @@ async function run(request: Request) {
   if (key.length < 16 || !timingSafeEqual(print(given), print(`Bearer ${key}`))) return new Response("Not found", { status: 404 });
   try {
     await loadSiteNow();
+    await tidy(); // yesterday's visits become totals, even on a quiet day
     return Response.json(await sendDueReminders(), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("Reminders failed:", e instanceof Error ? e.message : e);

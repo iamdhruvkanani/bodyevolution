@@ -11,7 +11,7 @@ import type { DatabaseCheck } from "@/server/connect";
 import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff, setMail, testMail } from "@/server/actions/settings";
 
 type Role = "owner" | "coach" | "editor";
-export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean };
+export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean; countVisits: boolean };
 export type Person = { id: string; name: string; email: string; role: Role; active: boolean; me: boolean };
 type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; team: boolean };
 export type Mail = { on: boolean; from: string; me: string; switches: MailSwitches; clock: { on: boolean; last: string }; team: string[]; rows: { when: string; to: string; what: string; ok: boolean; problem?: string }[] };
@@ -74,6 +74,9 @@ function SwitchPanel({ start, legalDraft, google }: { start: Switches; legalDraf
           <Toggle label="New Home page" hint="Off brings back the first Home page." on={v.homeVersion === "v2"} disabled={busy} onChange={(on) => put({ homeVersion: on ? "v2" : "v1" }, "Home page changed")} />
           <Toggle label="New header" hint="Off brings back the first header." on={v.headerVersion === "v2"} disabled={busy} onChange={(on) => put({ headerVersion: on ? "v2" : "v1" }, "Header changed")} />
         </div>
+      </Panel>
+      <Panel title="Statistics" i={3}>
+        <Toggle label="Count visits" hint="For Reports. Without cookies or names. Your own team is not counted." on={v.countVisits} disabled={busy} onChange={(on) => put({ countVisits: on }, on ? "Visits are counted now" : "Visits are not counted")} />
       </Panel>
     </div>
   );

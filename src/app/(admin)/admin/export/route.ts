@@ -2,16 +2,10 @@ import type { Client, Thread } from "@/admin/types";
 import { indiaDate } from "@/lib/slots";
 import { log } from "@/server/auth";
 import { allBookings, allClients, allOrders } from "@/server/business";
+import { csv } from "@/server/csv";
 import { door, fileReply } from "@/server/door";
 import type { Account, Track } from "@/server/clients";
 import { store } from "@/server/store";
-
-/** A value that starts with = + - @ would run as a formula in Excel, so it gets a quote in front */
-const cell = (v: string | number) => {
-  const s = typeof v === "number" ? String(v) : /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-const csv = (rows: (string | number)[][]) => `\ufeff${rows.map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams, what = q.get("what");

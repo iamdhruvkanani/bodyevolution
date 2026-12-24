@@ -1,5 +1,8 @@
 import "server-only";
 import type { Booking, Order, OrderItem, Thread } from "@/admin/types";
+import { emptyDay, FORM, SENT, type Day, type PageSum } from "@/admin/figures";
+import { addDays } from "@/admin/range";
+import { steps } from "@/content/booking";
 import { indiaDate } from "@/lib/slots";
 import { newId } from "@/server/auth";
 import { allBookings, allClients, allOrders, allThreads, catalogue, depositItem, emptyClient, freeSlot, holdSlot, makeOrder } from "@/server/business";
@@ -21,7 +24,7 @@ export async function addSamples() {
   const at = (days: number, time: string) => new Date(`${indiaDate(now + days * DAY)}T${time}:00+05:30`).toISOString();
   const cs = people.map((p, i) =>
     emptyClient({
-      name: p.name, email: `${p.name.split(" ")[0].toLowerCase()}@example.com`, mobile: p.mobile, city: p.city, goal: p.goal, state: p.state, sample: true, createdAt: now - (60 - i * 9) * DAY,
+      name: p.name, email: `${p.name.split(" ")[0].toLowerCase()}@example.com`, mobile: p.mobile, city: p.city, goal: p.goal, state: p.state, sample: true, source: ["instagram", "instagram", "google", "friend", "whatsapp"][i], createdAt: now - (60 - i * 9) * DAY,
       followUp: i === 1 ? indiaDate(now) : i === 4 ? indiaDate(now - 2 * DAY) : "",
       weights: p.state === "active" ? Array.from({ length: 7 }, (_, w) => ({ d: indiaDate(now - (6 - w) * 7 * DAY), kg: Math.round((p.kg + (i === 0 ? -0.6 : 0.4) * w + (w % 2 ? 0.2 : -0.1)) * 10) / 10 })) : [],
       notes: i === 0 ? [{ at: now - 6 * DAY, by: "Sample", text: "Sleeps late on weekdays. Moved dinner to 8 pm." }] : [],
@@ -51,12 +54,42 @@ export async function addSamples() {
     if (!(await holdSlot(slot, id))) continue;
     const order = paid ? await buy(c, deposit, Math.min(days - 2, -1), "UPI") : null;
     const goal = ["fat-loss", "muscle-gain", "pcos", "strength", "health"][who];
-    await store.put<Booking>("booking", id, { id, createdAt: now - (3 + who) * DAY, client: c.id, name: c.name, email: c.email, mobile: c.mobile, slot, wish: "", state, deposit: 500, paid, order: order?.id ?? "", meet, remind: ["whatsapp"], sent: paid ? ["booked"] : [], answers: { name: c.name, email: c.email, mobile: c.mobile, goal, slot }, notes: "", from: "website", sample: true });
+    await store.put<Booking>("booking", id, { id, createdAt: now - (3 + who) * DAY, client: c.id, name: c.name, email: c.email, mobile: c.mobile, slot, wish: "", state, deposit: 500, paid, order: order?.id ?? "", meet, remind: ["whatsapp"], sent: paid ? ["booked"] : [], answers: { name: c.name, email: c.email, mobile: c.mobile, goal, slot }, notes: "", from: "website", source: c.source, sample: true });
   }
   await store.put<Thread>("thread", cs[0].id, { client: cs[0].id, unread: true, sample: true, items: [{ at: now - 2 * DAY, from: "coach", text: "How did the first week feel?", by: "Sample", via: "WhatsApp" }, { at: now - DAY, from: "client", text: "Good! Can I swap paneer for tofu?", via: "WhatsApp" }] });
+  await addSampleVisits(indiaDate(now));
+}
+
+/** 120 days of invented visits, only as totals. The numbers are the same every time. */
+async function addSampleVisits(today: string) {
+  let seed = 7;
+  const dice = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), about = (n: number) => Math.round(n * (0.8 + dice() * 0.4));
+  const pages: [string, number, number][] = [["/", 0.72, 48], ["/workout-programs", 0.3, 55], ["/membership", 0.22, 62], ["/transformations", 0.2, 40], ["/free-tools", 0.26, 95], ["/about", 0.14, 35], ["/blog", 0.1, 30], [FORM, 0.13, 170], ["/contact", 0.06, 28]];
+  const share = (n: number, parts: Record<string, number>) => Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, about(n * p)]).filter(([, x]) => x));
+  for (let i = 0; i < 120; i++) {
+    const d = addDays(today, -i), week = new Date(d).getUTCDay(), n = Math.max(6, about((62 - i * 0.28) * (week === 0 || week === 6 ? 1.3 : 1))), day: Day = { ...emptyDay(d), sample: true, people: n, one: about(n * 0.38) };
+    // About as many as the sample bookings
+    const sent = dice() < 0.22 ? 1 : 0, reel = dice() < 0.6;
+    for (const [path, p, s] of pages) {
+      const u = path === FORM ? Math.max(sent, about(n * p)) : Math.min(n, about(n * p)), v = about(u * 1.25);
+      day.pages[path] = { v, u, s: v * about(s), t: v, i: about(u * (path === "/" ? 0.8 : 0.25)), o: about(u * 0.35), f: path === FORM || dice() < p + 0.2 ? sent : 0 } satisfies PageSum;
+      day.views += v;
+    }
+    day.hours = [1, 0, 0, 0, 0, 2, 4, 6, 5, 4, 4, 4, 5, 5, 4, 4, 5, 6, 7, 9, 11, 10, 6, 3].map((w) => Math.round((n * w) / 110));
+    day.from = Object.fromEntries(Object.entries({ instagram: 0.44, google: 0.2, whatsapp: 0.12, direct: 0.16, friend: 0.05, youtube: 0.03 }).map(([k, p], x) => [k, [about(n * p), sent && x === (reel ? 0 : 2) ? 1 : 0]]));
+    day.links = { "instagram / bio": [about(n * 0.28), reel ? sent : 0] };
+    day.lang = share(n, { en: 0.68, hi: 0.14, gu: 0.18 });
+    day.dev = share(n, { phone: 0.82, computer: 0.15, tablet: 0.03 });
+    day.city = share(n, { Ahmedabad: 0.38, Surat: 0.17, Mumbai: 0.12, Vadodara: 0.1, Pune: 0.06 });
+    const open = day.pages[FORM].u, keep = [0.6, 0.5, 0.34, 0.26, 0.2, 0.14, 0.1, 0.08];
+    steps.forEach((s, k) => (day.did[`booking_step:${s.id}`] = Math.max(sent, Math.round(open * (keep[k] ?? 0.08)))));
+    Object.assign(day.did, { [SENT]: sent }, share(n, { "tool_result:macros": 0.12, "tool_result:bmi": 0.09, "tool_result:calories": 0.06, "tool_result:protein": 0.04, "tool_saved:macros:whatsapp": 0.03, "contact:whatsapp": 0.03, "contact:form-site": 0.02, "add_to_cart:program:home-starter": 0.04, begin_checkout: 0.02, checkout_pay: 0.01 }));
+    await store.put<Day>("day", `s:${d}`, day);
+  }
 }
 
 export async function removeSamples() {
+  await store.removeRange("day", "s:", "s;");
   for (const b of (await allBookings()).filter((x) => x.sample)) {
     await freeSlot(b.slot, b.id);
     await store.remove("booking", b.id);

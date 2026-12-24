@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { after } from "next/server";
 import { bookingStates, clientStates, orderStates, payMethods, type Booking, type BookingState, type Client, type ClientState, type Order, type OrderItem, type OrderState, type Result, type Thread } from "@/admin/types";
+import { slug } from "@/admin/figures";
 import { consultation } from "@/content/booking";
 import { isEmail, isMobile, mobileDigits } from "@/lib/booking";
 import { act, moment, Oops, text } from "@/server/act";
@@ -139,9 +140,9 @@ export async function deleteBooking(id: string): Promise<Result> {
 }
 
 /* -------------------------------------------------------------- clients */
-export async function saveClient(id: string | null, v: { name?: string; email?: string; mobile?: string; city?: string; goal?: string; state?: string; followUp?: string }): Promise<Result> {
+export async function saveClient(id: string | null, v: { name?: string; email?: string; mobile?: string; city?: string; goal?: string; state?: string; followUp?: string; source?: string }): Promise<Result> {
   return act("business", async (me) => {
-    const next = { ...person(v), city: text(v.city, 60), goal: text(v.goal, 120), state: (Object.hasOwn(clientStates, String(v.state)) ? v.state : "lead") as ClientState, followUp: day(v.followUp) };
+    const next = { source: slug(v.source) || undefined, ...person(v), city: text(v.city, 60), goal: text(v.goal, 120), state: (Object.hasOwn(clientStates, String(v.state)) ? v.state : "lead") as ClientState, followUp: day(v.followUp) };
     if (id) {
       await editClient(id, (c) => ({ ...c, ...next }));
       // Their name and number on open bookings follow

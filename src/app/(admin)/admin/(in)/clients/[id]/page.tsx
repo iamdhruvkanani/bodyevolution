@@ -27,7 +27,7 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
     <>
       <Head title={c.name} back={["/admin/clients", "Clients"]} />
       <ClientProfile key={c.id} c={{
-        id: c.id, name: c.name, email: c.email, mobile: c.mobile, city: c.city, goal: c.goal, state: c.state, followUp: c.followUp, since: date(c.createdAt), today, due: c.followUp && c.followUp <= today ? "Due" : "",
+        id: c.id, name: c.name, email: c.email, mobile: c.mobile, city: c.city, goal: c.goal, state: c.state, followUp: c.followUp, source: c.source ?? "", since: date(c.createdAt), today, due: c.followUp && c.followUp <= today ? "Due" : "",
         plan: { food: c.plan.food, training: c.plan.training, at: c.plan.at ? date(c.plan.at) : "" },
         notes: c.notes.map((n) => ({ ...n, when: when(n.at, now) })), weights: c.weights,
         calls: bookings.filter((b) => b.client === c.id).reverse().map((b) => ({ id: b.id, when: when(b.slot, now), state: bookingStates[b.state], tone: tone(b.state) })),
