@@ -9,6 +9,8 @@ export type MyState = {
   weights: { d: string; kg: number }[];
   checkins: { week: string; rating: number; note: string }[];
 };
+/** What this person may write a review about, and what they wrote */
+export type MyReviews = { /** How their name can be shown; "" = not at all */ names: string[]; city: string; things: { about: string; what: string; mine: { stars: number; text: string; who: string; city: string; state: "new" | "shown" | "hidden"; reply: string } | null }[] };
 export type Tick = "done" | "meals" | "groceries";
 export type Mine = {
   /** True for the invented client anyone can look around with */
@@ -31,6 +33,7 @@ export type Mine = {
   thread: Talk[];
   unread: number;
   state: MyState;
+  reviews: MyReviews;
   login: { password: boolean; google: boolean; canGoogle: boolean; /** Their address still needs confirming, and we can email them */ confirm: boolean };
 };
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;

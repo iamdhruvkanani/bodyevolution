@@ -16,6 +16,8 @@ export const places: Place[] = [
   { title: "Call times", about: "Bookings", href: "/admin/hours", area: "business", words: "hours availability holiday days off" },
   { title: "Clients", about: "Page", href: "/admin/clients", area: "business", words: "people customers" },
   { title: "Messages", about: "Page", href: "/admin/messages", area: "business", words: "chat whatsapp" },
+  { title: "Reviews", about: "Page", href: "/admin/reviews", area: "business", words: "stars rating testimonials feedback" },
+  { title: "Add a review", about: "Reviews", href: "/admin/reviews?new=1", area: "business", words: "new testimonial whatsapp" },
   { title: "Orders", about: "Page", href: "/admin/orders", area: "money", words: "payments sales" },
   { title: "Reports", about: "Page", href: "/admin/reports", words: "analytics statistics numbers" },
   { title: "Visitors", about: "Reports", href: "/admin/reports?tab=visitors", words: "traffic analytics city device" },

@@ -130,6 +130,7 @@ export const screens: Screen[] = [
           },
           heading("how", "How it works"),
           heading("results", "Results"),
+          { type: "group", name: "reviews", label: "Reviews", fields: [t("title", "Heading", { required: true })] },
           { type: "group", name: "programs", label: "Programs", fields: [t("title", "Heading", { required: true }), t("intro", "Line under it", { long: true }), { type: "picks", name: "show", label: "Programs shown here", options: [], min: 1, max: 3, hint: "Pick up to three." }] },
           heading("membership", "Membership"),
           heading("tools", "Free tools"),
@@ -273,9 +274,9 @@ export const screens: Screen[] = [
     parts: [{ key: "emails", title: "Emails", help: "{name}, {coach}, {day}, {time}, {deposit} and {valid} are filled in for each person. Switch them on and off, and send yourself a test, under Settings, Emails.", list: { type: "list", title: "when", locked: ["received", "booked", "changed", "cancelled", "day", "hour", "message", "invite", "password", "confirm", "changed-password"], fields: [t("when", "When it goes out", { required: true, max: 80 }), t("subject", "Subject and heading", { required: true, max: 90 }), t("text", "Text", { long: true, max: 1200, hint: "Empty means it uses the words under Reminder messages." }), t("button", "Button", { max: 40, hint: "Empty means there is no button." })] } }],
   },
   {
-    id: "reviews", title: "Reviews", about: "Shown on the old Home page and on diet plans", group: "old", path: "/design/home-v1",
+    id: "reviews", title: "Old sample reviews", about: "Only on the first Home page. Real ones are under Reviews in the menu", group: "old", path: "/design/home-v1",
     parts: [
-      { key: "reviews", title: "Reviews", help: "The ones marked Sample are invented and never show on diet plans. Replace them with real reviews from people who agreed.", list: { type: "list", title: "name", add: "Add a review", make: { rating: 5 }, fields: [t("name", "Name", { required: true, plain: true, half: true }), t("city", "City", { plain: true, half: true }), n("rating", "Stars", 1, 5, { half: true }), t("date", "When", { half: true, placeholder: "Jan 2027" }), t("product", "What they bought", { hint: "Use the plan's exact name to show it on that plan." }), t("text", "Review", { long: true, required: true }), { type: "toggle", name: "sample", label: "This is a sample" }] } },
+      { key: "reviews", title: "Reviews", help: "Invented, for the first Home page only. Real reviews from your clients are under Reviews in the menu, and never mix with these.", list: { type: "list", title: "name", add: "Add a review", make: { rating: 5 }, fields: [t("name", "Name", { required: true, plain: true, half: true }), t("city", "City", { plain: true, half: true }), n("rating", "Stars", 1, 5, { half: true }), t("date", "When", { half: true, placeholder: "Jan 2027" }), t("product", "What they bought"), t("text", "Review", { long: true, required: true }), { type: "toggle", name: "sample", label: "This is a sample" }] } },
       { key: "manualStats", title: "Clients guided", fields: [{ type: "group", name: "clients", label: "The number on the old Home page", fields: [t("label", "Label", { required: true, half: true }), n("value", "Number", 0, 10000000, { half: true }), t("suffix", "After it", { half: true, max: 3, plain: true }), { type: "toggle", name: "sample", label: "This is a sample figure" }] }] },
     ],
   },

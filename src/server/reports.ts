@@ -37,7 +37,7 @@ const pct = (a: number, b: number) => (b ? a / b : 0);
 /* ------------------------------------------------------------- the website */
 /** Every address the website has, with a name people know it by */
 export function pageNames() {
-  const m = new Map<string, string>([["/", "Home"], [FORM, "Consultation form"], ["/cart", "Cart"], ["/checkout", "Checkout"], ["/diet-plans", "Diet plans"], ["/blog", "Blog"], ["/contact", "Contact"]]);
+  const m = new Map<string, string>([["/", "Home"], [FORM, "Consultation form"], ["/cart", "Cart"], ["/checkout", "Checkout"], ["/diet-plans", "Diet plans"], ["/blog", "Blog"], ["/contact", "Contact"], ["/reviews", "Reviews"]]);
   for (const x of [...liveNavItems, ...legalRoutes]) if (!m.has(x.href)) m.set(x.href, x.label);
   for (const p of programs) m.set(`/workout-programs/${p.id}`, p.name);
   for (const p of plans) m.set(`/diet-plans/${p.id}`, p.name);

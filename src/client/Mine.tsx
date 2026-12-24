@@ -116,7 +116,7 @@ function Sample({ children }: { children: ReactNode }) {
       written: null, call: null,
       orders: [...orders].sort((a, b) => a.daysAgo - b.daysAgo).map((o) => ({ id: o.id, at: addDays(d, -o.daysAgo).getTime(), items: o.items, total: o.amount, state: "Paid" })),
       thread, unread: now && !demo.read && !demo.messages.length ? sampleThread.length - 1 - sampleThread.map((x) => x.from).lastIndexOf("me") : 0,
-      state: demo, login: { password: false, google: false, canGoogle: false, confirm: false },
+      state: demo, reviews: { names: [], city: "", things: [] }, login: { password: false, google: false, canGoogle: false, confirm: false },
       toggle: (kind, key) => (kind === "done" ? toggleDone : kind === "meals" ? toggleMeal : toggleGrocery)(key),
       logWeight: (kg) => did(() => addWeight(kg)),
       checkIn: (w, r, n) => did(() => addCheckin(w, r, n)),

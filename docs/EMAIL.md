@@ -8,6 +8,7 @@ The website sends its own emails from your mailbox. Until the mailbox is added, 
 | Your call is booked, with the Meet link and a calendar file | The deposit is marked as paid **and** the Meet link is saved |
 | Your call has changed, or is cancelled | You move it, change the link or cancel it |
 | Reminders | The day before and an hour before, to people who chose email |
+| Would you write a review | Once, three days after a call, and once, four weeks after they buy a program or membership. Between 10 am and 8 pm |
 | New message | You write to a client who has an account. At most one an hour |
 | Confirm your email, new password, private invite | They sign up, forget a password, or you press **Email it** |
 | Your password was changed | A client's password is changed, so they notice if it was not them |

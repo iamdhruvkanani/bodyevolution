@@ -29,6 +29,8 @@ export const home = live("home", {
   },
   how: { title: "First we talk. Then you get a plan.", intro: "Every client starts with a consultation, so nothing you follow is off the shelf." },
   results: { title: "Before and after.", intro: "Real clients, real change. Drag each photo to compare." },
+  /** The reviews themselves: the admin, under Reviews. Hidden until there are three. */
+  reviews: { title: "What clients say." },
   programs: {
     title: "Ready to train today?",
     intro: "Follow-along video programs, arranged by week and day. Start any time, with or without a consultation.",

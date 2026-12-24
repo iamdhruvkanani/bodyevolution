@@ -6,7 +6,7 @@ import { store } from "@/server/store";
 
 export const SITE_TAG = "site";
 /** Only needed on the server, so not sent to every visitor */
-const serverOnly = (key: string) => key === "posts" || key === "emails" || key === "seo" || key.startsWith("legal.");
+const serverOnly = (key: string) => key === "posts" || key === "emails" || key === "seo" || key === "clientReviews" || key.startsWith("legal.");
 
 type Saved = { at: number; data: Record<string, unknown> };
 

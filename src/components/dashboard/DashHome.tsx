@@ -172,6 +172,7 @@ export function DashHome() {
   const change = weights.length > 1 ? weights[weights.length - 1].kg - weights[0].kg : 0;
   const checkedIn = demo.checkins.some((c) => c.week === weekKey(now));
   const mealsDone = plan ? plan.sampleDay.filter((m) => demo.meals.includes(mealKey(plan.id, date, m.time))).length : 0;
+  const toReview = me.reviews.things.length > 0 && me.reviews.things.every((x) => !x.mine);
   const coached = me.active || !!lead || !!me.written || !!plan;
 
   return (
@@ -236,6 +237,13 @@ export function DashHome() {
             <p className="mt-2">{checkedIn ? t("{coach} will reply here.", { coach: t(firstName(coach)) }) : "Two minutes. Tell your coach how you felt."}</p>
             <span className="mt-auto pt-6"><Link href="/dashboard/progress#checkin" className="btn-brick btn-brick--light !min-h-12">{checkedIn ? "See your check-in" : "Do your check-in"} <ArrowRight width={16} height={16} /></Link></span>
           </section>
+          )}
+          {toReview && (
+          <Card i={5}>
+            <CardTitle>How was it?</CardTitle>
+            <p className="mt-2 text-muted">Your honest words help people who are still deciding.</p>
+            <Link href="/dashboard/review" className="text-link mt-4">Write a review <ArrowRight width={16} height={16} /></Link>
+          </Card>
           )}
         </div>
       </div>

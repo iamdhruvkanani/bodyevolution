@@ -1,6 +1,7 @@
 import { PricingCards } from "@/components/home/membership/PricingCards";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { Benefits, H2, ValueCompare } from "@/components/membership-page/MembershipSections";
+import { AboutReviews } from "@/components/reviews/AboutReviews";
 import { Accordion } from "@/components/ui/Accordion";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
@@ -33,6 +34,7 @@ export default function MembershipPage() {
 
       <Section className="py-16 md:py-28"><Benefits /></Section>
       <Section className="bg-surface py-16 md:py-28"><ValueCompare /></Section>
+      <div className="container-page"><AboutReviews about="membership" className="pt-16 md:pt-28" /></div>
 
       <Section className="pt-16 md:pt-28" containerClassName="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <H2 text="Good to know." />

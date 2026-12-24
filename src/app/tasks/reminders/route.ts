@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sendDueReminders } from "@/server/notify";
+import { askForReviews } from "@/server/reviews";
 import { loadSiteNow } from "@/server/site";
 import { tidy } from "@/server/visits";
 
@@ -17,7 +18,8 @@ async function run(request: Request) {
   try {
     await loadSiteNow();
     await tidy(); // yesterday's visits become totals, even on a quiet day
-    return Response.json(await sendDueReminders(), { headers: { "Cache-Control": "no-store" } });
+    const sent = await sendDueReminders();
+    return Response.json({ ...sent, asked: await askForReviews() }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("Reminders failed:", e instanceof Error ? e.message : e);
     return Response.json({ error: "Reminders failed" }, { status: 500 });

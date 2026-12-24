@@ -7,7 +7,7 @@
  */
 import { live } from "@/lib/live";
 
-export type EmailId = "received" | "booked" | "changed" | "cancelled" | "day" | "hour" | "message" | "invite" | "password" | "confirm" | "changed-password";
+export type EmailId = "received" | "booked" | "changed" | "cancelled" | "day" | "hour" | "message" | "invite" | "password" | "confirm" | "changed-password" | "review-call" | "review-later";
 export type EmailWords = { id: EmailId; when: string; subject: string; text: string; button: string };
 
 export const emails: EmailWords[] = live("emails", [
@@ -22,4 +22,6 @@ export const emails: EmailWords[] = live("emails", [
   { id: "password", when: "Someone forgot their password", subject: "Set a new password", text: "Hi {name}, use this button to set a new password. It works once, for {valid}. If you did not ask for this, ignore this email. Your password stays the same.", button: "Set a new password" },
   { id: "confirm", when: "Someone signs up", subject: "Confirm your email address", text: "Hi {name}, welcome to Body Evolution. Please confirm that this email address is yours. If you did not make an account, ignore this email.", button: "Confirm my email" },
   { id: "changed-password", when: "A client's password was changed", subject: "Your password was changed", text: "Hi {name}, the password of your Body Evolution account was just changed. If this was you, there is nothing to do. If it was not, set a new password now.", button: "Set a new password" },
+  { id: "review-call", when: "Three days after a call", subject: "How was your call?", text: "Hi {name}, thank you for talking to {coach}. Would you write a few words about your call? It takes a minute, and it helps people who are still deciding. Good or bad, please be honest. We ask about this only once.", button: "Write a review" },
+  { id: "review-later", when: "Four weeks after someone buys a program or membership", subject: "How is it going?", text: "Hi {name}, you have had a few weeks with your program. Would you tell others how it is going? Good or bad, please be honest. We ask about this only once.", button: "Write a review" },
 ], { every: "id" });

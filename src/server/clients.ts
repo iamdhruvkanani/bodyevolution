@@ -2,7 +2,7 @@ import "server-only";
 import { timingSafeEqual, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import type { Booking, Client, Order, Task, Thread } from "@/admin/types";
+import type { Booking, Client, Order, Review, Task, Thread } from "@/admin/types";
 import type { Lang } from "@/i18n/config";
 import { checkPassword, cleanEmail, forget, newId, NOBODY, sha, tooMany, visitor } from "@/server/auth";
 import { allBookings, allClients, allOrders, emptyClient } from "@/server/business";
@@ -217,6 +217,13 @@ export async function readLink(what: "pass" | "mail", token: unknown): Promise<A
   const a = await store.get<Account>("account", t.client.slice(what.length + 1));
   return a && !a.off ? a : null;
 }
+/** For writing a review without signing in. Works until it runs out, so they can change their mind. One link by hand and one by email, so a new one of either kind does not end the other. */
+export const reviewLink = (client: string, by: string, mail = false) => makeLink(`${mail ? "reviewmail" : "review"}-${client}`, by, 60 * 86_400_000);
+export async function readReviewLink(token: unknown): Promise<Client | null> {
+  const t = split(token), id = t && /^review(?:mail)?-(.+)$/.exec(t.client)?.[1];
+  if (!t || !id || !good(await store.get<Invite>("invite", t.client), t.hash)) return null;
+  return (await store.get<Client>("client", id)) ?? null;
+}
 function split(token: unknown) {
   const m = typeof token === "string" ? /^([\w-]{4,80})\.([\w-]{32})$/.exec(token) : null;
   return m ? { client: m[1], hash: sha(m[2]) } : null;
@@ -260,6 +267,7 @@ export async function joinClients(from: string, into: string) {
   for (const x of (await allBookings()).filter((x) => x.client === from)) await store.change<Booking>("booking", x.id, (o) => (o ? { ...o, client: into } : undefined));
   for (const x of (await allOrders()).filter((x) => x.client === from)) await store.change<Order>("order", x.id, (o) => (o ? { ...o, client: into, name: b.name } : undefined));
   for (const x of (await store.all<Task>("task")).filter((x) => x.client === from)) await store.change<Task>("task", x.id, (o) => (o ? { ...o, client: into } : undefined));
+  for (const x of (await store.all<Review>("review")).filter((x) => x.client === from)) await store.change<Review>("review", x.id, (o) => (o ? { ...o, client: into } : undefined));
   const talk = await store.get<Thread>("thread", from);
   if (talk) await store.change<Thread>("thread", into, (o) => ({ ...talk, ...o, client: into, items: [...(o?.items ?? []), ...talk.items].sort((x, y) => x.at - y.at), unread: !!o?.unread || talk.unread }));
   const track = await store.get<Track>("track", from);
@@ -271,6 +279,7 @@ export async function joinClients(from: string, into: string) {
   }));
   if (a.account) await editAccount(a.account, (x) => ({ ...x, client: into }));
   for (const k of ["thread", "track", "invite", "client"] as const) await store.remove(k, from);
+  for (const k of ["review", "reviewmail"]) await store.remove("invite", `${k}-${from}`);
   return true;
 }
 /** Signed in, with details to show. Decides whether /login and /signup go straight to the dashboard. */

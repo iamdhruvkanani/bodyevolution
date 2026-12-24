@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { PageHero } from "@/components/ui/PageHero";
+import { ArrowRight } from "@/components/ui/Icons";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { Section } from "@/components/ui/Section";
+import { reviewsOn } from "@/content/client-reviews";
 import { clientResults, resultsNote } from "@/content/client-results";
+import Link from "@/i18n/Link";
 import { alternatesFor } from "@/i18n/config";
 import { pageMeta } from "@/server/page-meta";
 
@@ -28,6 +31,7 @@ export default function TransformationsPage() {
           {shown.map((r, i) => <li key={r.id} data-reveal="up" style={{ ["--i" as string]: i % 3 } as CSSProperties} className={real.length > 0 ? "" : ["", "hidden sm:block", "hidden lg:block"][i]}><ResultCard result={r} /></li>)}
         </ul>
         <p className="mt-8 text-sm text-muted">{resultsNote}</p>
+        {reviewsOn() && <Link href="/reviews" className="text-link mt-6">Read the reviews <ArrowRight width={16} height={16} /></Link>}
       </Section>
       <ConsultCta verse="results.cta" title="Start your own." />
     </>

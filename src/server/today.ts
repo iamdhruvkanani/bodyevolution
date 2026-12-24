@@ -6,6 +6,7 @@ import { addDays, fullDay } from "@/admin/range";
 import { indiaDate, slotEnd } from "@/lib/slots";
 import { accessOf, allBookings, allClients, allOrders, allThreads } from "@/server/business";
 import type { Account, Track } from "@/server/clients";
+import { allReviews } from "@/server/reviews";
 import { store } from "@/server/store";
 
 /** Everything on Today that waits for someone, with what it takes to finish it on the spot */
@@ -15,6 +16,7 @@ export type Job = { key: string; who: string; what: string; href: string; sample
   | { do: "reply"; id: string; words: string; /** They read it on the website, so an answer can go from here */ here: boolean }
   | { do: "follow"; id: string }
   | { do: "pay"; id: string }
+  | { do: "review"; id: string; stars: number; words: string }
   | { do: "open"; label: string }
 );
 /** "today, 7:00 pm", in the middle of a sentence */
@@ -23,13 +25,14 @@ const isOpen = (b: Booking) => !!b.slot && (b.state === "confirmed" || b.state =
 
 export async function jobs(money: boolean): Promise<Job[]> {
   const now = Date.now(), today = indiaDate(now);
-  const [bookings, clients, threads, orders] = await Promise.all([allBookings(), allClients(), allThreads(), money ? allOrders() : ([] as Order[])]);
+  const [bookings, clients, threads, orders, reviews] = await Promise.all([allBookings(), allClients(), allThreads(), money ? allOrders() : ([] as Order[]), allReviews()]);
   const who = new Map<string, Client>(clients.map((c) => [c.id, c])), call = (b: Booking) => ({ id: b.id, href: `/admin/bookings/${b.id}`, who: b.name, sample: b.sample });
   return [
     ...bookings.filter((b) => isOpen(b) && b.state === "confirmed" && slotEnd(b.slot) < now).map((b): Job => ({ ...call(b), key: `h${b.id}`, do: "happened", what: `Did the call happen? ${when(b.slot, now)}` })),
     ...threads.filter((t) => t.unread && who.has(t.client)).map((t): Job => ({ key: `r${t.client}`, id: t.client, do: "reply", href: `/admin/messages?client=${t.client}`, who: who.get(t.client)!.name, what: `Wrote ${dayName(t.items.at(-1)?.at ?? now, now).toLowerCase().replace(/^(\w{3}), /, "on $1, ")}`, words: t.items.findLast((m) => m.from === "client")?.text.slice(0, 400) ?? "", here: !!who.get(t.client)!.account, sample: t.sample })),
     ...bookings.filter((b) => isOpen(b) && b.state === "confirmed" && !b.meet && Date.parse(b.slot) > now && Date.parse(b.slot) < now + 3 * DAY).map((b): Job => ({ ...call(b), key: `l${b.id}`, do: "link", what: `Needs a call link for ${mid(b.slot, now)}` })),
     ...bookings.filter((b) => b.state === "waiting").map((b): Job => (b.slot ? { ...call(b), key: `d${b.id}`, do: "deposit", amount: b.deposit, what: `Has not paid the ${rupee(b.deposit)} deposit. Call: ${mid(b.slot, now)}` } : { ...call(b), key: `w${b.id}`, do: "open", label: "Set a time", what: `Asked for another time${b.wish ? `: ${b.wish.slice(0, 120)}` : ""}` })),
+    ...reviews.filter((r) => r.state === "new").map((r): Job => ({ key: `v${r.id}`, id: r.id, do: "review", href: "/admin/reviews", who: who.get(r.client)?.name ?? (r.who || "A client"), what: `Wrote a review: ${r.stars} of 5 stars`, stars: r.stars, words: r.text, sample: r.sample })),
     ...clients.filter((c) => c.maybe && who.has(c.maybe)).map((c): Job => ({ key: `m${c.id}`, do: "open", label: "Check", href: `/admin/clients/${c.id}`, who: c.name, what: "Signed up. Is this someone you already have?" })),
     ...clients.filter((c) => c.selfMade && !c.maybe && c.createdAt > now - 3 * DAY && !threads.some((t) => t.client === c.id)).map((c): Job => ({ key: `n${c.id}`, do: "open", label: "Say hello", href: `/admin/messages?client=${c.id}`, who: c.name, what: "Made a new account" })),
     ...clients.filter((c) => c.followUp && c.followUp <= today).map((c): Job => ({ key: `f${c.id}`, id: c.id, do: "follow", href: `/admin/clients/${c.id}`, who: c.name, what: c.followUp === today ? "Follow up today" : `Follow up was due ${date(c.followUp)}`, sample: c.sample })),

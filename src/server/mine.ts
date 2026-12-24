@@ -10,6 +10,7 @@ import { accessOf, allBookings, allOrders } from "@/server/business";
 import { noTrack, type Account, type Track } from "@/server/clients";
 import { googleOn } from "@/server/google";
 import { mailOn } from "@/server/mail";
+import { myReviews } from "@/server/reviews";
 import { store } from "@/server/store";
 
 /** What this account may open. Used both to draw the pages and to check what they send. */
@@ -32,7 +33,7 @@ export async function mineOf(a: Account): Promise<Mine | null> {
   const now = Date.now();
   const c = await store.get<Client>("client", a.client);
   if (!c || c.account !== a.id) return null;
-  const [own, bookings, talk, saved] = await Promise.all([opens(c.id, now), allBookings(), store.get<Thread>("thread", c.id), store.get<Track>("track", c.id)]);
+  const [own, bookings, talk, saved, reviews] = await Promise.all([opens(c.id, now), allBookings(), store.get<Thread>("thread", c.id), store.get<Track>("track", c.id), myReviews(c)]);
   const t = { ...noTrack, ...saved };
   const call = bookings.find((b) => b.client === c.id && b.slot && slotEnd(b.slot) > now && (b.state === "confirmed" || b.state === "waiting"));
   const items = talk?.items ?? [];
@@ -49,6 +50,7 @@ export async function mineOf(a: Account): Promise<Mine | null> {
     thread: items.map((x) => ({ from: x.from === "client" ? "me" as const : "coach" as const, at: x.at, text: x.text, own: true })),
     unread: unreadIn(talk),
     state: { done: t.done, meals: t.meals, groceries: t.groceries, weights: c.weights, checkins: t.checkins },
+    reviews,
     login: { password: !!a.pass, google: !!a.google, canGoogle: googleOn(), confirm: !a.proven && mailOn() },
   };
 }

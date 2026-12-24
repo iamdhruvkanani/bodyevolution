@@ -8,15 +8,16 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Find } from "@/components/admin/Find";
 import { Toasts } from "@/components/admin/kit";
-import { Bag, Book, Calendar, Chart, Chat, Close, Globe, House, Menu, Picture, Sliders, Sparkle, User } from "@/components/ui/Icons";
+import { Bag, Book, Calendar, Chart, Chat, Close, Globe, House, Menu, Picture, Sliders, Sparkle, Star, User } from "@/components/ui/Icons";
 import { logout } from "@/server/actions/auth";
 
 type Area = "business" | "money" | "site" | "settings";
-const nav: { label: string; href: string; Icon: typeof House; area?: Area; group: number; badge?: "bookings" | "messages" }[] = [
+const nav: { label: string; href: string; Icon: typeof House; area?: Area; group: number; badge?: "bookings" | "messages" | "reviews" }[] = [
   { label: "Today", href: "/admin", Icon: House, group: 0 },
   { label: "Bookings", href: "/admin/bookings", Icon: Calendar, area: "business", group: 0, badge: "bookings" },
   { label: "Clients", href: "/admin/clients", Icon: User, area: "business", group: 0 },
   { label: "Messages", href: "/admin/messages", Icon: Chat, area: "business", group: 0, badge: "messages" },
+  { label: "Reviews", href: "/admin/reviews", Icon: Star, area: "business", group: 0, badge: "reviews" },
   { label: "Orders", href: "/admin/orders", Icon: Bag, area: "money", group: 0 },
   { label: "Reports", href: "/admin/reports", Icon: Chart, group: 0 },
   { label: "Website", href: "/admin/website", Icon: Globe, area: "site", group: 1 },
@@ -26,7 +27,7 @@ const nav: { label: string; href: string; Icon: typeof House; area?: Area; group
   { label: "Settings", href: "/admin/settings", Icon: Sliders, group: 2 },
 ];
 
-export function AdminShell({ children, me, areas, counts }: { children: ReactNode; me: { name: string; role: string }; areas: Area[]; counts: { bookings: number; messages: number } }) {
+export function AdminShell({ children, me, areas, counts }: { children: ReactNode; me: { name: string; role: string }; areas: Area[]; counts: { bookings: number; messages: number; reviews: number } }) {
   const path = usePathname();
   const [open, setOpen] = useState<string | null>(null); // the phone menu, tied to the page it was opened on
   const menu = open === path;

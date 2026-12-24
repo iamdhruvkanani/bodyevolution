@@ -5,6 +5,7 @@ import { HowV2 } from "@/components/home-v2/HowV2";
 import { MembershipV2 } from "@/components/home-v2/MembershipV2";
 import { ProgramsV2 } from "@/components/home-v2/ProgramsV2";
 import { ResultsV2 } from "@/components/home-v2/ResultsV2";
+import { ReviewsV2 } from "@/components/home-v2/ReviewsV2";
 import { StickyBar } from "@/components/home-v2/StickyBar";
 import { ToolsV2 } from "@/components/home-v2/ToolsV2";
 import { RiseText } from "@/components/motion/RiseText";
@@ -20,6 +21,7 @@ export function HomeV2() {
       <StickyBar />
       <HowV2 />
       <ResultsV2 />
+      <ReviewsV2 />
       <CoachV2 />
       <ProgramsV2 />
       <MembershipV2 />

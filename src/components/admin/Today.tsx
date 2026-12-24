@@ -10,6 +10,7 @@ import { dayName, time, when } from "@/admin/when";
 import { Dialog, inputCls, Panel, Select, smallBtn, Sure, Tag, Text, textBtn, Toggle, useAct } from "@/components/admin/kit";
 import { ArrowRight, Calendar, Check, ChevronDown, Play, Plus, Sliders } from "@/components/ui/Icons";
 import { markRead, saveBooking, setBookingState, setFollowUp, setOrderState, takeDeposit, writeMessage } from "@/server/actions/business";
+import { showReview } from "@/server/actions/admin-reviews";
 import { dropTask, finishTask, saveTask, setToday } from "@/server/actions/today";
 import type { Job } from "@/server/today";
 
@@ -91,7 +92,7 @@ function JobRow({ j }: { j: Job }) {
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-bold"><Link href={j.href} className="[overflow-wrap:anywhere] hover:underline">{j.who}</Link>{j.sample && <span className="ml-2 align-middle"><Tag>Sample</Tag></span>}</p>
           <p className="text-sm text-muted [overflow-wrap:anywhere]">{j.what}</p>
-          {j.do === "reply" && j.words && <p className="mt-2 line-clamp-3 border-l-2 border-accent pl-3 [overflow-wrap:anywhere]">{j.words}</p>}
+          {(j.do === "reply" || j.do === "review") && j.words && <p className="mt-2 line-clamp-3 border-l-2 border-accent pl-3 [overflow-wrap:anywhere]">{j.words}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {j.do === "happened" && <>{go(<><Check width={15} height={15} />It happened</>, () => run(() => setBookingState(j.id, "done"), "Marked as done"), true)}{go("They missed it", () => run(() => setBookingState(j.id, "missed"), "Marked as missed"))}</>}
@@ -100,6 +101,7 @@ function JobRow({ j }: { j: Job }) {
           {j.do === "pay" && go("Mark as paid", () => run(() => setOrderState(j.id, "paid"), "Marked as paid"), true)}
           {j.do === "reply" && <>{j.here ? !open && go("Reply", () => setOpen(true), true) : <Link href={j.href} className={`${smallBtn} !border-accent !text-accent-text hover:!bg-accent hover:!text-white`}>Reply</Link>}{go("Answered", () => run(() => markRead(j.id, true), "Marked as answered"))}</>}
           {j.do === "follow" && <>{go("Done", () => run(() => setFollowUp(j.id, ""), "Followed up"), true)}{go("In a week", () => run(() => setFollowUp(j.id, later()), "Moved by a week"))}</>}
+          {j.do === "review" && <>{go(<><Check width={15} height={15} />Show it</>, () => run(() => showReview(j.id)), true)}<Link href={j.href} className={smallBtn}>Read it all</Link></>}
           {j.do === "open" && <Link href={j.href} className={smallBtn}>{j.label}<ArrowRight width={15} height={15} /></Link>}
         </div>
       </div>

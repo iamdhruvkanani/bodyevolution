@@ -3,6 +3,7 @@ import { updateTag } from "next/cache";
 import * as F from "@/admin/fields";
 import { isLines, partOf, screens, type Part } from "@/admin/screens";
 import { versePlaces, type PlacedVerse } from "@/content/verses";
+import type { ClientReview } from "@/content/client-reviews";
 import { programs } from "@/content/programs";
 import { hasWords, translate } from "@/i18n/translate";
 import { siteDict } from "@/i18n/dict";
@@ -18,6 +19,7 @@ import "@/content/blog";
 import "@/content/booking";
 import "@/content/checkout";
 import "@/content/client-results";
+import "@/content/client-reviews";
 import "@/content/coach";
 import "@/content/faq";
 import "@/content/home";
@@ -131,7 +133,7 @@ const own: Record<string, (v: Obj) => { value: unknown; problems: F.Problems }> 
     const daysOff = [...new Set((Array.isArray(v.daysOff) ? v.daysOff : []).filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(0, 200);
     return { value: { confirmed: v.confirmed === true, callMinutes: num("callMinutes", 10, 180, "Length of a call"), gapMinutes: num("gapMinutes", 0, 120, "Break after a call"), noticeHours: num("noticeHours", 0, 336, "Notice"), daysAhead: num("daysAhead", 1, 90, "How far ahead"), weekly, daysOff }, problems };
   },
-  features: (v) => ({ value: { homeVersion: v.homeVersion === "v1" ? "v1" : "v2", headerVersion: v.headerVersion === "v1" ? "v1" : "v2", dietPlans: v.dietPlans === true, takeBookings: v.takeBookings === true, signUp: v.signUp !== false, countVisits: v.countVisits !== false }, problems: [] }),
+  features: (v) => ({ value: { homeVersion: v.homeVersion === "v1" ? "v1" : "v2", headerVersion: v.headerVersion === "v1" ? "v1" : "v2", dietPlans: v.dietPlans === true, takeBookings: v.takeBookings === true, signUp: v.signUp !== false, countVisits: v.countVisits !== false, showReviews: v.showReviews !== false }, problems: [] }),
   menus: (v) => ({ value: { hidden: (Array.isArray(v.hidden) ? v.hidden : []).filter((h) => typeof h === "string" && /^\/[a-z-]+$/.test(h) && h !== "/book-consultation").slice(0, 20) }, problems: [] }),
   seo(v) {
     const out: Obj = {};
@@ -184,6 +186,13 @@ async function writeContent(key: string, value: unknown, who: string) {
   else await store.put("content", key, value);
   const old = (await versionsOf(key)).slice(KEEP);
   for (const v of old) await store.remove("history", v.id);
+  await publish();
+}
+
+/** The reviews people may see. Made from the review records, so there is nothing to undo here. */
+export async function publishReviews(list: ClientReview[]) {
+  if (JSON.stringify((await store.get("content", "clientReviews")) ?? []) === JSON.stringify(list)) return;
+  await store.put("content", "clientReviews", list);
   await publish();
 }
 

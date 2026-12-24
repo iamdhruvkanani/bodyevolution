@@ -12,6 +12,7 @@ import { allBookings, allOrders, catalogue, clientFor, depositItem, emptyClient,
 import { removeAccount } from "@/server/clients";
 import { mailOn } from "@/server/mail";
 import { coachWrote, emailReminder, tellAboutCall } from "@/server/notify";
+import { dropReviewsOf } from "@/server/reviews";
 import { store } from "@/server/store";
 
 /** Saves a line in the activity list and, when a call changed, emails the client. Gives back what to say on screen. */
@@ -209,6 +210,7 @@ export async function deleteClient(id: string): Promise<Result> {
     if (c?.account) await removeAccount(c.account);
     for (const t of (await store.all<Task>("task")).filter((x) => x.client === id)) await store.remove("task", t.id);
     for (const k of ["thread", "track", "invite"] as const) await store.remove(k, String(id));
+    await dropReviewsOf(String(id));
     await store.remove("client", String(id));
     await done(me, "Deleted a client and their details");
   });

@@ -8,7 +8,7 @@ import { firstName } from "@/client/types";
 import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowRight, Card, Chart, Chat, ChevronDown, Gift, House, Leaf, LogOut, Play, User } from "@/components/ui/Icons";
+import { ArrowRight, Card, Chart, Chat, ChevronDown, Gift, House, Leaf, LogOut, Play, Star, User } from "@/components/ui/Icons";
 import { resetDemo } from "@/lib/demo-store";
 import { signOut } from "@/server/actions/account";
 
@@ -22,6 +22,7 @@ const nav = [
 /** In the desktop sidebar below the rest; on phones, in the menu behind your name */
 const more: { label: string; href: string; Icon: typeof Card; sample?: boolean; real?: boolean }[] = [
   { label: "Billing", href: "/dashboard/billing", Icon: Card },
+  { label: "Your review", href: "/dashboard/review", Icon: Star, real: true },
   { label: "Refer a friend", href: "/dashboard/refer", Icon: Gift, sample: true },
   { label: "Account", href: "/dashboard/account", Icon: User, real: true },
 ];

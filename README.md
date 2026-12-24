@@ -43,7 +43,8 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | Original Home page: client stories (samples) | `src/content/transformations.ts` |
 | Original Home page: how it works | `src/content/how-it-works.ts` |
 | Stats band (client count) | `src/content/stats.ts` |
-| Reviews (and the average / bars, worked out from them) | `src/content/reviews.ts` |
+| Reviews by real clients | the admin, under Reviews |
+| The sample reviews on the first Home page | `src/content/reviews.ts` |
 | Membership FAQ, and the original Home page FAQ | `src/content/faq.ts` |
 | Free tools (words) / calculator maths | `src/content/tools.ts` / `src/lib/calculators.ts` |
 | Original Home page: final call to action | `src/content/final-cta.ts` |

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Booking, Order, OrderItem, Task, Thread } from "@/admin/types";
+import type { Booking, Order, OrderItem, Review, Task, Thread } from "@/admin/types";
 import { emptyDay, FORM, SENT, type Day, type PageSum } from "@/admin/figures";
 import { addDays } from "@/admin/range";
 import { steps } from "@/content/booking";
@@ -59,6 +59,9 @@ export async function addSamples() {
   await store.put<Thread>("thread", cs[0].id, { client: cs[0].id, unread: true, sample: true, items: [{ at: now - 2 * DAY, from: "coach", text: "How did the first week feel?", by: "Sample", via: "WhatsApp" }, { at: now - DAY, from: "client", text: "Good! Can I swap paneer for tofu?", via: "WhatsApp" }] });
   const task = (text: string, due: number | null, client = "", repeat: Task["repeat"] = "") => { const id = newId(), d = due === null ? "" : indiaDate(now + due * DAY); return store.put<Task>("task", id, { id, at: now, text, due: d, repeat, start: d, client, who: "", by: "", done: 0, sample: true }); };
   await Promise.all([task("Send the new shopping list", 0, cs[0].id), task("Ask about the knee before the next call", -1, cs[1].id), task("Post a reel about protein", 1, "", "week"), task("Take photos for the results page", null)]);
+  // Marked as samples, so they never reach the website (src/server/reviews.ts)
+  const review = (c: (typeof cs)[number], days: number, stars: number, about: string, what: string, state: Review["state"], text: string, reply = "") => { const id = newId(); return store.put<Review>("review", id, { id, at: now - days * DAY, client: c.id, who: c.name.split(" ")[0], city: c.city, stars, text, about, what, state, reply, from: "client", agreedAt: now - days * DAY, sample: true }); };
+  await Promise.all([review(cs[0], 1, 5, "call", "Consultation", "new", "The call was friendly and clear. I finally know what to eat on work days."), review(cs[1], 6, 4, `program:${item("program", 1).ref}`, item("program", 1).name, "shown", "Good plan and easy to follow. The first week was hard for me.", "Thank you. The first week is the hardest one.")]);
   await addSampleVisits(indiaDate(now));
 }
 
@@ -98,6 +101,7 @@ export async function removeSamples() {
   }
   for (const o of (await allOrders()).filter((x) => x.sample)) await store.remove("order", o.id);
   for (const t of (await store.all<Task>("task")).filter((x) => x.sample)) await store.remove("task", t.id);
+  for (const r of (await store.all<Review>("review")).filter((x) => x.sample)) await store.remove("review", r.id);
   for (const t of (await allThreads()).filter((x) => x.sample)) await store.remove("thread", t.client);
   for (const c of (await allClients()).filter((x) => x.sample)) {
     await store.remove("thread", c.id);

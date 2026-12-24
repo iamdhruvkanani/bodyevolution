@@ -11,9 +11,9 @@ import type { DatabaseCheck } from "@/server/connect";
 import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff, setMail, testMail } from "@/server/actions/settings";
 
 type Role = "owner" | "coach" | "editor";
-export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean; countVisits: boolean };
+export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean; countVisits: boolean; showReviews: boolean };
 export type Person = { id: string; name: string; email: string; role: Role; active: boolean; me: boolean };
-type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; team: boolean };
+type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; reviews: boolean; team: boolean };
 export type Mail = { on: boolean; from: string; me: string; switches: MailSwitches; clock: { on: boolean; last: string }; team: string[]; rows: { when: string; to: string; what: string; ok: boolean; problem?: string }[] };
 export type Props = {
   me: { name: string; email: string };
@@ -75,7 +75,10 @@ function SwitchPanel({ start, legalDraft, google }: { start: Switches; legalDraf
           <Toggle label="New header" hint="Off brings back the first header." on={v.headerVersion === "v2"} disabled={busy} onChange={(on) => put({ headerVersion: on ? "v2" : "v1" }, "Header changed")} />
         </div>
       </Panel>
-      <Panel title="Statistics" i={3}>
+      <Panel title="Reviews" i={3}>
+        <Toggle label="Show reviews" hint="Real ones you approved, once there are three. Off hides them everywhere and stops the emails that ask for one." on={v.showReviews} disabled={busy} onChange={(on) => put({ showReviews: on }, on ? "Reviews can show now" : "Reviews are hidden")} />
+      </Panel>
+      <Panel title="Statistics" i={4}>
         <Toggle label="Count visits" hint="For Reports. Without cookies or names. Your own team is not counted." on={v.countVisits} disabled={busy} onChange={(on) => put({ countVisits: on }, on ? "Visits are counted now" : "Visits are not counted")} />
       </Panel>
     </div>
@@ -103,7 +106,7 @@ function Emails({ m }: { m: Mail }) {
         ) : <p className="leading-relaxed text-muted">Add the address and password of your mailbox to your hosting settings and emails start by themselves. The steps are in docs/EMAIL.md.</p>}
       </Panel>
       <Panel title="Reminder clock" i={1} right={<Tag tone={m.clock.on ? "good" : "wait"}>{m.clock.on ? "On" : m.clock.last ? "Stopped" : "Not set up"}</Tag>}>
-        <p className="leading-relaxed text-muted">Something has to look every few minutes whether a reminder is due. Supabase can do it. The steps are in docs/EMAIL.md.</p>
+        <p className="leading-relaxed text-muted">Something has to look every few minutes whether a reminder is due, or whether to ask for a review. Supabase can do it. The steps are in docs/EMAIL.md.</p>
         {m.clock.last && <p className="mt-3 text-sm font-semibold">Last looked: {m.clock.last}</p>}
       </Panel>
       <Panel title="What goes out" i={2}>
@@ -111,7 +114,8 @@ function Emails({ m }: { m: Mail }) {
           <Toggle label="Calls" hint="Form received, booked with the Meet link, changed, cancelled." on={v.calls} disabled={busy} onChange={(calls) => put({ calls })} />
           <Toggle label="Reminders" hint="The day before and an hour before, to people who chose email." on={v.reminders} disabled={busy} onChange={(reminders) => put({ reminders })} />
           <Toggle label="New messages" hint="Tells a client with an account that you wrote. At most one an hour." on={v.messages} disabled={busy} onChange={(messages) => put({ messages })} />
-          <Toggle label="Tell our team" hint={`New forms, accounts, messages and contact page, to ${m.team.join(", ") || "nobody yet"}.`} on={v.team} disabled={busy} onChange={(team) => put({ team })} />
+          <Toggle label="Ask for a review" hint="Once, three days after a call, and once, four weeks after they buy a program or membership." on={v.reviews} disabled={busy} onChange={(reviews) => put({ reviews })} />
+          <Toggle label="Tell our team" hint={`New forms, accounts, messages, reviews and contact page, to ${m.team.join(", ") || "nobody yet"}.`} on={v.team} disabled={busy} onChange={(team) => put({ team })} />
           <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Private links and new passwords always go out, because people ask for them. <Link href="/admin/website/emails" className="font-semibold text-accent-text underline underline-offset-4">Change the words</Link></p>
         </div>
       </Panel>

@@ -25,6 +25,8 @@ type Features = {
   signUp: boolean;
   /** Count visits for the admin's Reports, without cookies or names (docs/TRACKING.md) */
   countVisits: boolean;
+  /** Real reviews on the website, once there are three (src/content/client-reviews.ts) */
+  showReviews: boolean;
 };
 
 export const features: Features = live("features", {
@@ -34,4 +36,5 @@ export const features: Features = live("features", {
   takeBookings: false,
   signUp: true,
   countVisits: true,
+  showReviews: true,
 });

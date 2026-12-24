@@ -66,6 +66,8 @@ export type Client = {
   unproven?: boolean;
   /** Another client who may be the same person: the coach decides */
   maybe?: string;
+  /** When they were asked for a review: after a call, weeks into a program, or by hand */
+  asked?: Partial<Record<"call" | "later" | "hand", number>>;
 };
 
 export const orderStates = { paid: "Paid", waiting: "Waiting", refunded: "Refunded", cancelled: "Cancelled" } as const;
@@ -89,6 +91,31 @@ export const payMethods = ["UPI", "Cash", "Bank transfer", "Card", "Razorpay"];
 export type Message = { at: number; from: "coach" | "client"; text: string; by?: string; via?: string };
 /** `seen`: when the client last opened the conversation */
 export type Thread = { client: string; items: Message[]; unread: boolean; seen?: number; sample?: boolean };
+
+export const reviewStates = { new: "To check", shown: "On the website", hidden: "Not shown" } as const;
+export type ReviewState = keyof typeof reviewStates;
+/** What a client wrote about you. Their words are never changed by anyone else. */
+export type Review = {
+  id: string; at: number;
+  /** "" when it was added by hand without picking a client */
+  client: string;
+  /** The name as they want it shown, "" = no name */
+  who: string; city: string; stars: number; text: string;
+  /** See src/content/client-reviews.ts */
+  about: string; what: string;
+  state: ReviewState;
+  /** Why it is not shown */
+  why?: string;
+  /** Shown before the others */
+  pin?: boolean;
+  reply: string;
+  from: "client" | "admin";
+  /** Added by hand: where they sent it */
+  via?: string;
+  /** When they said it may be shown */
+  agreedAt: number;
+  sample?: boolean;
+};
 
 /** Something to remember. `who` is the person it is for ("" = everyone), `by` who wrote it. */
 export type Task = {

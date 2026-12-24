@@ -94,6 +94,7 @@ export const privacy: LegalDoc = live("legal.privacy", {
         "Your consultation answers: body measurements, goal, medical history, medicines, allergies, food, sleep, work and training.",
         "What you add to your account: workouts done, weight, check-ins, photos and messages to your coach.",
         "What you bought and when. Razorpay handles your card, UPI or bank details. We never see or store them.",
+        "A review, if you write one: your stars, your words, and the name and city you choose to show. We only put it on the website after you agree, and you can take it down at any time.",
         "Your name, email and message, when you write to us on the contact page.",
         "If you agree to it, which pages you visit, so we can improve the website.",
       ],

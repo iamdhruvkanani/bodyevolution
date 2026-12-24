@@ -8,6 +8,7 @@ import { RiseText } from "@/components/motion/RiseText";
 import { ProgramPurchase } from "@/components/program-page/ProgramPurchase";
 import { ProgramFit, ProgramPhases, WeekPlan } from "@/components/program-page/ProgramSections";
 import { ProgramTile, programFacts } from "@/components/programs-page/ProgramTile";
+import { AboutReviews } from "@/components/reviews/AboutReviews";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { levelDetails } from "@/content/program-detail";
 import { breadcrumbData, shareCard } from "@/lib/seo";
@@ -83,6 +84,7 @@ export default async function ProgramPage({ params }: Params) {
           <WeekPlan program={p} />
           <ProgramPhases program={p} phases={detail.phases} />
           <ProgramFit goodFor={detail.goodFor} />
+          <AboutReviews about={`program:${p.id}`} />
         </div>
       </div>
 

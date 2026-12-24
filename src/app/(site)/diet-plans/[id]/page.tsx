@@ -5,15 +5,14 @@ import { features } from "@/config/features";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { PlanCard } from "@/components/home/plans/PlanCard";
 import { PlanCover } from "@/components/home/plans/PlanCover";
-import { ReviewCard } from "@/components/home/reviews/ReviewCard";
-import { Fit, H2, Includes, Phases, SampleDay } from "@/components/plan-page/PlanSections";
+import { AboutReviews } from "@/components/reviews/AboutReviews";
+import { Fit, Includes, Phases, SampleDay } from "@/components/plan-page/PlanSections";
 import { PlanPurchase } from "@/components/plan-page/PlanPurchase";
 import { ArrowRight, Calendar, Clock, Leaf } from "@/components/ui/Icons";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { goalDetails } from "@/content/plan-detail";
 import { goals, plans } from "@/content/plans";
-import { reviews } from "@/content/reviews";
 import { alternatesFor } from "@/i18n/config";
 import { loadSite } from "@/server/site";
 
@@ -43,7 +42,6 @@ export default async function PlanPage({ params }: PageProps<"/diet-plans/[id]">
 
   const goal = goals.find((g) => g.id === plan.goal)!;
   const detail = goalDetails[plan.goal];
-  const planReviews = reviews.filter((r) => !r.sample && r.product === plan.name); // real buyers only
   const related = [...plans.filter((p) => p.id !== plan.id && p.goal === plan.goal), ...plans.filter((p) => p.id !== plan.id && p.goal !== plan.goal)].slice(0, 3);
   const facts = [
     { Icon: Calendar, v: `${plan.weeks} weeks` },
@@ -91,14 +89,7 @@ export default async function PlanPage({ params }: PageProps<"/diet-plans/[id]">
             <SampleDay plan={plan} />
             <Fit goodFor={detail.goodFor} />
 
-            {planReviews.length > 0 && (
-              <div>
-                <H2>What buyers say</H2>
-                <div className="mt-6 grid gap-4 md:grid-cols-2">
-                  {planReviews.map((r) => <ReviewCard key={r.id} review={r} />)}
-                </div>
-              </div>
-            )}
+            <AboutReviews about={`plan:${plan.id}`} />
           </div>
         </div>
       </section>

@@ -15,6 +15,7 @@ import { features } from "@/config/features";
 import { business, siteConfig } from "@/config/site";
 import { availability } from "@/content/availability";
 import { clientResults } from "@/content/client-results";
+import { clientReviews, showFrom } from "@/content/client-reviews";
 import { coach } from "@/content/coach";
 import { legalInfo } from "@/content/legal";
 import { formatDate } from "@/i18n/dates";
@@ -67,7 +68,8 @@ export default gate<{ searchParams: Promise<Record<string, string | string[] | u
     { ok: !!business.legalName && !!business.address, text: "Add your business name and address", href: "/admin/website/business" },
     { ok: availability.confirmed, text: "Set your real call times", href: "/admin/hours", work: true },
     { ok: !!coach.photo, text: "Add the coach's photo", href: "/admin/website/coach" },
-    { ok: clientResults.length > 0, text: "Add a real client result", href: "/admin/website/results" },
+    { ok: clientResults.some((x) => x.before && x.after), text: "Add a real client result", href: "/admin/website/results" },
+    { ok: clientReviews.length >= showFrom, text: `Get ${showFrom} real reviews`, href: "/admin/reviews", work: true },
     { ok: legalInfo.status === "final", text: "Finish the legal pages", href: "/admin/website/legal" },
   ].filter((x) => (x.work ? work : site));
   const left = ready.filter((x) => !x.ok);

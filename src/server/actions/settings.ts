@@ -91,7 +91,7 @@ export async function clearSamples(): Promise<Result> {
 /* --------------------------------------------------------------- emails */
 export async function setMail(v: MailSwitches): Promise<Result> {
   return act("settings", async (me) => {
-    await saveMailSwitches({ calls: v.calls === true, reminders: v.reminders === true, messages: v.messages === true, team: v.team === true });
+    await saveMailSwitches({ calls: v.calls === true, reminders: v.reminders === true, messages: v.messages === true, reviews: v.reviews === true, team: v.team === true });
     await log(me.name, "Changed which emails go out");
     refresh();
   });

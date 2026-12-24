@@ -25,8 +25,8 @@ export const mailOn = () => { const e = env(); return !!(e.user && e.pass); };
 export const mailAddress = () => env().user;
 
 /** What the owner can switch off in Settings */
-export type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; team: boolean };
-const allOn: MailSwitches = { calls: true, reminders: true, messages: true, team: true };
+export type MailSwitches = { calls: boolean; reminders: boolean; messages: boolean; reviews: boolean; team: boolean };
+const allOn: MailSwitches = { calls: true, reminders: true, messages: true, reviews: true, team: true };
 export const mailSwitches = async (): Promise<MailSwitches> => ({ ...allOn, ...(await store.get<Partial<MailSwitches>>("setting", "emails")) });
 export const saveMailSwitches = (v: MailSwitches) => store.put("setting", "emails", v);
 

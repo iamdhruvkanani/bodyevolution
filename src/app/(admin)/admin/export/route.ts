@@ -1,4 +1,4 @@
-import type { Client, Task, Thread } from "@/admin/types";
+import type { Client, Review, Task, Thread } from "@/admin/types";
 import { indiaDate } from "@/lib/slots";
 import { log } from "@/server/auth";
 import { allBookings, allClients, allOrders } from "@/server/business";
@@ -28,6 +28,7 @@ export async function GET(request: Request) {
   const [bookings, orders, messages] = await Promise.all([allBookings(), allOrders(), store.get<Thread>("thread", c.id)]);
   const [progress, account] = await Promise.all([store.get<Track>("track", c.id), c.account ? store.get<Account>("account", c.account) : undefined]);
   const tasks = (await store.all<Task>("task")).filter((t) => t.client === c.id).map((t) => ({ text: t.text, due: t.due, done: !!t.done }));
+  const reviews = (await store.all<Review>("review")).filter((r) => r.client === c.id);
   await log(me.name, `Downloaded ${c.name}'s details`);
-  return fileReply(JSON.stringify({ details: c, bookings: bookings.filter((b) => b.client === c.id), orders: orders.filter((o) => o.client === c.id), messages: messages?.items ?? [], tasks, progress: progress ?? null, signIn: account ? { email: account.email, google: !!account.google, since: new Date(account.createdAt).toISOString(), lastSeen: new Date(account.seen).toISOString(), agreed: new Date(account.agreedAt).toISOString() } : null }, null, 2), `client-details-${today()}.json`, "application/json");
+  return fileReply(JSON.stringify({ details: c, bookings: bookings.filter((b) => b.client === c.id), orders: orders.filter((o) => o.client === c.id), messages: messages?.items ?? [], tasks, reviews, progress: progress ?? null, signIn: account ? { email: account.email, google: !!account.google, since: new Date(account.createdAt).toISOString(), lastSeen: new Date(account.seen).toISOString(), agreed: new Date(account.agreedAt).toISOString() } : null }, null, 2), `client-details-${today()}.json`, "application/json");
 }

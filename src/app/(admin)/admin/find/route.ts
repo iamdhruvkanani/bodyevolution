@@ -1,11 +1,12 @@
 import { best, score, type Group } from "@/admin/find";
 import { screens } from "@/admin/screens";
-import { bookingStates, clientStates, orderStates, rupee } from "@/admin/types";
+import { bookingStates, clientStates, orderStates, reviewStates, rupee } from "@/admin/types";
 import { date, when } from "@/admin/when";
 import { can } from "@/server/auth";
 import { allBookings, allClients, allOrders, allThreads } from "@/server/business";
 import { door } from "@/server/door";
 import { pageNames } from "@/server/reports";
+import { allReviews } from "@/server/reviews";
 import { loadSiteNow } from "@/server/site";
 import { tasksFor } from "@/server/tasks";
 
@@ -22,11 +23,12 @@ export async function POST(request: Request) {
   const digits = q.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""), isNumber = digits.length >= 4 && /^[\d\s+()-]+$/.test(q);
   const phone = (m: string) => (isNumber && m.includes(digits) ? 5 : 0);
   if (work) {
-    const [clients, bookings, threads] = await Promise.all([allClients(), allBookings(), allThreads()]), name = new Map(clients.map((c) => [c.id, c.name]));
+    const [clients, bookings, threads, reviews] = await Promise.all([allClients(), allBookings(), allThreads(), allReviews()]), name = new Map(clients.map((c) => [c.id, c.name]));
     groups.push(
       { name: "Clients", rows: best(clients, (c) => phone(c.mobile) || score(q, c.name, `${c.email} ${c.city} ${c.goal} ${c.mobile}`), 6).map((c) => ({ id: c.id, title: c.name, about: [c.goal, c.city].filter(Boolean).join(", ") || (c.mobile ? `+91 ${c.mobile}` : c.email), href: `/admin/clients/${c.id}`, tag: clientStates[c.state] })) },
       { name: "Calls", rows: best([...bookings].sort((a, b) => Math.abs(Date.parse(a.slot || "2000") - now) - Math.abs(Date.parse(b.slot || "2000") - now)), (b) => phone(b.mobile) || score(q, b.name, `${b.email} ${b.slot ? `${when(b.slot, now)} ${date(b.slot)}` : ""} ${bookingStates[b.state]}`), 5).map((b) => ({ id: b.id, title: b.name, about: when(b.slot, now), href: `/admin/bookings/${b.id}`, tag: bookingStates[b.state] })) },
       { name: "Messages", rows: best(threads.flatMap((t) => t.items.slice(-200).map((m) => ({ t, m })).reverse()), ({ m }) => (score(q, "", m.text) ? 1 : 0), 4).map(({ t, m }) => ({ id: `${t.client}${m.at}`, title: name.get(t.client) ?? "A client", about: around(m.text, q), href: `/admin/messages?client=${t.client}` })) },
+      { name: "Reviews", rows: best(reviews, (r) => score(q, r.who || name.get(r.client) || "A client", `${name.get(r.client) ?? ""} ${r.what} ${r.city} ${r.text}`), 4).map((r) => ({ id: r.id, title: `${r.who || "No name"}, ${r.stars} of 5`, about: around(r.text, q), href: "/admin/reviews", tag: reviewStates[r.state] })) },
       { name: "Notes", rows: best(clients.flatMap((c) => c.notes.map((n) => ({ c, n }))), ({ n }) => (score(q, "", n.text) ? 1 : 0), 4).map(({ c, n }) => ({ id: `${c.id}${n.at}`, title: c.name, about: around(n.text, q), href: `/admin/clients/${c.id}` })) },
     );
   }
