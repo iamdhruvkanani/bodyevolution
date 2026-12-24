@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type ComponentProps, type ReactNode } from "react";
 import { ArrowRight, Check, Close } from "@/components/ui/Icons";
 import type { Result } from "@/admin/types";
@@ -59,6 +60,23 @@ export function useAct() {
   return [busy, run] as const;
 }
 
+/** For an "Add" window: opens by a button, or by a link that ends in ?new=1. That part of the address goes away again, so going back does not open it twice. */
+export function useAsked() {
+  const asked = useSearchParams().get("new") === "1", [was, setWas] = useState(false), [open, setOpen] = useState(false);
+  if (asked !== was) {
+    setWas(asked);
+    if (asked) setOpen(true);
+  }
+  useEffect(() => {
+    if (!asked) return;
+    const u = new URL(location.href);
+    if (u.searchParams.get("new") !== "1") return;
+    u.searchParams.delete("new");
+    window.history.replaceState(null, "", u.pathname + u.search);
+  }, [asked]);
+  return [open, setOpen] as const;
+}
+
 /* ---------------------------------------------------------------- layout */
 export function Head({ title, sub, right, back }: { title: string; sub?: ReactNode; right?: ReactNode; back?: [href: string, label: string] }) {
   return (
@@ -69,7 +87,7 @@ export function Head({ title, sub, right, back }: { title: string; sub?: ReactNo
           <h1 className="dash-in font-display text-3xl font-extrabold leading-[1.1] tracking-tight [overflow-wrap:anywhere] md:text-[2.75rem]">{title}</h1>
           {sub && <p className="dash-in mt-2 max-w-2xl text-muted md:text-lg" style={order(1)}>{sub}</p>}
         </div>
-        {right && <div className="flex flex-wrap items-center gap-3">{right}</div>}
+        {right && <div className="flex flex-wrap items-center gap-2 sm:gap-3">{right}</div>}
       </div>
     </header>
   );

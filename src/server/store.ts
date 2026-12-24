@@ -15,10 +15,10 @@ import { connect, plainly, StorageError, type Sql } from "@/server/connect";
  * Kinds in PRIVATE hold personal and health details. They are encrypted before
  * they are stored, with DATA_KEY. See docs/ADMIN.md.
  */
-export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting" | "account" | "login" | "ticket" | "invite" | "track" | "mail" | "visit" | "salt" | "day";
+export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting" | "account" | "login" | "ticket" | "invite" | "track" | "mail" | "visit" | "salt" | "day" | "task";
 /** What a backup holds: everything but accounts, sign-ins and counters */
-export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "track", "media", "setting", "day"];
-const PRIVATE = new Set<Kind>(["booking", "client", "order", "thread", "account", "track", "mail"]);
+export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "track", "media", "setting", "day", "task"];
+const PRIVATE = new Set<Kind>(["booking", "client", "order", "thread", "account", "track", "mail", "task"]);
 
 type Json = unknown;
 interface Driver {

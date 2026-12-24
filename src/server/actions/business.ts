@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
-import { bookingStates, clientStates, orderStates, payMethods, type Booking, type BookingState, type Client, type ClientState, type Order, type OrderItem, type OrderState, type Result, type Thread } from "@/admin/types";
+import { bookingStates, clientStates, orderStates, payMethods, type Booking, type BookingState, type Client, type ClientState, type Order, type OrderItem, type OrderState, type Result, type Task, type Thread } from "@/admin/types";
 import { slug } from "@/admin/figures";
 import { consultation } from "@/content/booking";
 import { isEmail, isMobile, mobileDigits } from "@/lib/booking";
@@ -207,6 +207,7 @@ export async function deleteClient(id: string): Promise<Result> {
     for (const o of (await allOrders()).filter((x) => x.client === id)) await store.put<Order>("order", o.id, { ...o, client: "", name: "Removed client", note: "" });
     const c = await store.get<Client>("client", String(id));
     if (c?.account) await removeAccount(c.account);
+    for (const t of (await store.all<Task>("task")).filter((x) => x.client === id)) await store.remove("task", t.id);
     for (const k of ["thread", "track", "invite"] as const) await store.remove(k, String(id));
     await store.remove("client", String(id));
     await done(me, "Deleted a client and their details");

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Booking, Client, Order, OrderItem, Thread } from "@/admin/types";
 import { consultation } from "@/content/booking";
 import { programs } from "@/content/programs";
@@ -8,11 +9,12 @@ import { mobileDigits, type Answers } from "@/lib/booking";
 import { newId } from "@/server/auth";
 import { store } from "@/server/store";
 
-/** Reads and rules for bookings, clients and orders. Callers must check who is asking first (need() in auth.ts). */
-export const allBookings = async () => (await store.all<Booking>("booking")).sort((a, b) => (a.slot || "9").localeCompare(b.slot || "9") || b.createdAt - a.createdAt);
-export const allClients = async () => (await store.all<Client>("client")).sort((a, b) => a.name.localeCompare(b.name));
-export const allOrders = async () => (await store.all<Order>("order")).sort((a, b) => b.at - a.at);
-export const allThreads = async () => (await store.all<Thread>("thread")).sort((a, b) => (b.items.at(-1)?.at ?? 0) - (a.items.at(-1)?.at ?? 0));
+/** Reads and rules for bookings, clients and orders. Callers must check who is asking first (need() in auth.ts).
+    cache(): while one page is made each list is read once, however many parts of it ask. Never change these lists in place. */
+export const allBookings = cache(async () => (await store.all<Booking>("booking")).sort((a, b) => (a.slot || "9").localeCompare(b.slot || "9") || b.createdAt - a.createdAt));
+export const allClients = cache(async () => (await store.all<Client>("client")).sort((a, b) => a.name.localeCompare(b.name)));
+export const allOrders = cache(async () => (await store.all<Order>("order")).sort((a, b) => b.at - a.at));
+export const allThreads = cache(async () => (await store.all<Thread>("thread")).sort((a, b) => (b.items.at(-1)?.at ?? 0) - (a.items.at(-1)?.at ?? 0)));
 
 export const emptyClient = (over: Partial<Client>): Client => ({ id: newId(), createdAt: Date.now(), name: "", email: "", mobile: "", city: "", goal: "", state: "lead", followUp: "", plan: { food: "", training: "", at: 0 }, notes: [], weights: [], ...over });
 

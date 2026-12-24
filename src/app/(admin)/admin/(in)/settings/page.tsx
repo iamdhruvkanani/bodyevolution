@@ -22,7 +22,7 @@ export default gate<{ searchParams: Promise<Record<string, string | string[] | u
   return (
     <>
       <Head title="Settings" />
-      <Settings start={typeof tab === "string" ? tab : ""} me={{ name: me.name, email: me.email }} owner={storage && {
+      <Settings key={String(tab ?? "")} start={typeof tab === "string" ? tab : ""} me={{ name: me.name, email: me.email }} owner={storage && {
         switches: { ...features },
         people: people.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((p) => ({ id: p.id, name: p.name, email: p.email, role: p.role, active: p.active, me: p.id === me.id })),
         roles: (Object.keys(roles) as Role[]).map((id) => ({ id, label: roles[id].label, about: roles[id].about })),

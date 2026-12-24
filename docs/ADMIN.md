@@ -18,8 +18,8 @@ Open **`/admin`** on the website. It is in English, works on a phone and is hidd
 
 | Screen | What it does |
 | --- | --- |
-| Today | Calls today, what is waiting for you, money in, what the website still needs |
-| Bookings | Booking forms, the deposit, the Meet link, ready-made reminder messages, notes, moving a call. Call times and days off are here too |
+| Today | The last 30 days in numbers, calls for the next seven days, **Do next** with buttons that finish the job on the spot, tasks, clients to check on, money and goal, visitors, the path from visitor to client, what happened lately, and what the website still needs |
+| Bookings | A list and a month calendar. Booking forms, the deposit, the Meet link, ready-made reminder messages, notes, moving a call. Call times and days off are here too |
 | Clients | Details, weight, plans you write for them, notes, their website account (invite, new password link, switch off), download or delete everything about one person |
 | Messages | One conversation per client. Someone with an account reads and answers in their dashboard. For anyone else, "Send" opens WhatsApp with the words filled in |
 | Orders | What people paid, refunds, a spreadsheet |
@@ -37,6 +37,14 @@ Saving puts a change on the website at once. Every edit screen has **Earlier ver
 **Booking forms:** Settings, "Keep booking forms" starts off. While it is off the public form is a preview and sends nothing. While it is on, forms arrive in Bookings and the time is held. No money is taken: ask for the deposit yourself and press "Mark as paid".
 
 **Client accounts:** Settings, "Anyone can sign up". Invites, matching new accounts to people you know, and Google sign-in: [SIGN-IN.md](SIGN-IN.md).
+
+**Today:** the button with the two sliders hides the parts you do not need. Each person has their own choice.
+
+- **Do next** lists calls that need an answer (did it happen?), messages, missing call links, unpaid deposits and orders, new accounts and follow-ups. A client with an account gets your reply in their dashboard. For anyone else, Reply opens Messages, which hands the words to WhatsApp.
+- **Clients to check on** lists active clients who had a hard week, whose membership ends within two weeks, who were quiet for two weeks, or who have no written plan.
+- **Tasks** can have a date, repeat, belong to a client and be for one person. Owners see every task. Others see tasks for them, by them or for anyone, and only people who may open clients see tasks about a client. Finished tasks go away after two months.
+
+**Search:** press Ctrl K (⌘ K on a Mac) or the magnifying glass. It looks through clients, phone numbers, calls, orders, messages, notes, tasks, settings and the website, and only shows what you may open.
 
 **Reports:** counting starts by itself once the site is online. What is counted, and what is never kept: [TRACKING.md](TRACKING.md).
 

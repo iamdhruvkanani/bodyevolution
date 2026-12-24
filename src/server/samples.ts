@@ -1,5 +1,5 @@
 import "server-only";
-import type { Booking, Order, OrderItem, Thread } from "@/admin/types";
+import type { Booking, Order, OrderItem, Task, Thread } from "@/admin/types";
 import { emptyDay, FORM, SENT, type Day, type PageSum } from "@/admin/figures";
 import { addDays } from "@/admin/range";
 import { steps } from "@/content/booking";
@@ -57,6 +57,8 @@ export async function addSamples() {
     await store.put<Booking>("booking", id, { id, createdAt: now - (3 + who) * DAY, client: c.id, name: c.name, email: c.email, mobile: c.mobile, slot, wish: "", state, deposit: 500, paid, order: order?.id ?? "", meet, remind: ["whatsapp"], sent: paid ? ["booked"] : [], answers: { name: c.name, email: c.email, mobile: c.mobile, goal, slot }, notes: "", from: "website", source: c.source, sample: true });
   }
   await store.put<Thread>("thread", cs[0].id, { client: cs[0].id, unread: true, sample: true, items: [{ at: now - 2 * DAY, from: "coach", text: "How did the first week feel?", by: "Sample", via: "WhatsApp" }, { at: now - DAY, from: "client", text: "Good! Can I swap paneer for tofu?", via: "WhatsApp" }] });
+  const task = (text: string, due: number | null, client = "", repeat: Task["repeat"] = "") => { const id = newId(), d = due === null ? "" : indiaDate(now + due * DAY); return store.put<Task>("task", id, { id, at: now, text, due: d, repeat, start: d, client, who: "", by: "", done: 0, sample: true }); };
+  await Promise.all([task("Send the new shopping list", 0, cs[0].id), task("Ask about the knee before the next call", -1, cs[1].id), task("Post a reel about protein", 1, "", "week"), task("Take photos for the results page", null)]);
   await addSampleVisits(indiaDate(now));
 }
 
@@ -95,6 +97,7 @@ export async function removeSamples() {
     await store.remove("booking", b.id);
   }
   for (const o of (await allOrders()).filter((x) => x.sample)) await store.remove("order", o.id);
+  for (const t of (await store.all<Task>("task")).filter((x) => x.sample)) await store.remove("task", t.id);
   for (const t of (await allThreads()).filter((x) => x.sample)) await store.remove("thread", t.client);
   for (const c of (await allClients()).filter((x) => x.sample)) {
     await store.remove("thread", c.id);

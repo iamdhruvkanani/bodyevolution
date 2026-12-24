@@ -18,7 +18,7 @@ export default gate<{ searchParams: Promise<Record<string, string | string[] | u
   return (
     <>
       <Head title="Orders" sub={`${rupee(month)} paid this month.`} />
-      <OrderList key={start} start={start} today={today} goods={catalogue()} clients={clients.map((c) => ({ id: c.id, name: c.name }))} rows={orders.map((o) => ({ id: o.id, number: o.number, when: date(o.at), client: o.client, name: o.name, what: o.items.map((i) => i.name).join(", "), total: o.total, method: o.method, state: o.state, note: o.note, sample: !!o.sample }))} />
+      <OrderList key={`${start}${q.open ?? ""}`} look={typeof q.open === "string" ? q.open : ""} start={start} today={today} goods={catalogue()} clients={clients.map((c) => ({ id: c.id, name: c.name }))} rows={orders.map((o) => ({ id: o.id, number: o.number, when: date(o.at), client: o.client, name: o.name, what: o.items.map((i) => i.name).join(", "), total: o.total, method: o.method, state: o.state, note: o.note, sample: !!o.sample }))} />
     </>
   );
 });

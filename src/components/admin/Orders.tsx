@@ -4,16 +4,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { orderStates, payMethods, rupee, type OrderItem, type OrderState } from "@/admin/types";
-import { Dialog, Empty, inputCls, Pills, Select, smallBtn, stateTone, Tag, Text, Toggle, useAct } from "@/components/admin/kit";
+import { Dialog, Empty, inputCls, Pills, Select, smallBtn, stateTone, Tag, Text, Toggle, useAct, useAsked } from "@/components/admin/kit";
 import { Close, Download, Plus } from "@/components/ui/Icons";
 import { addOrder, setOrderState } from "@/server/actions/business";
 
 export type Line = { id: string; number: string; when: string; client: string; name: string; what: string; total: number; method: string; state: OrderState; note: string; sample: boolean };
 
-export function OrderList({ rows, clients, goods, today, start }: { rows: Line[]; clients: { id: string; name: string }[]; goods: OrderItem[]; today: string; start: string }) {
+export function OrderList({ rows, clients, goods, today, start, look = "" }: { /** Opened from search */ look?: string; rows: Line[]; clients: { id: string; name: string }[]; goods: OrderItem[]; today: string; start: string }) {
   const [view, setView] = useState<"all" | OrderState>("all");
-  const [adding, setAdding] = useState(!!start);
-  const [open, setOpen] = useState<Line | null>(null);
+  const [asked, setAsked] = useAsked(), [forOne, setForOne] = useState(!!start), adding = asked || forOne;
+  const setAdding = (v: boolean) => { setAsked(v); if (!v) setForOne(false); };
+  const [open, setOpen] = useState<Line | null>(rows.find((r) => r.id === look) ?? null);
   const [busy, run] = useAct();
   const shown = rows.filter((r) => view === "all" || r.state === view);
   return (

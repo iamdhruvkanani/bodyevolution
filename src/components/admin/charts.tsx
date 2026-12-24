@@ -43,11 +43,11 @@ export function Change({ now, was, up = "good", points = false }: { now: number;
 
 const line = (v: number[], top: number) => v.map((n, i) => `${i ? "L" : "M"}${v.length > 1 ? (i / (v.length - 1)) * 100 : 50} ${100 - (n / top) * 100}`).join("");
 
-export function Tile({ label, value, unit = "number", was, up, trend, hint, i = 0 }: { label: string; value: number; unit?: Unit; was?: number; up?: "good" | "bad" | "plain"; trend?: number[]; hint?: string; i?: number }) {
+export function Tile({ label, value, unit = "number", was, up, trend, hint, href, i = 0 }: { label: string; href?: string; value: number; unit?: Unit; was?: number; up?: "good" | "bad" | "plain"; trend?: number[]; hint?: string; i?: number }) {
   const top = Math.max(1, ...(trend ?? []));
   return (
-    <li className="dash-in flex flex-col rounded-2xl border border-line bg-card p-4 md:p-5" style={order(i)}>
-      <p className="text-sm font-semibold text-muted">{label}</p>
+    <li className={`dash-in relative flex flex-col rounded-2xl border border-line bg-card p-4 md:p-5 ${href ? "transition-colors hover:border-accent" : ""}`} style={order(i)}>
+      <p className="text-sm font-semibold text-muted">{href ? <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl hover:text-foreground">{label}</Link> : label}</p>
       <p className="mt-1.5 font-display text-[1.7rem] font-extrabold leading-none tracking-tight md:text-3xl">{say(value, unit)}</p>
       <div className="mt-auto flex min-h-9 items-end justify-between gap-3 pt-3">
         {was !== undefined ? <Change now={value} was={was} up={up} points={unit === "percent"} /> : <span className="text-sm text-muted">{hint}</span>}

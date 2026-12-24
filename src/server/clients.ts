@@ -2,7 +2,7 @@ import "server-only";
 import { timingSafeEqual, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import type { Booking, Client, Order, Thread } from "@/admin/types";
+import type { Booking, Client, Order, Task, Thread } from "@/admin/types";
 import type { Lang } from "@/i18n/config";
 import { checkPassword, cleanEmail, forget, newId, NOBODY, sha, tooMany, visitor } from "@/server/auth";
 import { allBookings, allClients, allOrders, emptyClient } from "@/server/business";
@@ -259,6 +259,7 @@ export async function joinClients(from: string, into: string) {
   if (a.account && b.account) return false; // two people who can both sign in
   for (const x of (await allBookings()).filter((x) => x.client === from)) await store.change<Booking>("booking", x.id, (o) => (o ? { ...o, client: into } : undefined));
   for (const x of (await allOrders()).filter((x) => x.client === from)) await store.change<Order>("order", x.id, (o) => (o ? { ...o, client: into, name: b.name } : undefined));
+  for (const x of (await store.all<Task>("task")).filter((x) => x.client === from)) await store.change<Task>("task", x.id, (o) => (o ? { ...o, client: into } : undefined));
   const talk = await store.get<Thread>("thread", from);
   if (talk) await store.change<Thread>("thread", into, (o) => ({ ...talk, ...o, client: into, items: [...(o?.items ?? []), ...talk.items].sort((x, y) => x.at - y.at), unread: !!o?.unread || talk.unread }));
   const track = await store.get<Track>("track", from);

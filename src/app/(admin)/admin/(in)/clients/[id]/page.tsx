@@ -5,6 +5,7 @@ import { bookingStates, orderStates, rupee, type Client } from "@/admin/types";
 import { date, when } from "@/admin/when";
 import { ClientProfile } from "@/components/admin/Clients";
 import { Head } from "@/components/admin/kit";
+import { Tasks } from "@/components/admin/Today";
 import { indiaDate } from "@/lib/slots";
 import { can } from "@/server/auth";
 import { accessOf, allBookings, allOrders } from "@/server/business";
@@ -12,6 +13,7 @@ import type { Account, Track } from "@/server/clients";
 import { mailOn } from "@/server/mail";
 import { gate } from "@/server/gate";
 import { store } from "@/server/store";
+import { taskList } from "@/server/tasks";
 
 export const metadata: Metadata = { title: "Client" };
 const tone = (s: string) => (["confirmed", "paid", "done"].includes(s) ? "good" : s === "waiting" ? "wait" : ["missed", "refunded"].includes(s) ? "bad" : "plain") as "good" | "wait" | "bad" | "plain";
@@ -22,6 +24,7 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
   const now = Date.now(), today = indiaDate(now);
   const [bookings, orders] = await Promise.all([allBookings(), allOrders()]);
   const [account, other, track] = await Promise.all([c.account ? store.get<Account>("account", c.account) : undefined, c.maybe ? store.get<Client>("client", c.maybe) : undefined, store.get<Track>("track", c.id)]);
+  const tasks = await taskList(me, c.id);
   const mine = orders.filter((o) => o.client === c.id);
   return (
     <>
@@ -37,7 +40,7 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
         maybe: other ? { id: other.id, name: other.name, about: [other.mobile && `+91 ${other.mobile}`, other.email].filter(Boolean).join(", "), stuck: !!other.account } : null, sample: !!c.sample,
         did: track ? { workouts: track.done.length, last: track.checkins.at(-1) ?? null } : null,
         orders: can(me, "money") ? mine.map((o) => ({ id: o.id, number: o.number, when: date(o.at), what: o.items.map((i) => i.name).join(", "), total: rupee(o.total), state: orderStates[o.state], tone: tone(o.state) })) : null,
-      }} />
+      }}><Tasks {...tasks} about={c.id} /></ClientProfile>
     </>
   );
 });

@@ -5,32 +5,34 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { bookingStates, payMethods, type BookingState } from "@/admin/types";
-import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, Toggle, useAct } from "@/components/admin/kit";
+import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, Toggle, useAct, useAsked } from "@/components/admin/kit";
+import { Month, type Shut } from "@/components/admin/Month";
 import { ArrowRight, Check, Copy, Mail, Phone, Play, Plus, Whatsapp } from "@/components/ui/Icons";
 import { addBooking, deleteBooking, mailReminder, moveBooking, reminderSent, saveBooking, setBookingState, takeDeposit } from "@/server/actions/business";
 
 export type Row = { id: string; name: string; state: BookingState; when: string; day: string; time: string; future: boolean; wish: string; meet: boolean; sample: boolean };
 export type Who = { id: string; name: string };
-type View = "coming" | "waiting" | "past";
+type View = "coming" | "waiting" | "past" | "month";
 
-export function BookingList({ rows, clients, saving }: { rows: Row[]; clients: Who[]; saving: boolean }) {
-  const [view, setView] = useState<View>("coming");
-  const [adding, setAdding] = useState(false);
-  const by: Record<View, Row[]> = useMemo(() => ({
+export function BookingList({ rows, clients, saving, start, today, shut }: { rows: Row[]; clients: Who[]; saving: boolean; start: string; today: string; shut: Shut }) {
+  const [view, setView] = useState<View>(start === "month" ? "month" : "coming");
+  const [adding, setAdding] = useAsked(), [day, setDay] = useState("");
+  const by: Record<Exclude<View, "month">, Row[]> = useMemo(() => ({
     coming: rows.filter((r) => r.future && r.state !== "cancelled"),
     waiting: rows.filter((r) => r.state === "waiting"),
     past: rows.filter((r) => !r.future && (r.day || r.state === "cancelled") || r.state === "cancelled").reverse(),
   }), [rows]);
-  const shown = by[view];
+  const shown = view === "month" ? [] : by[view];
   const days = [...new Set(shown.map((r) => r.day))];
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <Pills label="Which bookings" value={view} onChange={setView} options={[["coming", "Coming up", by.coming.length], ["waiting", "Waiting for deposit", by.waiting.length], ["past", "Past", by.past.length]]} />
-        <button type="button" onClick={() => setAdding(true)} className="btn-brick"><Plus width={17} height={17} />Add a call</button>
+        <Pills label="Which bookings" value={view} onChange={setView} options={[["coming", "Coming up", by.coming.length], ["month", "Month"], ["waiting", "Waiting for deposit", by.waiting.length], ["past", "Past", by.past.length]]} />
+        <button type="button" onClick={() => { setDay(""); setAdding(true); }} className="btn-brick"><Plus width={17} height={17} />Add a call</button>
       </div>
       {!saving && <p className="mb-6 rounded-[3px] bg-foreground/[0.05] p-4 text-sm">Forms people fill in on the website are not saved yet. Turn on <strong>Keep booking forms</strong> in <Link href="/admin/settings" className="font-bold text-accent-text underline underline-offset-4">Settings</Link> when you are ready to take bookings.</p>}
-      {shown.length === 0 && <Empty>{view === "coming" ? "No calls coming up." : view === "waiting" ? "Nobody is waiting to pay." : "No past calls yet."}</Empty>}
+      {view === "month" && <Month rows={rows} today={today} shut={shut} onAdd={(d) => { setDay(d); setAdding(true); }} />}
+      {view !== "month" && shown.length === 0 && <Empty>{view === "coming" ? "No calls coming up." : view === "waiting" ? "Nobody is waiting to pay." : "No past calls yet."}</Empty>}
       <div className="grid gap-6">
         {days.map((d) => (
           <section key={d || "none"}>
@@ -51,15 +53,15 @@ export function BookingList({ rows, clients, saving }: { rows: Row[]; clients: W
           </section>
         ))}
       </div>
-      {adding && <AddCall clients={clients} onClose={() => setAdding(false)} />}
+      {adding && <AddCall clients={clients} date={day} onClose={() => setAdding(false)} />}
     </>
   );
 }
 
-export function AddCall({ clients, onClose, client = "" }: { clients: Who[]; onClose: () => void; client?: string }) {
+export function AddCall({ clients, onClose, client = "", date = "" }: { clients: Who[]; onClose: () => void; client?: string; date?: string }) {
   const [busy, run] = useAct();
   const router = useRouter();
-  const [v, setV] = useState({ client: client || (clients.length ? "" : "new"), name: "", email: "", mobile: "", date: "", time: "", paid: false, method: "UPI", remind: true });
+  const [v, setV] = useState({ client: client || (clients.length ? "" : "new"), name: "", email: "", mobile: "", date, time: "", paid: false, method: "UPI", remind: true });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   return (
     <Dialog title="Add a call" onClose={onClose}>

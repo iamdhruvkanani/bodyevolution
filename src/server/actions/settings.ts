@@ -56,6 +56,7 @@ export async function removeStaff(id: string): Promise<Result> {
     if (!p) return;
     await endAllSessions(p.id);
     await store.remove("staff", p.id);
+    await store.remove("setting", `today-${p.id}`);
     await log(me.name, `Removed ${p.name}`);
     refresh();
   });

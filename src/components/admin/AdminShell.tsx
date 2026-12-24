@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Find } from "@/components/admin/Find";
 import { Toasts } from "@/components/admin/kit";
 import { Bag, Book, Calendar, Chart, Chat, Close, Globe, House, Menu, Picture, Sliders, Sparkle, User } from "@/components/ui/Icons";
 import { logout } from "@/server/actions/auth";
@@ -83,9 +84,9 @@ export function AdminShell({ children, me, areas, counts }: { children: ReactNod
 
       <div className="min-w-0">
         <header className="sticky top-0 z-40 print:hidden border-b border-line bg-surface/90 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
-          <div className="mx-auto flex h-14 max-w-[80rem] items-center justify-between gap-4 px-5 md:px-8 lg:h-16 lg:justify-end lg:px-12">
+          <div className="mx-auto flex h-14 max-w-[80rem] items-center justify-between gap-4 px-5 md:px-8 lg:h-16 lg:px-12">
             <Link href="/admin" aria-label="Admin home" className="lg:hidden"><Logo className="h-6 w-auto" id="hl-adm-m" animate={false} /></Link>
-            <ThemeToggle />
+            <div className="flex items-center gap-1 lg:w-full lg:justify-between"><Find areas={areas} /><ThemeToggle /></div>
           </div>
         </header>
         <main id="admin-main" tabIndex={-1} className="mx-auto max-w-[80rem] px-5 pb-32 pt-6 outline-none md:px-8 md:pt-8 lg:px-12 lg:pb-20 lg:pt-2">{children}</main>

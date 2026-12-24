@@ -36,6 +36,9 @@ export function slotsOn(date: string, now: number): string[] {
   return out;
 }
 
+/** Whether people can book on this India date at all */
+export const takesCalls = (date: string) => !a.daysOff.includes(date) && a.weekly[names[new Date(`${date}T00:00:00Z`).getUTCDay()]].length > 0;
+
 /** Whole weeks, Monday to Sunday, covering every day that can be booked. Days outside that have no slots. */
 export function calendar(now: number): Day[] {
   const today = startOf(indiaDate(now));

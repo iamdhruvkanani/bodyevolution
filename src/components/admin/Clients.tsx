@@ -3,11 +3,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { pickSources, sourceName } from "@/admin/figures";
 import { clientStates, type ClientState } from "@/admin/types";
 import { AddCall } from "@/components/admin/Bookings";
-import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, useAct } from "@/components/admin/kit";
+import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, useAct, useAsked } from "@/components/admin/kit";
 import { WeightChart } from "@/components/dashboard/WeightChart";
 import { ArrowRight, Calendar, Chat, Phone, Plus, Whatsapp } from "@/components/ui/Icons";
 import { SamePerson, SignIn } from "@/components/admin/Access";
@@ -38,7 +38,7 @@ function ClientForm({ start = empty, id = null, onDone }: { start?: Basics; id?:
 export function ClientList({ rows }: { rows: Card[] }) {
   const [view, setView] = useState<"all" | ClientState>("all");
   const [q, setQ] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useAsked();
   const router = useRouter();
   const find = q.trim().toLowerCase();
   const shown = rows.filter((r) => (view === "all" || r.state === view) && (!find || [r.name, r.mobile, r.email, r.city, r.goal].some((t) => t.toLowerCase().includes(find))));
@@ -86,7 +86,7 @@ export type Profile = Basics & {
   orders: { id: string; number: string; when: string; what: string; total: string; state: string; tone: "good" | "wait" | "bad" | "plain" }[] | null;
 };
 
-export function ClientProfile({ c }: { c: Profile }) {
+export function ClientProfile({ c, children }: { c: Profile; children?: ReactNode }) {
   const [busy, run] = useAct();
   const router = useRouter();
   const [open, setOpen] = useState<"edit" | "call" | "plan" | null>(null);
@@ -143,6 +143,7 @@ export function ClientProfile({ c }: { c: Profile }) {
           {c.followUp && <button type="button" disabled={busy} onClick={() => run(() => setFollowUp(c.id, ""), "Done")} className={`${smallBtn} mt-3`}>Done, clear it</button>}
         </Panel>
         <SignIn c={c} />
+        {children}
         {c.did && <Panel title="In their dashboard" i={2}><p className="font-semibold">{c.did.workouts} {c.did.workouts === 1 ? "workout" : "workouts"} done</p>{c.did.last && <p className="mt-2 text-muted [overflow-wrap:anywhere]">Last check-in: {["Tough", "Hard", "OK", "Good", "Great"][c.did.last.rating - 1]}{c.did.last.note && `. "${c.did.last.note}"`}</p>}</Panel>}
         <Panel title="Calls" i={2}>{c.calls.length ? <ul className="-my-2 divide-y divide-line">{c.calls.map((b) => <li key={b.id}><Link href={`/admin/bookings/${b.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 font-semibold hover:text-accent-text">{b.when}<Tag tone={b.tone}>{b.state}</Tag></Link></li>)}</ul> : <p className="text-muted">No calls yet.</p>}</Panel>
         {c.access.length > 0 && <Panel title="Has access to" i={3}><ul className="-my-2 divide-y divide-line">{c.access.map((a, i) => <li key={i} className="flex min-h-12 items-center justify-between gap-3 py-2"><span className="font-semibold">{a.name}</span><span className="text-right text-sm text-muted">{a.until}</span></li>)}</ul></Panel>}

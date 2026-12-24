@@ -90,5 +90,19 @@ export type Message = { at: number; from: "coach" | "client"; text: string; by?:
 /** `seen`: when the client last opened the conversation */
 export type Thread = { client: string; items: Message[]; unread: boolean; seen?: number; sample?: boolean };
 
+/** Something to remember. `who` is the person it is for ("" = everyone), `by` who wrote it. */
+export type Task = {
+  id: string; at: number; text: string;
+  /** "2027-01-05", or "" for any time */
+  due: string;
+  repeat: "" | "day" | "week" | "month";
+  /** The first date, so "every month on the 31st" stays the 31st */
+  start: string;
+  client: string; who: string; by: string;
+  /** When it was done, or 0 */
+  done: number;
+  sample?: boolean;
+};
+
 export type Result = { ok: true; id?: string; note?: string; secret?: string } | { ok: false; error: string };
 export const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
