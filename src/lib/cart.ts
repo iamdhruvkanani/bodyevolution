@@ -71,8 +71,8 @@ export type Priced = {
 };
 
 type Code = { code: string; label: string; percent?: number; amount?: number; friend?: boolean };
-const codes: Code[] = [...coupons, ...sampleCodes.map((code) => ({ code, label: `₹${referral.friendGets} off your first order`, amount: referral.friendGets, friend: true }))];
-export const findCoupon = (code: string) => codes.find((c) => c.code === code.trim().toUpperCase());
+const codes = (): Code[] => [...coupons, ...sampleCodes.map((code) => ({ code, label: `₹${referral.friendGets} off your first order`, amount: referral.friendGets, friend: true }))];
+export const findCoupon = (code: string) => codes().find((c) => c.code === code.trim().toUpperCase());
 
 export function priceCart(items: CartItem[], couponCode?: string | null): Priced {
   const base = items.map(resolve).filter((l): l is Omit<Line, "included"> => l !== null);

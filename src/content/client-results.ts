@@ -10,6 +10,7 @@
  *  3. Add the name (first name is fine) and what happened, e.g. "Lost 9 kg in 5 months".
  * To add more slots copy an entry. The Home page shows the first three.
  */
+import { live } from "@/lib/live";
 export type ClientResult = {
   id: string;
   before?: string;
@@ -19,6 +20,6 @@ export type ClientResult = {
   quote?: string;
 };
 
-export const clientResults: ClientResult[] = [{ id: "1" }, { id: "2" }, { id: "3" }, { id: "4" }, { id: "5" }, { id: "6" }];
+export const clientResults: ClientResult[] = live("clientResults", [{ id: "1" }, { id: "2" }, { id: "3" }, { id: "4" }, { id: "5" }, { id: "6" }]);
 
 export const resultsNote = "Shared with each client's written permission. Results vary from person to person.";

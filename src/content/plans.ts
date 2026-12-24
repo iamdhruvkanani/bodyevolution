@@ -12,6 +12,7 @@
  * The photos now set are STOCK PLACEHOLDERS from Pexels (see docs/IMAGE-CREDITS.md);
  * replace them with your own food photos before launch.
  */
+import { derive, live } from "@/lib/live";
 export type GoalId = "fat-loss" | "muscle-gain" | "pcos" | "diabetes";
 
 export const goals: { id: GoalId; label: string; icon: "chart" | "dumbbell" | "heart" | "leaf" }[] = [
@@ -41,11 +42,13 @@ export type Plan = {
   photo?: string;
   /** Which part of a photo stays in view when it is cropped, e.g. "50% 40%" (default centre) */
   photoPosition?: string;
+  /** true = not on the website */
+  hidden?: boolean;
   /** One example day, shown under "See a sample day" */
   sampleDay: Meal[];
 };
 
-export const plans: Plan[] = [
+const allPlans = live<Plan[]>("plans", [
   {
     id: "12-week-fat-loss",
     photo: "/images/stock/plan-12-week-fat-loss.jpg",
@@ -168,15 +171,16 @@ export const plans: Plan[] = [
       { time: "8:00 pm", meal: "Dalia khichdi with vegetables, curd", kcal: 360 },
     ],
   },
-];
+]);
+export const plans = derive(() => allPlans.filter((p) => !p.hidden));
 
 /** Diet plan + workout program together. Sample prices. */
-export const bundle = {
+export const bundle = live("bundle", {
   title: "Diet plan + workout program. One price.",
   body: "Pair any plan with a workout program and save more than buying them apart.",
   price: 2999,
   was: 3998,
-};
+});
 
 export const planTrust = [
   { label: "Instant access after payment", icon: "check" },

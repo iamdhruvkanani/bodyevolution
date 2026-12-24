@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { RiseText } from "@/components/motion/RiseText";
 import { Bell, Calendar, Info } from "@/components/ui/Icons";
 import { availability } from "@/content/availability";
-import { bookingPreview, consultation } from "@/content/booking";
+import { bookingPreview, bookingSaved, bookingSavedOpen, consultation } from "@/content/booking";
 import { useLang, useT } from "@/i18n/client";
 import { clock, formatDate, longDay } from "@/i18n/dates";
 import type { Answers } from "@/lib/booking";
@@ -38,8 +38,9 @@ export function Booked({ answers, at, preview, onBack }: { answers: Answers; at:
   return (
     <div className="scroll-mt-24">
       {preview && <p role="status" className="mb-8 flex gap-3 rounded-2xl border border-accent bg-accent/10 p-5 leading-relaxed"><Info className="mt-0.5 shrink-0 text-accent" />{bookingPreview}</p>}
+      {!preview && <p role="status" className="mb-8 flex gap-3 rounded-2xl bg-surface p-5 leading-relaxed"><Info className="mt-0.5 shrink-0 text-accent" />{fixed ? bookingSaved : bookingSavedOpen}</p>}
       <h2 ref={box} tabIndex={-1} className="hero-rise font-display text-3xl font-extrabold leading-[1.08] tracking-tight outline-none md:text-5xl">
-        <RiseText text={t(!fixed ? "We will find a time together, {name}." : preview ? "This is what you will see, {name}." : "You are booked, {name}.", words)} />
+        <RiseText text={t(!fixed ? "We will find a time together, {name}." : preview ? "This is what you will see, {name}." : "We are holding your time, {name}.", words)} />
       </h2>
 
       {fixed ? (
@@ -69,9 +70,9 @@ export function Booked({ answers, at, preview, onBack }: { answers: Answers; at:
           </ol>
         </>
       ) : (
-        <p className="hero-in mt-5 max-w-xl text-lg leading-relaxed text-muted">Your coach will message you with a time that fits what you told us, and your reminders start once it is fixed.</p>
+        preview && <p className="hero-in mt-5 max-w-xl text-lg leading-relaxed text-muted">Your coach will message you with a time that fits what you told us, and your reminders start once it is fixed.</p>
       )}
-      <button type="button" onClick={onBack} className="text-link mt-10">Back to my answers</button>
+      {preview && <button type="button" onClick={onBack} className="text-link mt-10">Back to my answers</button>}
     </div>
   );
 }

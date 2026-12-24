@@ -33,9 +33,9 @@ export function PlanCard({ plan, index, className = "" }: { plan: Plan; index: n
           <div>
             <p className="flex items-baseline gap-2">
               <span className="font-display text-3xl font-extrabold leading-none">{rupee(plan.price)}</span>
-              <span className="text-sm text-muted line-through">{rupee(plan.was)}</span>
+              {plan.was > plan.price && <span className="text-sm text-muted line-through">{rupee(plan.was)}</span>}
             </p>
-            <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text">Save {saving(plan)}%</p>
+            {plan.was > plan.price && <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text">Save {saving(plan)}%</p>}
           </div>
           <Link href={`/diet-plans/${plan.id}`} className="btn-brick !min-h-11 !px-4 md:shrink-0">
             View plan <ArrowRight width={15} height={15} />

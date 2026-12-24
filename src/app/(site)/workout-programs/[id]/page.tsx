@@ -13,16 +13,19 @@ import { levelDetails } from "@/content/program-detail";
 import { breadcrumbData, shareCard } from "@/lib/seo";
 import { programs } from "@/content/programs";
 import { alternatesFor } from "@/i18n/config";
+import { loadSite } from "@/server/site";
 
 const later = { ["--d" as string]: "0.25s" } as CSSProperties;
 
 type Params = { params: Promise<{ id: string }> };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await loadSite();
   return programs.map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await loadSite();
   const { id } = await params;
   const p = programs.find((x) => x.id === id);
   if (!p) return { title: "Workout program" };
@@ -91,7 +94,7 @@ export default async function ProgramPage({ params }: Params) {
           </ul>
         </div>
       </section>
-      <ConsultCta title="Not sure it is the right level?" intro="Talk to your coach first. You will leave knowing which program fits, or with one built around you." />
+      <ConsultCta verse="program.cta" title="Not sure it is the right level?" intro="Talk to your coach first. You will leave knowing which program fits, or with one built around you." />
     </div>
   );
 }

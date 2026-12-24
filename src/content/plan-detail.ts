@@ -7,9 +7,10 @@
  * and make no promises about results or health outcomes. A lawyer should check
  * the "check first" and medical wording before launch.
  */
+import { live } from "@/lib/live";
 import type { GoalId } from "@/content/plans";
 
-export const goalDetails: Record<GoalId, { phases: { name: string; body: string }[]; goodFor: string[]; extraCaution?: string }> = {
+export const goalDetails: Record<GoalId, { phases: { name: string; body: string }[]; goodFor: string[]; extraCaution?: string }> = live("goalDetails", {
   "fat-loss": {
     phases: [
       { name: "Reset", body: "Settle into regular meals, a balanced plate and more water. No crash cuts, no skipped meals." },
@@ -44,18 +45,18 @@ export const goalDetails: Record<GoalId, { phases: { name: string; body: string 
     goodFor: ["You want balanced, low-GI Indian meals", "You like clear portion and timing guidance", "You want to eat well without feeling restricted"],
     extraCaution: "If you have diabetes or take medication, check this plan with your doctor before you start, and do not change medication because of a meal plan.",
   },
-};
+});
 
 /** Included with every plan */
-export const commonIncludes = ["Read it online or download the PDF", "A weekly grocery list", "Easy swaps for the days that go off plan", "Access in your account, any time"];
+export const commonIncludes = live("commonIncludes", ["Read it online or download the PDF", "A weekly grocery list", "Easy swaps for the days that go off plan", "Access in your account, any time"]);
 
 /** "Check first if" list, shown on every plan */
-export const checkFirst = [
+export const checkFirst = live("checkFirst", [
   "You are pregnant or breastfeeding",
   "You have a medical condition or take regular medication",
   "You have had an eating disorder",
   "You are under 18",
-];
+]);
 
 /** Split a plan's weeks into three phases, e.g. 8 weeks -> weeks 1 to 3, 4 to 6, 7 to 8 */
 export function phaseRanges(weeks: number): string[] {

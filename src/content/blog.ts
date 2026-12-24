@@ -10,6 +10,7 @@
  * then set `reviewedBy` and the page says so. Keep health claims general, and
  * keep numbers in step with src/lib/calculators.ts. Photos are stock placeholders.
  */
+import { derive, live } from "@/lib/live";
 export type Block =
   | { h: string }
   | { p: string }
@@ -28,10 +29,12 @@ export type Post = {
   photo: string;
   photoPosition?: string;
   reviewedBy?: string;
+  /** true = still being written: not on the website */
+  draft?: boolean;
   blocks: Block[];
 };
 
-export const posts: Post[] = [
+const allPosts = live<Post[]>("posts", [
   {
     slug: "how-to-work-out-your-macros",
     title: "How to work out your macros",
@@ -119,6 +122,7 @@ export const posts: Post[] = [
       { link: "/workout-programs/home-starter", label: "See the Home Starter program" },
     ],
   },
-];
+]);
+export const posts = derive(() => allPosts.filter((p) => !p.draft));
 
 export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);

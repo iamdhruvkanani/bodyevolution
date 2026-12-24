@@ -122,9 +122,9 @@ export function ProgramCard({ program, index }: { program: Program; index: numbe
           <div>
             <p className="flex items-baseline gap-2">
               <span className="font-display text-3xl font-extrabold leading-none">{rupee(program.price)}</span>
-              <span className="text-sm text-white/50 line-through">{rupee(program.was)}</span>
+              {program.was > program.price && <span className="text-sm text-white/50 line-through">{rupee(program.was)}</span>}
             </p>
-            <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#ef7873]">Save {saving(program)}%</p>
+            {program.was > program.price && <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#ef7873]">Save {saving(program)}%</p>}
           </div>
           <Link href={`/workout-programs/${program.id}`} className="btn-brick !min-h-11 !px-4 md:shrink-0">
             View program <ArrowRight width={15} height={15} />

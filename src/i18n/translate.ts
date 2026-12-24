@@ -1,4 +1,5 @@
 import type { Dict } from "@/i18n/config";
+import { phrases } from "@/i18n/phrases";
 
 /**
  * Finds the translation of a piece of English text. Tries, in order:
@@ -31,8 +32,19 @@ function find(text: string, dict: Dict): string | undefined {
   return found.replace(/\{(\d)\}|#/g, (_, n?: string) => numbers[n ? Number(n) - 1 : next++] ?? "");
 }
 
+/** English, with any wording changed in the admin: the whole text, else sentence by sentence and part by part */
+function english(raw: string): string {
+  const edits = phrases.en;
+  if (Object.keys(edits).length === 0 || !hasWords(raw)) return raw;
+  const text = raw.trim().replace(/\s+/g, " ");
+  const part = (s: string) => find(s, edits) ?? s.split(", ").map((p) => find(p, edits) ?? p).join(", ");
+  const done = find(text, edits) ?? text.split(/(?<=[.?!]) (?=[A-Z₹\d])/).map(part).join(" ");
+  return done === text ? raw : `${raw.match(/^\s*/)![0]}${done}${raw.match(/\s*$/)![0]}`;
+}
+
 export function translate(raw: string, dict: Dict | null): string {
-  if (!dict || !hasWords(raw) || DONE.test(raw)) return raw;
+  if (!dict) return english(raw);
+  if (!hasWords(raw) || DONE.test(raw)) return raw;
   const text = raw.trim().replace(/\s+/g, " ");
   const keep = (done: string) => `${raw.match(/^\s*/)![0]}${done}${raw.match(/\s*$/)![0]}`;
 

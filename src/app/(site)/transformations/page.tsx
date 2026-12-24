@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { PageHero } from "@/components/ui/PageHero";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { Section } from "@/components/ui/Section";
 import { clientResults, resultsNote } from "@/content/client-results";
-import { whispers } from "@/content/quotes";
 import { alternatesFor } from "@/i18n/config";
+import { pageMeta } from "@/server/page-meta";
 
-export const metadata: Metadata = {
+export const generateMetadata = pageMeta("/transformations", () => ({
   title: "Client results",
   description: "Before and after photos of Body Evolution clients, shared with their written permission.",
   alternates: alternatesFor("/transformations"),
-};
+}));
 
 /**
  * Every before and after. Photos and names: src/content/client-results.ts
@@ -23,14 +22,14 @@ export default function TransformationsPage() {
   const shown = real.length > 0 ? real : clientResults.slice(0, 3);
   return (
     <>
-      <PageHero crumb="Results" title="Before and after." intro="Real clients, real change. Drag each photo to compare." verse={whispers.transformations.sa} />
+      <PageHero crumb="Results" title="Before and after." intro="Real clients, real change. Drag each photo to compare." verse="results" />
       <Section className="pt-12 md:pt-20">
         <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((r, i) => <li key={r.id} data-reveal="up" style={{ ["--i" as string]: i % 3 } as CSSProperties} className={real.length > 0 ? "" : ["", "hidden sm:block", "hidden lg:block"][i]}><ResultCard result={r} /></li>)}
         </ul>
         <p className="mt-8 text-sm text-muted">{resultsNote}</p>
       </Section>
-      <ConsultCta title="Start your own." />
+      <ConsultCta verse="results.cta" title="Start your own." />
     </>
   );
 }

@@ -24,9 +24,9 @@ export function BundleBanner({ className = "mt-12" }: { className?: string }) {
         <div className="md:text-right">
           <p className="flex items-baseline gap-3 md:justify-end">
             <span className="font-display text-4xl font-extrabold leading-none md:text-5xl">{rupee(bundle.price)}</span>
-            <span className="text-base text-white/55 line-through">{rupee(bundle.was)}</span>
+            {bundle.was > bundle.price && <span className="text-base text-white/55 line-through">{rupee(bundle.was)}</span>}
           </p>
-          <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#ef7873]">Save {saving(bundle)}%</p>
+          {bundle.was > bundle.price && <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#ef7873]">Save {saving(bundle)}%</p>}
           <Link href="/diet-plans" className="btn-brick mt-6 !min-h-12 w-full md:w-auto md:!px-8">
             Build my bundle <ArrowRight width={16} height={16} />
           </Link>

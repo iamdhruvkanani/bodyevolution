@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { features } from "@/config/features";
 import { availability } from "@/content/availability";
 import { useLang, useT } from "@/i18n/client";
 import { clock, formatDate, longDay } from "@/i18n/dates";
@@ -20,7 +21,16 @@ export function SlotPicker({ name, value, onChange }: { name: string; value: str
     return () => clearInterval(t);
   }, []);
 
-  const days = calendar(now);
+  // Times other people already have. The server checks again when the form is sent.
+  const [taken, setTaken] = useState<string[]>([]);
+  useEffect(() => {
+    if (!features.takeBookings) return;
+    const stop = new AbortController();
+    fetch("/taken-times", { signal: stop.signal }).then((r) => r.json()).then((d: { times: string[] }) => setTaken(d.times)).catch(() => {});
+    return () => stop.abort();
+  }, []);
+
+  const days = calendar(now).map((d) => (taken.length ? { ...d, slots: d.slots.filter((s) => !taken.includes(s)) } : d));
   const open = days.filter((d) => d.slots.length > 0);
   const [picked, setPicked] = useState<string | null>(() => (value && value !== "other" && isOpenSlot(value, Date.now()) ? indiaDate(Date.parse(value)) : null));
   const day = open.find((d) => d.date === picked) ?? open[0];

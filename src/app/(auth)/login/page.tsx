@@ -8,7 +8,6 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { login } from "@/content/login";
-import { statements } from "@/content/quotes";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -21,7 +20,7 @@ export default function LoginPage() {
   return (
     <SavedLang><div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <div className="relative flex flex-col overflow-clip px-5 sm:px-10 lg:px-14">
-        <VerseGhost verse={statements.open.sa} size="4rem" drift={0} className="-bottom-1 left-5 sm:left-10 lg:left-14" />
+        <VerseGhost at="login" size="4rem" drift={0} className="-bottom-1 left-5 sm:left-10 lg:left-14" />
         <header className="relative flex h-18 items-center justify-between lg:h-22">
           <Link href="/" aria-label="Body Evolution home"><Logo className="h-7 w-auto lg:h-8" id="hl-login" /></Link>
           <div className="flex items-center gap-3"><Link href="/" className="flex min-h-11 items-center text-sm font-semibold text-muted hover:text-foreground">Back to site</Link><ThemeToggle /></div>

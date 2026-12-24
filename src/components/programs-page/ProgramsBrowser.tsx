@@ -6,11 +6,12 @@ import { ProgramTile } from "@/components/programs-page/ProgramTile";
 import { ChevronDown } from "@/components/ui/Icons";
 import { TabRow, type Tab } from "@/components/ui/TabRow";
 import { levels, programs, type Program } from "@/content/programs";
+import { derive } from "@/lib/live";
 import { useQueryFilters } from "@/lib/query-filters";
 
 type Where = "any" | "home" | "gym";
 type Sort = "popular" | "price-asc" | "price-desc" | "weeks-asc";
-const DAYS = ["any", ...Array.from(new Set(programs.map((p) => String(p.daysPerWeek)))).sort()];
+const DAYS = derive(() => ["any", ...Array.from(new Set(programs.map((p) => String(p.daysPerWeek)))).sort()]);
 const LEVELS = ["all", ...levels.map((l) => l.id)];
 const defaults = { level: "all", where: "any", days: "any", sort: "popular" } as { level: string; where: Where; days: string; sort: Sort };
 const sorters: Record<Sort, (a: Program, b: Program) => number> = {

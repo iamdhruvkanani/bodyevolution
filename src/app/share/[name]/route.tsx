@@ -6,35 +6,46 @@ import sharp from "sharp";
 import { siteConfig } from "@/config/site";
 import { posts } from "@/content/blog";
 import { levels, programs } from "@/content/programs";
+import { loadSite } from "@/server/site";
+import { store } from "@/server/store";
 
 /**
  * Link pictures: what WhatsApp, Instagram and Facebook show when a page is
- * shared. One for the site, one for each program and article, made at build
- * time from the page's own name and photo. JPEG, because WhatsApp skips
+ * shared. One for the site, one for each program and article, made
+ * from the page's own name and photo. JPEG, because WhatsApp skips
  * pictures that are too heavy.
  */
 type CardData = { title: string; small: string; photo: string; position?: string };
-const cards: Record<string, CardData> = {
+const cards = (): Record<string, CardData> => ({
   site: { title: siteConfig.tagline, small: "One-to-one online coaching", photo: "/images/stock/hero-coach.jpg" },
   ...Object.fromEntries(programs.map((p) => [`program-${p.id}`, { title: p.name, small: `${levels.find((l) => l.id === p.level)?.label}, ${p.weeks} weeks`, photo: p.photo ?? "/images/stock/hero-coach.jpg", position: p.photoPosition }])),
   ...Object.fromEntries(posts.map((p) => [`blog-${p.slug}`, { title: p.title, small: `${p.minutes} minute read`, photo: p.photo, position: p.photoPosition }])),
-};
+});
 
-export function generateStaticParams() {
-  return Object.keys(cards).map((k) => ({ name: `${k}.jpg` }));
+export async function generateStaticParams() {
+  await loadSite();
+  return Object.keys(cards()).map((k) => ({ name: `${k}.jpg` }));
 }
 
 const root = process.cwd();
+/** A photo from /public/images, or one uploaded in the admin */
+async function photoFile(src: string) {
+  const uploaded = src.match(/^\/media\/([a-z0-9]+\.webp)$/);
+  const file = uploaded ? await store.getFile(uploaded[1]) : undefined;
+  const safe = /^\/images\/[\w/-]+\.(jpe?g|png|webp|avif)$/i.test(src) ? src : "/images/stock/hero-coach.jpg";
+  return file ?? readFile(join(root, "public", safe));
+}
 const W = 1200, H = 630, PHOTO = 620;
 
 export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  const card = cards[name.replace(/\.jpg$/, "")];
+  await loadSite();
+  const card = cards()[name.replace(/\.jpg$/, "")];
   if (!card) return new Response("Not found", { status: 404 });
 
   const [bold, semi] = await Promise.all(["Montserrat-800.ttf", "Montserrat-600.ttf"].map((f) => readFile(join(root, "assets/fonts", f))));
   // Crop the photo the way the page does, keeping its chosen part in view
-  const source = sharp(await readFile(join(root, "public", card.photo)));
+  const source = sharp(await photoFile(card.photo));
   const { width = 1, height = 1 } = await source.metadata();
   const [px, py] = (card.position ?? "50% 50%").split(" ").map((v) => parseFloat(v) / 100);
   const scale = Math.max(PHOTO / width, H / height);

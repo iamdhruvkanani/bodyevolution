@@ -889,3 +889,16 @@ body {
 :root[data-theme] .verse-ghost[data-tone="onAccent"] {
   --vg: rgb(255 255 255 / 0.14);
 }
+/* How strongly it shows, chosen per place in the admin */
+.verse-ghost[data-strength="soft"] {
+  opacity: 0.55;
+}
+:root[data-theme] .verse-ghost[data-strength="strong"] {
+  --vg: color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+:root[data-theme] .verse-ghost[data-strength="strong"][data-tone="onDark"] {
+  --vg: rgb(255 255 255 / 0.15);
+}
+:root[data-theme] .verse-ghost[data-strength="strong"][data-tone="onAccent"] {
+  --vg: rgb(255 255 255 / 0.26);
+}

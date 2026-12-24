@@ -3,7 +3,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ArrowRight, Instagram, Mail, Whatsapp, YouTube } from "@/components/ui/Icons";
-import { footerGroups, legalRoutes, siteConfig } from "@/config/site";
+import { footerGroups, legalRoutes, siteConfig, siteDescription } from "@/config/site";
 
 const linkCls = "inline-flex min-h-9 items-center text-sm text-white/70 transition-colors hover:text-white";
 
@@ -33,7 +33,7 @@ export function Footer() {
           <Link href="/" aria-label={`${name} home`} className="inline-block">
             <Logo className="h-8 w-auto" id="hl-footer" animate={false} onDark />
           </Link>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">{siteConfig.description}</p>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">{siteDescription()}</p>
 
           <ul className="mt-6 space-y-1">
             {whatsapp && (

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { PricingCards } from "@/components/home/membership/PricingCards";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { Benefits, H2, ValueCompare } from "@/components/membership-page/MembershipSections";
@@ -8,21 +7,21 @@ import { Section } from "@/components/ui/Section";
 import { features } from "@/config/features";
 import { faqs } from "@/content/faq";
 import { trial } from "@/content/membership";
-import { statements } from "@/content/quotes";
 import { alternatesFor } from "@/i18n/config";
+import { pageMeta } from "@/server/page-meta";
 
-export const metadata: Metadata = {
+export const generateMetadata = pageMeta("/membership", () => ({
   title: "Membership",
   description: `One membership, every workout program. New content every month, ${features.dietPlans ? "member-only diet plans, " : ""}weekly check-ins and priority support. Change or cancel any time.`,
   alternates: alternatesFor("/membership"),
-};
+}));
 
 /** The Membership page. Plans, perks, trial and billing: src/content/membership.ts. Questions: src/content/faq.ts */
 export default function MembershipPage() {
   const questions = faqs.filter((f) => f.category === "membership" && f.id !== "member-gets");
   return (
     <>
-      <PageHero crumb="Membership" title="Every program, one membership." intro="The whole workout library and a weekly check-in with your coach. Change or cancel any time." verse={statements.mid.sa} />
+      <PageHero crumb="Membership" title="Every program, one membership." intro="The whole workout library and a weekly check-in with your coach. Change or cancel any time." verse="membership" />
 
       <section id="plans" aria-label="Membership prices" className="scroll-mt-20 bg-panel py-12 text-white md:py-20">
         <div className="container-page">
@@ -39,7 +38,7 @@ export default function MembershipPage() {
         <H2 text="Good to know." />
         <Accordion items={questions} />
       </Section>
-      <ConsultCta title="Not sure yet? Talk first." intro="Your coach will tell you if a membership, one program or a personal plan fits you best." />
+      <ConsultCta verse="membership.cta" title="Not sure yet? Talk first." intro="Your coach will tell you if a membership, one program or a personal plan fits you best." />
     </>
   );
 }

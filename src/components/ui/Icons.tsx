@@ -54,3 +54,5 @@ export const Send = (p: P) => (<svg {...base} {...p}><path d="M4 12l16-7.500-5 1
 export const Globe = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M3.500 9.500h17M3.500 14.500h17M12 3c-5 5.500-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18" /></svg>);
 /** WhatsApp's own shape: a speech bubble with a handset */
 export const Whatsapp = (p: P) => (<svg {...base} {...p}><path d="M3.500 20.500l1.300-4.500A8.700 8.700 0 1 1 8 19.200z" /><path d="M9 8.300c-.6.600-.8 1.500-.3 2.600.9 2 2.400 3.500 4.400 4.400 1.100.5 2 .3 2.600-.3l.4-.9-2-1.200-1 .8c-1-.5-1.800-1.300-2.300-2.300l.8-1-1.200-2z" fill="currentColor" stroke="none" /></svg>);
+export const Picture = (p: P) => (<svg {...base} {...p}><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4 3 2 4-4 4.5 4.5" /></svg>);
+export const Sliders = (p: P) => (<svg {...base} {...p}><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>);

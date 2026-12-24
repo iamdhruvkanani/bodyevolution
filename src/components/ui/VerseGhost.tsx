@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
+import { verses, type VersePlace } from "@/content/verses";
 
 /**
- * One Sanskrit verse, large and faint, behind a section. It is background only:
+ * The Sanskrit verse for one place, large and faint, behind a section. Which verse
+ * goes where: src/content/verses.ts, or the admin. It is background only:
  * no translation, not selectable, and hidden from screen readers. The text is
  * drawn by CSS from a data attribute (see .verse-ghost in globals.css).
  *
@@ -12,15 +14,18 @@ import type { CSSProperties } from "react";
  * `className` (for example "bottom-4 left-0"). Give it clear space: it should
  * not run behind small text.
  */
-export function VerseGhost({ verse, tone = "default", className = "", size, drift = 70 }: { verse: string; tone?: "default" | "onDark" | "onAccent"; className?: string; /** e.g. "7rem"; scales with the screen by default */ size?: string; /** How far it slides, in px each way */ drift?: number }) {
+export function VerseGhost({ at, tone = "default", className = "", size, drift = 70 }: { at: VersePlace; tone?: "default" | "onDark" | "onAccent"; className?: string; /** e.g. "7rem"; scales with the screen by default */ size?: string; /** How far it slides, in px each way */ drift?: number }) {
+  const { sa, show, strength } = verses[at];
+  if (!show || !sa.trim()) return null;
   return (
     <div
       aria-hidden="true"
+      data-strength={strength}
       data-tone={tone}
       className={`verse-ghost pointer-events-none absolute select-none ${className}`}
       style={size ? ({ ["--vg-size" as string]: size } as CSSProperties) : undefined}
     >
-      <span data-t={verse} className="px-drift block" style={{ ["--px" as string]: `${drift}px` } as CSSProperties} />
+      <span data-t={sa} className="px-drift block" style={{ ["--px" as string]: `${drift}px` } as CSSProperties} />
     </div>
   );
 }

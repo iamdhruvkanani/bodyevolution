@@ -28,7 +28,7 @@ export function HomeV2() {
         <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text={home.faq.title} /></h2>
         <div data-reveal="up"><Accordion items={homeFaqs} /></div>
       </Section>
-      <ConsultCta />
+      <ConsultCta verse="home.cta" />
     </>
   );
 }

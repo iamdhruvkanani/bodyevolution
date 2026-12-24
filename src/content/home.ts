@@ -2,10 +2,11 @@
  * HOME PAGE: the words on the current Home page (src/components/home-v2/).
  * The original Home page has its own files (hero.ts, how-it-works.ts, faq.ts...) and is not affected.
  */
+import { derive, live } from "@/lib/live";
 import type { AccordionItem } from "@/components/ui/Accordion";
-import { consultation } from "@/content/booking";
+import { withDeposit } from "@/content/booking";
 
-export const home = {
+export const home = live("home", {
   hero: {
     before: "Change your ",
     accent: "lifestyle",
@@ -38,12 +39,14 @@ export const home = {
   tools: { title: "Know your numbers.", intro: "Free calculators that run on your phone. Nothing you type is sent or saved." },
   faq: { title: "Before you book." },
   cta: { title: "Your plan starts with a conversation.", intro: "Tell us about your body, your food and your week. We take it from there." },
-};
+});
 
-export const homeFaqs: AccordionItem[] = [
+const homeFaqsText = live<AccordionItem[]>("homeFaqs", [
   { id: "call", q: "What happens on the consultation?", a: "You meet your coach one to one on Google Meet. You go through your form together, talk about your goal, health, food and routine, and agree what the plan should look like." },
-  { id: "deposit", q: `What is the ₹${consultation.deposit} for?`, a: "It is a deposit that books your time with the coach. You pay it at the end of the booking form, and your Google Meet link then arrives by email." },
+  { id: "deposit", q: "What is the ₹{deposit} for?", a: "It is a deposit that books your time with the coach. You pay it at the end of the booking form, and your Google Meet link then arrives by email." },
   { id: "form", q: "What will the form ask me?", a: "Your goal, height and weight, medical history, medicines and allergies, what you eat on a normal day, your work, sleep and training, and the times that suit you. It is what your coach needs to prepare." },
   { id: "need", q: "Do I need a consultation to buy a workout program?", a: "No. Workout programs and membership are open to everyone. The consultation is for a plan written for you." },
   { id: "medical", q: "Is this medical advice?", a: "No. This is coaching. If you have a medical condition, are pregnant or take medication, check with your doctor before you start." },
-];
+]);
+/** "{deposit}" becomes the current amount */
+export const homeFaqs = derive(() => withDeposit(homeFaqsText));

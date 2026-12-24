@@ -12,6 +12,7 @@
  * replace them with your own training footage stills before launch.
  * Trailer: when the video platform is connected, `trailer` will hold the video id.
  */
+import { derive, live } from "@/lib/live";
 export type Level = "beginner" | "intermediate" | "advanced";
 export type Where = "home" | "gym";
 
@@ -45,9 +46,11 @@ export type Program = {
   /** Framing for the wide photo on the program page and dashboard, where it differs */
   heroPosition?: string;
   trailer?: string;
+  /** true = not on the website */
+  hidden?: boolean;
 };
 
-export const programs: Program[] = [
+const allPrograms = live<Program[]>("programs", [
   {
     id: "home-starter",
     photo: "/images/stock/program-home-starter.jpg",
@@ -154,6 +157,7 @@ export const programs: Program[] = [
     tag: "New",
     weeklyUnlock: true,
   },
-];
+]);
+export const programs = derive(() => allPrograms.filter((p) => !p.hidden));
 
 export const programTrust = "Videos play only on this website for logged-in buyers, so your access stays yours.";

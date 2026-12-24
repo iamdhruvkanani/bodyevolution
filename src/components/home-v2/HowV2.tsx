@@ -5,7 +5,6 @@ import { ArrowRight } from "@/components/ui/Icons";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { consultSteps } from "@/content/booking";
 import { home } from "@/content/home";
-import { statements } from "@/content/quotes";
 
 /**
  * Consultation first. The heading stays put while the four steps stack up on
@@ -15,7 +14,7 @@ export function HowV2() {
   return (
     <section id="how" className="relative scroll-mt-20 overflow-clip bg-panel text-white">
       <div className="container-page relative grid gap-10 pb-36 pt-16 md:pb-48 md:pt-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <VerseGhost verse={statements.mid.sa} tone="onDark" className="-bottom-1 left-5 md:left-8" size="clamp(3.25rem, 6.6vw, 6.25rem)" />
+        <VerseGhost at="home.how" tone="onDark" className="-bottom-1 left-5 md:left-8" size="clamp(3.25rem, 6.6vw, 6.25rem)" />
         <div className="lg:sticky lg:top-36 lg:self-start">
           <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-5xl xl:text-6xl"><RiseText text={home.how.title} /></h2>
           <p data-reveal="up" className="mt-5 max-w-md text-base leading-relaxed text-white/75 md:text-lg">{home.how.intro}</p>

@@ -6,20 +6,23 @@
  *  1. Fill in `business` and the contact details in src/config/site.ts.
  *  2. Decide the points in `decisions` below.
  *  3. Have a lawyer in India read all four pages.
- *  4. Set `legalStatus` to "final" and the date. That removes the "Draft" notice
+ *  4. Set `legalInfo.status` to "final" and the date. That removes the "Draft" notice
  *     and lets Google list the pages.
  *
  * Anything written as {like this} is filled from those settings. While it is
  * empty, the page shows a highlighted gap instead, so nothing is made up.
  */
+import { live } from "@/lib/live";
 import { business, siteConfig } from "@/config/site";
 import { consultation } from "@/content/booking";
 
-export const legalStatus: "draft" | "final" = "draft";
-export const legalUpdated = ""; // e.g. "2 January 2027"
+export const legalInfo = live("legalInfo", {
+  status: "draft" as "draft" | "final",
+  updated: "", // e.g. "2 January 2027"
+});
 
 /** YOUR DECISIONS. Write each as the end of the sentence shown beside it. */
-export const decisions = {
+export const decisions = live("decisions", {
   /** "If you go ahead with a plan, the deposit ..." */
   depositAfterwards: "", // e.g. "is taken off the plan's price" or "is separate from the plan's price"
   /** "You can move or cancel your call for free up to ... before it starts." */
@@ -34,15 +37,17 @@ export const decisions = {
   refundDays: "", // e.g. "7 working days"
   /** "We keep your health answers and progress for ... after your last plan or membership ends." */
   keepRecords: "", // e.g. "12 months"
-};
+});
 
-const values: Record<string, [value: string, gap: string]> = {
+const values = (): Record<string, [value: string, gap: string]> => ({
   legalName: [business.legalName, "your registered business name"],
   address: [business.address, "your address"],
   city: [business.city, "your city"],
   officer: [business.grievanceOfficer, "name of the person who handles complaints"],
   officerEmail: [business.grievanceEmail || siteConfig.contactEmail, "complaints email"],
   email: [siteConfig.contactEmail, "your email"],
+  deposit: [String(consultation.deposit), "deposit"],
+  where: [consultation.where, "where"],
   depositAfterwards: [decisions.depositAfterwards, "to decide: comes off the plan price, or is separate"],
   rescheduleNotice: [decisions.rescheduleNotice, "to decide: how much notice"],
   lateCancel: [decisions.lateCancel, "to decide: what happens to the deposit"],
@@ -50,12 +55,13 @@ const values: Record<string, [value: string, gap: string]> = {
   membershipRefund: [decisions.membershipRefund, "to decide: refund, or access until the period ends"],
   refundDays: [decisions.refundDays, "to decide: number of days"],
   keepRecords: [decisions.keepRecords, "to decide: how long"],
-};
+});
 
 /** Splits a line into plain text and filled or empty gaps, for LegalPage to draw */
 export function pieces(line: string): { text: string; gap?: boolean }[] {
+  const all = values();
   return line.split(/(\{\w+\})/).filter(Boolean).map((part) => {
-    const v = values[part.slice(1, -1)];
+    const v = all[part.slice(1, -1)];
     if (!part.startsWith("{") || !v) return { text: part };
     return v[0] ? { text: v[0] } : { text: v[1], gap: true };
   });
@@ -73,7 +79,7 @@ const complaints: LegalSection = {
   ],
 };
 
-export const privacy: LegalDoc = {
+export const privacy: LegalDoc = live("legal.privacy", {
   href: "/privacy",
   name: "Privacy Policy",
   title: "Your details stay yours.",
@@ -119,9 +125,9 @@ export const privacy: LegalDoc = {
     { id: "changes", title: "Changes to this page", body: ["If we change something important, we will tell clients by email before it takes effect."] },
     complaints,
   ],
-};
+});
 
-export const terms: LegalDoc = {
+export const terms: LegalDoc = live("legal.terms", {
   href: "/terms",
   name: "Terms of Service",
   title: "The rules, in plain words.",
@@ -133,7 +139,7 @@ export const terms: LegalDoc = {
     {
       id: "consult", title: "Consultations",
       list: [
-        `A deposit of ₹${consultation.deposit} books your time with the coach on ${consultation.where}.`,
+        "A deposit of ₹{deposit} books your time with the coach on {where}.",
         "If you go ahead with a plan, the deposit {depositAfterwards}.",
         "Please be on time. A late start does not make the call longer.",
         "The call may not be recorded by either side unless both agree.",
@@ -158,9 +164,9 @@ export const terms: LegalDoc = {
     { id: "law", title: "Which law applies", body: ["Indian law applies. If we cannot settle a matter together, the courts of {city} decide, unless consumer law lets you go to one nearer to you."] },
     complaints,
   ],
-};
+});
 
-export const refunds: LegalDoc = {
+export const refunds: LegalDoc = live("legal.refunds", {
   href: "/refund-policy",
   name: "Refund Policy",
   title: "Cancelling and refunds.",
@@ -168,7 +174,7 @@ export const refunds: LegalDoc = {
   short: ["If we cancel your call, you choose a new time or your money back.", "Cancel a membership any time, from your account.", "Charged twice by mistake? You get the extra back in full."],
   sections: [
     {
-      id: "consult", title: `The ₹${consultation.deposit} consultation deposit`,
+      id: "consult", title: "The ₹{deposit} consultation deposit",
       list: [
         "You can move or cancel your call for free up to {rescheduleNotice} before it starts.",
         "If you cancel later than that or miss the call, {lateCancel}.",
@@ -184,9 +190,9 @@ export const refunds: LegalDoc = {
     { id: "delivery", title: "Delivery", body: ["Everything we sell is online, so nothing is posted to you. Programs and membership open in your account after payment. The link for your call comes by email."] },
     complaints,
   ],
-};
+});
 
-export const medical: LegalDoc = {
+export const medical: LegalDoc = live("legal.medical", {
   href: "/medical-disclaimer",
   name: "Medical Disclaimer",
   title: "Coaching, not medical care.",
@@ -204,6 +210,6 @@ export const medical: LegalDoc = {
     { id: "results", title: "Results differ", body: ["Every body responds in its own way. Stories and photos from clients show what happened to them, not what will happen to you."] },
     { id: "medicine", title: "Your medicines", body: ["Never stop, start or change a medicine because of something you read or heard from us. That is for your doctor to decide."] },
   ],
-};
+});
 
 export const legalDocs = [privacy, terms, refunds, medical];

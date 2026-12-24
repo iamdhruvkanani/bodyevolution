@@ -6,10 +6,11 @@
  * only checked in the browser can be bypassed). Ask your accountant about taxes
  * and invoices (GST) before launch; this page makes no tax claims.
  */
-export const coupons = [
+import { live } from "@/lib/live";
+export const coupons = live("coupons", [
   { code: "WELCOME10", percent: 10, label: "10% off your order" },
   { code: "FIT15", percent: 15, label: "15% off your order" },
-];
+]);
 
 export const checkoutSteps = ["Cart", "Your details", "Pay"] as const;
 

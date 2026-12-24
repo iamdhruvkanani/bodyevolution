@@ -5,11 +5,12 @@ import { PlanCard } from "@/components/home/plans/PlanCard";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { TabRow, type Tab } from "@/components/ui/TabRow";
 import { goals, plans } from "@/content/plans";
+import { derive } from "@/lib/live";
 import { getGoal, getServerGoal, setGoal, subscribe, type Goal } from "@/lib/goal-store";
 
 const countFor = (id: Goal) => (id === "all" ? plans.length : plans.filter((p) => p.goal === id).length);
 const base: { id: Goal; label: string }[] = [{ id: "all", label: "All plans" }, ...goals.map((g) => ({ id: g.id as Goal, label: g.label }))];
-const tabs: Tab<Goal>[] = base.map((t) => ({ ...t, count: countFor(t.id) }));
+const tabs: Tab<Goal>[] = derive(() => base.map((t) => ({ ...t, count: countFor(t.id) })));
 
 /** Goal tabs + the plan cards. The selected goal is shared with the hero buttons through goal-store. */
 export function PlanBrowser() {

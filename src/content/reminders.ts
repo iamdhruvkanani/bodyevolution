@@ -10,10 +10,11 @@
  * Business Platform, where each message below must be approved as a template
  * first. They may only go to people who picked that way of being reminded.
  */
+import { live } from "@/lib/live";
 export type Reminder = { id: string; hoursBefore: number | null; when: string; text: string };
 
-export const reminders: Reminder[] = [
+export const reminders: Reminder[] = live("reminders", [
   { id: "booked", hoursBefore: null, when: "Right away", text: "Hi {name}, you are booked with {coach} on {day} at {time}. Your Google Meet link is in this message." },
   { id: "day", hoursBefore: 24, when: "The day before", text: "Hi {name}, your call with {coach} is tomorrow at {time}. Keep any blood reports and your questions handy. Need to move it? Reply here." },
   { id: "hour", hoursBefore: 1, when: "An hour before", text: "Hi {name}, your call with {coach} starts at {time}. Tap the Google Meet link to join." },
-];
+]);

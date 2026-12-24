@@ -8,7 +8,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowRight, Close, Whatsapp, User } from "@/components/ui/Icons";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { headerNav, siteConfig } from "@/config/site";
-import { statements } from "@/content/quotes";
 
 const i = (n: number) => ({ ["--i" as string]: n }) as CSSProperties;
 
@@ -32,7 +31,7 @@ export function MobileMenu() {
 
       <dialog ref={box} aria-label="Menu" className="hd-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overflow-x-clip bg-[#071c37] text-white">
         <div className="relative flex min-h-full flex-col">
-          <VerseGhost verse={statements.close.sa} tone="onDark" size="4.5rem" className="bottom-44 left-4 [@media(max-height:700px)]:hidden" drift={0} />
+          <VerseGhost at="menu" tone="onDark" size="4.5rem" className="bottom-44 left-4 [@media(max-height:700px)]:hidden" drift={0} />
           <div className="container-page flex h-16 shrink-0 items-center justify-between">
             <Link href="/" onClick={close} aria-label="Body Evolution home"><Logo className="h-7 w-auto" id="hl-menu" animate={false} onDark /></Link>
             <button type="button" onClick={close} className="grid size-11 place-items-center rounded-[3px] bg-white/10"><Close width={22} height={22} /><span className="sr-only">Close menu</span></button>

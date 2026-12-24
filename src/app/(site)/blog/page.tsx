@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { PostRow } from "@/components/blog/PostRow";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
 import { ParallaxPhoto } from "@/components/motion/ParallaxPhoto";
@@ -6,15 +5,15 @@ import { ArrowRight } from "@/components/ui/Icons";
 import { PageHero } from "@/components/ui/PageHero";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { posts } from "@/content/blog";
-import { whispers } from "@/content/quotes";
 import Link from "@/i18n/Link";
 import { alternatesFor } from "@/i18n/config";
+import { pageMeta } from "@/server/page-meta";
 
-export const metadata: Metadata = {
+export const generateMetadata = pageMeta("/blog", () => ({
   title: "Blog",
   description: "Short, practical articles on Indian food, protein, macros and training at home.",
   alternates: alternatesFor("/blog"),
-};
+}));
 
 /** All articles: the newest large, the rest in a list. Articles: src/content/blog.ts */
 export default function BlogPage() {
@@ -23,7 +22,7 @@ export default function BlogPage() {
     <>
       <PageHero crumb="Blog" title="Eat well. Train well." intro="Short reads you can use today." />
       <div className="relative overflow-x-clip pb-28 md:pb-44">
-      <VerseGhost verse={whispers.plans.sa} className="bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
+      <VerseGhost at="blog" className="bottom-3 left-0 md:left-auto md:right-0" size="clamp(3rem, 6.4vw, 6rem)" />
       <div className="container-page relative">
         <Link href={`/blog/${first.slug}`} className="group relative -mt-12 flex min-h-[26rem] flex-col justify-end overflow-clip rounded-2xl bg-[#071c37] text-white md:-mt-20 md:min-h-[34rem]">
           <ParallaxPhoto src={first.photo} position={first.photoPosition} distance={48} preload sizes="(min-width: 1280px) 76rem, 100vw" imageClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
@@ -40,7 +39,7 @@ export default function BlogPage() {
         <ul className="mt-6 md:mt-10">{rest.map((p, i) => <PostRow key={p.slug} post={p} i={i} />)}</ul>
       </div>
       </div>
-      <ConsultCta title="Want it done for you?" intro="Talk to your coach, and get a plan built around your kitchen and your week." />
+      <ConsultCta verse="blog.cta" title="Want it done for you?" intro="Talk to your coach, and get a plan built around your kitchen and your week." />
     </>
   );
 }

@@ -10,12 +10,18 @@
  * Health answers are sensitive personal data. Ask only what the coach really
  * uses, and have a lawyer check the consent wording before launch.
  */
-export const consultation = {
-  coach: "Yash Gandhi",
+import { coach } from "@/content/coach";
+import { derive, live } from "@/lib/live";
+const settings = live("consultation", {
   /** Booking deposit in rupees */
   deposit: 500,
   where: "Google Meet",
-};
+});
+/** The coach's name comes from src/content/coach.ts, so it is only written once */
+export const consultation = derive(() => ({ coach: coach.name, ...settings }));
+
+/** Text may say {deposit}; the current amount goes in */
+export const withDeposit = <T>(v: T): T => JSON.parse(JSON.stringify(v).replaceAll("{deposit}", String(consultation.deposit)));
 
 export type Option = { id: string; label: string };
 export type Question = {
@@ -43,7 +49,7 @@ export type Step = { id: string; short: string; title: string; intro: string; qu
 
 const yesNo: Option[] = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
 
-export const steps: Step[] = [
+export const steps: Step[] = live("steps", [
   {
     id: "you",
     short: "You",
@@ -152,7 +158,7 @@ export const steps: Step[] = [
       { id: "ask", label: "Anything you want to ask on the call?", type: "area" },
     ],
   },
-];
+]);
 
 /** The last step, after all the questions */
 export const review = {
@@ -168,14 +174,21 @@ export const bookingConsents = [
 ] as const;
 
 /** What happens, in order. Shown beside the form and on the Home page. */
-export const consultSteps = [
+const stepsText = live("consultSteps", [
   { title: "Fill in the form", body: "Your goal, health, food and routine, so the call starts with you and not with questions." },
-  { title: `Pay the ₹${consultation.deposit} deposit`, body: "It books your time with the coach. UPI, cards and net banking, through Razorpay." },
+  { title: "Pay the ₹{deposit} deposit", body: "It books your time with the coach. UPI, cards and net banking, through Razorpay." },
   { title: "Meet on Google Meet", body: "Your link arrives by email. Talk it through one to one, from wherever you are." },
   { title: "Get your plan", body: "Your coach writes it after the call, around your body, your kitchen and your week." },
-];
+]);
+export const consultSteps = derive(() => withDeposit(stepsText));
 
 export const draftNote = "Your answers stay in this browser tab and clear when you close it.";
+
+/** The same line while booking forms are kept: see takeBookings in src/config/features.ts */
+export const draftNoteSending = "Your answers stay on this device until you send them. Only your coach's team can read them.";
+/** After sending, while online payment is not connected */
+export const bookingSaved = "We have your answers and are holding this time. Your coach will message you about the deposit, and your call is confirmed once it is paid.";
+export const bookingSavedOpen = "We have your answers. Your coach will message you to agree on a time and about the deposit.";
 
 /** Shown instead of taking money, until Razorpay, email and Google Meet are connected */
 export const bookingPreview = "Preview only. Online payment is not connected yet, so no money was taken, your answers were not sent and nothing is booked.";

@@ -2,7 +2,7 @@
  * The consultation form's rules: plain functions with no UI, so they are easy
  * to check. The questions are in src/content/booking.ts.
  */
-import { consultation, steps, type Question, type Step } from "@/content/booking";
+import { steps, type Question, type Step } from "@/content/booking";
 import type { Lang } from "@/i18n/config";
 import { clock, longDay } from "@/i18n/dates";
 import { isOpenSlot } from "@/lib/slots";
@@ -70,20 +70,15 @@ export function readable(q: Question, answers: Answers, lang: Lang = "en"): stri
 export const cleanAnswers = (answers: Answers): Answers =>
   Object.fromEntries(steps.flatMap((s) => s.questions).filter((q) => isAsked(q, answers) && list(answers[q.id]).length > 0).map((q) => [q.id, answers[q.id]]));
 
-export type BookingResult = { status: "preview"; at: number };
-
 /**
- * THE PLACE TO CONNECT PAYMENT. Today it only says "preview": nothing is sent.
+ * What came of sending the form. "preview": nothing was sent, because booking forms
+ * are not kept yet. "saved": it is in the admin and the time is held. "taken":
+ * someone else just got that time.
  *
- * When the backend is ready this becomes a call to the server, which should:
- *  1. run checkStep() on every step again (never trust the browser),
- *  2. save the answers encrypted, readable by the client and the coach only,
- *  3. hold the chosen time, so two people cannot book it, and create a Razorpay
- *     order for consultation.deposit,
- *  4. on the verified payment webhook, create the Google Meet event, email the
- *     link to the client and schedule reminderPlan() (src/lib/reminders.ts).
+ * Sending happens in src/server/actions/booking.ts. TO CONNECT PAYMENT, make a
+ * Razorpay order there for consultation.deposit after the form is saved, and mark
+ * the booking as paid when Razorpay's signed webhook arrives. Then create the
+ * Google Meet event and schedule reminderPlan() (src/lib/reminders.ts).
  */
-export async function bookConsultation(answers: Answers): Promise<BookingResult> {
-  void { answers: cleanAnswers(answers), amount: consultation.deposit };
-  return { status: "preview", at: Date.now() };
-}
+export type BookingResult = { status: "preview" | "saved" | "taken"; at: number } | { status: "failed"; at: number; message: string };
+export const notSent = (): BookingResult => ({ status: "preview", at: Date.now() });

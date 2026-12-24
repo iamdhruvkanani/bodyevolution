@@ -6,16 +6,16 @@ import { VerseGhost } from "@/components/ui/VerseGhost";
 import { siteConfig } from "@/config/site";
 import { consultation } from "@/content/booking";
 import { home } from "@/content/home";
-import { statements } from "@/content/quotes";
+import type { VersePlace } from "@/content/verses";
 
 /** The closing block, used at the end of the Home page and the inner pages. WhatsApp shows once a number is set. */
-export function ConsultCta({ title = home.cta.title, intro = home.cta.intro }: { title?: string; intro?: string }) {
+export function ConsultCta({ title = home.cta.title, intro = home.cta.intro, verse }: { title?: string; intro?: string; verse: VersePlace }) {
   const { whatsapp } = siteConfig;
   return (
     <section data-consult-cta className="py-16 md:py-24">
       <div className="container-page">
         <div className="relative overflow-clip rounded-2xl bg-[#c53a37] px-6 pb-28 pt-14 text-white md:px-14 md:pb-36 md:pt-20">
-          <VerseGhost verse={statements.close.sa} tone="onAccent" className="-bottom-2 left-6 md:left-12" size="clamp(3.25rem, 6.2vw, 5.75rem)" />
+          <VerseGhost at={verse} tone="onAccent" className="-bottom-2 left-6 md:left-12" size="clamp(3.25rem, 6.2vw, 5.75rem)" />
           <CtaArt className="absolute -right-6 -top-10 hidden size-72 opacity-60 lg:block" />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
             <div className="max-w-2xl">

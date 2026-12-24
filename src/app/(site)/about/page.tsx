@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "@/i18n/Link";
 import type { CSSProperties } from "react";
 import { ConsultCta } from "@/components/home-v2/ConsultCta";
@@ -9,20 +8,20 @@ import { PageHero } from "@/components/ui/PageHero";
 import { CoachPhoto } from "@/components/ui/CoachPhoto";
 import { Section } from "@/components/ui/Section";
 import { coach } from "@/content/coach";
-import { statements } from "@/content/quotes";
 import { alternatesFor } from "@/i18n/config";
+import { pageMeta } from "@/server/page-meta";
 
-export const metadata: Metadata = {
+export const generateMetadata = pageMeta("/about", () => ({
   title: "About",
   description: `${coach.name} coaches at Body Evolution. Every plan starts with a one-to-one conversation.`,
   alternates: alternatesFor("/about"),
-};
+}));
 
 /** Who is behind Body Evolution. Facts, photo and message: src/content/coach.ts (empty ones stay hidden). */
 export default function AboutPage() {
   return (
     <>
-      <PageHero crumb="About" title="A lifestyle, not a crash diet." intro="Body Evolution helps you eat and train in a way you can keep up, with a coach who knows you." verse={statements.open.sa} />
+      <PageHero crumb="About" title="A lifestyle, not a crash diet." intro="Body Evolution helps you eat and train in a way you can keep up, with a coach who knows you." verse="about" />
       <Section containerClassName="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20" className="py-14 md:py-24">
         <div data-reveal="wipe" className="mx-auto w-full max-w-sm lg:max-w-none"><CoachPhoto /></div>
         <div>
@@ -58,7 +57,7 @@ export default function AboutPage() {
           </div>
         </div>
       </Section>
-      <ConsultCta />
+      <ConsultCta verse="about.cta" />
     </>
   );
 }

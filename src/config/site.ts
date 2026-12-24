@@ -1,15 +1,13 @@
+import { derive, live } from "@/lib/live";
 import { features } from "./features";
 
 /**
  * Single place for brand details and navigation.
  * Anything left empty ("") is simply not shown on the site.
  */
-export const siteConfig = {
+export const siteConfig = live("site", {
   name: "Body Evolution",
   tagline: "Lifestyle Changes",
-  description: features.dietPlans
-    ? "Expert-led diet plans, workout video programs, memberships and online consultations, with every step of your transformation in one place."
-    : "One-to-one online coaching, workout video programs and memberships, with every step of your transformation in one place.",
 
   copyrightYear: 2026,
 
@@ -34,20 +32,26 @@ export const siteConfig = {
     instagram: "", // e.g. "https://instagram.com/yourhandle"
     youtube: "", // e.g. "https://youtube.com/@yourchannel"
   },
-};
+});
+
+/** One sentence about the business, for Google and shared links */
+export const siteDescription = () =>
+  features.dietPlans
+    ? "Expert-led diet plans, workout video programs, memberships and online consultations, with every step of your transformation in one place."
+    : "One-to-one online coaching, workout video programs and memberships, with every step of your transformation in one place.";
 
 /**
  * YOUR BUSINESS, as the law and Razorpay need to see it. Used by the legal pages
  * and the Contact page. Anything left empty shows as a highlighted gap there.
  */
-export const business = {
+export const business = live("business", {
   legalName: "", // the registered name, or the owner's full name for a sole proprietor
   address: "", // full postal address with PIN code
   city: "", // whose courts apply, e.g. "Ahmedabad"
   /** Indian online shopping rules ask for a named person who handles complaints */
   grievanceOfficer: "",
   grievanceEmail: "", // empty = contactEmail
-};
+});
 
 /**
  * Public navigation. `group` decides where an item sits in the header
@@ -67,17 +71,25 @@ const allNavItems = [
   { label: "Contact", href: "/contact", group: "more", live: true, phase: 4, hint: "Questions? Talk to us" },
 ] as const;
 
-/** What is actually shown: diet plans drop out while they are switched off in features.ts */
-export const navItems = allNavItems.filter((i) => i.live && (features.dietPlans || i.href !== "/diet-plans"));
+/** Pages the admin can show or hide. The consultation always stays. */
+export const menuPages = allNavItems.filter((i) => i.href !== "/book-consultation").map(({ label, href }) => ({ label, href }));
 
-export const primaryNav = navItems.filter((i) => i.group === "primary");
-export const moreNav = navItems.filter((i) => i.group === "more");
+/** Pages taken out of the menus, the footer and Google's list, e.g. ["/blog"]. Their addresses still open. */
+export const menus = live("menus", { hidden: [] as string[] });
+const shown = (href: string) => (features.dietPlans || href !== "/diet-plans") && !menus.hidden.includes(href);
+
+/** What is actually shown: diet plans drop out while they are switched off in features.ts */
+export const navItems = derive(() => allNavItems.filter((i) => i.live && shown(i.href)));
+
+export const primaryNav = derive(() => navItems.filter((i) => i.group === "primary"));
+export const moreNav = derive(() => navItems.filter((i) => i.group === "more"));
 
 /**
  * The current header (Header.tsx): short labels, and which items open a panel.
  * Consultation is left out because the header button already goes there.
  */
-export const headerNav = (
+export const headerNav = derive(() =>
+  (
   [
     { label: "Programs", href: "/workout-programs", panel: "programs" },
     { label: "Diet plans", href: "/diet-plans" },
@@ -86,7 +98,8 @@ export const headerNav = (
     { label: "Free tools", href: "/free-tools", panel: "tools" },
     { label: "About", href: "/about" },
   ] as { label: string; href: string; panel?: "programs" | "tools" }[]
-).filter((i) => features.dietPlans || i.href !== "/diet-plans");
+).filter((i) => shown(i.href)),
+);
 
 /** Account pages reached from header icons (Phase 1). */
 export const utilityRoutes = [
@@ -105,14 +118,14 @@ export const legalRoutes = [
 const hrefs = (list: readonly string[]) => list.flatMap((h) => navItems.filter((i) => i.href === h));
 
 /** The three link groups in the footer */
-export const footerGroups = [
+export const footerGroups = derive(() => [
   { title: "Start", links: hrefs(["/book-consultation", "/diet-plans", "/workout-programs", "/membership"]).map((i) => ({ label: i.label, href: i.href })) },
   { title: "Company", links: hrefs(["/about", "/transformations", "/free-tools", "/blog", "/contact"]).map((i) => ({ label: i.label, href: i.href })) },
   { title: "Help", links: [{ label: "FAQ", href: "/#faq" }, { label: "Log in", href: "/login" }, { label: "Cart", href: "/cart" }] },
-];
+]);
 
 /** Every public page in the menus, for the sitemap */
-export const liveNavItems = [{ label: "Home", href: "/" }, ...navItems];
+export const liveNavItems = derive(() => [{ label: "Home", href: "/" }, ...navItems]);
 
 /**
  * Canonical site URL used for social previews and the sitemap.

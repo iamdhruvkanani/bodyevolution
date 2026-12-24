@@ -2,13 +2,12 @@ import Link from "@/i18n/Link";
 import { PageHero } from "@/components/ui/PageHero";
 import { ArrowRight } from "@/components/ui/Icons";
 import { headerNav } from "@/config/site";
-import { whispers } from "@/content/quotes";
 
 /** A page with nothing on it yet (or a wrong address): says so, and offers the ways on. */
 export function SoonPage({ crumb, title, intro }: { crumb: string; title: string; intro: string }) {
   return (
     <>
-      <PageHero crumb={crumb} title={title} intro={intro} verse={whispers.transformations.sa} />
+      <PageHero crumb={crumb} title={title} intro={intro} verse="missing" />
       <div className="container-page py-12 md:py-20">
         <ul className="grid divide-y divide-line border-y border-line md:grid-cols-2 md:gap-x-16 md:[&>li:nth-child(2)]:border-t-0">
           {[{ label: "Home", href: "/" }, { label: "Book a consultation", href: "/book-consultation" }, ...headerNav].map((l) => (

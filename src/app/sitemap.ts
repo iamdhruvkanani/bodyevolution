@@ -1,19 +1,24 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl, legalRoutes, liveNavItems } from "@/config/site";
+import { getSiteUrl, legalRoutes, liveNavItems, menus } from "@/config/site";
+import { features } from "@/config/features";
+import { plans } from "@/content/plans";
 import { posts } from "@/content/blog";
-import { legalStatus } from "@/content/legal";
+import { legalInfo } from "@/content/legal";
 import { programs } from "@/content/programs";
 import { alternatesFor } from "@/i18n/config";
+import { loadSite } from "@/server/site";
 
 /** The list Google reads: every public page, each with its Hindi and Gujarati address. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await loadSite();
   const base = getSiteUrl();
   const full = (path: string) => `${base}${path === "/" ? "" : path}`;
   const pages: { path: string; priority: number; lastModified?: string }[] = [
     ...liveNavItems.map((i) => ({ path: i.href as string, priority: i.href === "/" ? 1 : 0.7 })),
-    ...programs.map((p) => ({ path: `/workout-programs/${p.id}`, priority: 0.8 })),
-    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: p.date })),
-    ...(legalStatus === "final" ? legalRoutes.map((l) => ({ path: l.href as string, priority: 0.2 })) : []),
+    ...(menus.hidden.includes("/workout-programs") ? [] : programs).map((p) => ({ path: `/workout-programs/${p.id}`, priority: 0.8 })),
+    ...(menus.hidden.includes("/blog") ? [] : posts).map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: p.date })),
+    ...(features.dietPlans && !menus.hidden.includes("/diet-plans") ? plans.map((p) => ({ path: `/diet-plans/${p.id}`, priority: 0.8 })) : []),
+    ...(legalInfo.status === "final" ? legalRoutes.map((l) => ({ path: l.href as string, priority: 0.2 })) : []),
   ];
   return pages.flatMap(({ path, ...rest }) => {
     const { languages } = alternatesFor(path);

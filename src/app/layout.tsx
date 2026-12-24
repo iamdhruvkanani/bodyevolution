@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Gujarati, Inter, Montserrat, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import { Splash } from "@/components/splash/Splash";
-import { getSiteUrl, siteConfig } from "@/config/site";
+import { getSiteUrl, siteConfig, siteDescription } from "@/config/site";
 import { shareCard } from "@/lib/seo";
+import { loadSite, siteScript } from "@/server/site";
 import "./globals.css";
 import "./splash.css";
 import "./parallax.css";
@@ -33,19 +34,19 @@ const sans = Inter({
 const hindi = Anek_Devanagari({ variable: "--font-hindi", subsets: ["devanagari"], preload: false });
 const gujarati = Anek_Gujarati({ variable: "--font-gujarati", subsets: ["gujarati"], preload: false });
 
-const title = `${siteConfig.name}: ${siteConfig.tagline}`;
-
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: { default: title, template: `%s | ${siteConfig.name}` },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  // Pages without their own picture use the site's. Next fills in each page's own title and text.
-  openGraph: shareCard("site", siteConfig.name),
-  twitter: {
-    card: "summary_large_image",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  await loadSite();
+  const title = `${siteConfig.name}: ${siteConfig.tagline}`;
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: title, template: `%s | ${siteConfig.name}` },
+    description: siteDescription(),
+    applicationName: siteConfig.name,
+    // Pages without their own picture use the site's. Next fills in each page's own title and text.
+    openGraph: shareCard("site", siteConfig.name),
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -53,17 +54,19 @@ export const viewport: Viewport = {
 
 /**
  * Runs before first paint: applies the saved theme (light by default) and
- * skips the splash if it was already shown in this browser session.
+ * skips the splash in the admin, and if it was already shown in this browser session.
  * Add ?splash to any URL to replay it.
  */
 const initScript = `(function(){var d=document.documentElement;try{
 d.dataset.theme=localStorage.getItem('be-theme')==='dark'?'dark':'light';
-if(sessionStorage.getItem('be-splash-seen')&&!/[?&]splash\\b/.test(location.search)){d.dataset.splash='done';d.dataset.splashSeen='1'}
+if(location.pathname.indexOf('/admin')===0||sessionStorage.getItem('be-splash-seen')&&!/[?&]splash\\b/.test(location.search)){d.dataset.splash='done';d.dataset.splashSeen='1'}
 var m=document.querySelector('meta[name="theme-color"]');
 if(m&&d.dataset.theme==='dark')m.setAttribute('content','#071c37');
 }catch(e){d.dataset.theme='light'}})();`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Nothing below draws until the admin's changes are in place. The same changes go to the browser first of all.
+  const changes = await siteScript();
   return (
     <html
       lang="en"
@@ -72,7 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: initScript }} />
+        <script dangerouslySetInnerHTML={{ __html: initScript + changes }} />
         <noscript>
           <style>{".vw{clip-path:none!important}.vs-fade{opacity:1!important;transform:none!important}"}</style>
         </noscript>

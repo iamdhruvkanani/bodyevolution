@@ -9,7 +9,8 @@
  * replace it with the true figure (or delete the item) before launch, and set
  * `sample` to false. Never show a number you cannot back up.
  */
-export const manualStats = {
+import { live } from "@/lib/live";
+export const manualStats = live("manualStats", {
   clients: {
     label: "Clients guided",
     value: 1000,
@@ -17,4 +18,4 @@ export const manualStats = {
     /** true = shows a "Sample figure" note under the band */
     sample: true,
   },
-};
+});

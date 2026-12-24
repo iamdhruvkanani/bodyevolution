@@ -6,7 +6,8 @@
  *
  * All times are India time, 24-hour. A day with [] has no calls.
  */
-export const availability = {
+import { live } from "@/lib/live";
+export const availability = live("availability", {
   confirmed: false,
   /** Length of a call, and the gap kept free after it, in minutes */
   callMinutes: 45,
@@ -28,4 +29,4 @@ export const availability = {
   daysOff: [] as string[],
   /** Times already taken, e.g. "2027-01-05 17:00". The server fills this once bookings are saved. */
   taken: [] as string[],
-};
+});

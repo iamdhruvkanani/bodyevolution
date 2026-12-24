@@ -52,10 +52,10 @@ export function PurchaseBox({
       <div ref={boxRef} className="rounded-2xl border border-line bg-background p-6 shadow-card md:p-7 lg:sticky lg:top-28">
         <p className="flex items-baseline gap-3">
           <span className="font-display text-5xl font-extrabold leading-none">{rupee(price)}</span>
-          <span className="text-base text-muted line-through">{rupee(was)}</span>
+          {was > price && <span className="text-base text-muted line-through">{rupee(was)}</span>}
         </p>
         <p className="mt-2.5 text-sm font-bold text-accent-text">
-          Save {save}%, <span className="font-normal text-muted">about {rupee(Math.round(price / weeks))} a week</span>
+          {was > price && <>Save {save}%, </>}<span className="font-normal text-muted">about {rupee(Math.round(price / weeks))} a week</span>
         </p>
 
         {children}

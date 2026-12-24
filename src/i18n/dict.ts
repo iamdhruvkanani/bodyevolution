@@ -1,9 +1,10 @@
 import type { Dict, Lang } from "@/i18n/config";
+import { phrases } from "@/i18n/phrases";
 
 /** One line per phrase: [English, Hindi, Gujarati] */
 export type Words = [en: string, hi: string, gu: string][];
 
-const toDict = (lists: Words[], lang: Lang): Dict | null => (lang === "en" ? null : Object.fromEntries(lists.flat().map(([en, hi, gu]) => [en, lang === "hi" ? hi : gu])));
+const toDict = (lists: Words[], lang: Lang): Dict | null => (lang === "en" ? null : { ...Object.fromEntries(lists.flat().map(([en, hi, gu]) => [en, lang === "hi" ? hi : gu])), ...phrases[lang] });
 
 /** Words for the public website */
 export async function siteDict(lang: Lang) {

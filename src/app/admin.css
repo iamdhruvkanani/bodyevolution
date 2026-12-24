@@ -1,0 +1,13 @@
+/* Only for the admin, on top of dashboard.css */
+:root[data-theme="dark"] .dark-good { color: #7fd6a6; background: rgb(74 190 128 / 0.16); }
+:root[data-theme="dark"] .dark-wait { color: #f0c274; background: rgb(240 194 116 / 0.15); }
+@media (prefers-reduced-motion: no-preference) {
+  .adm-pop, .adm-bar { animation: adm-pop 0.45s cubic-bezier(0.2, 1.2, 0.3, 1) both; }
+  @keyframes adm-pop { from { opacity: 0; transform: translateY(18px); } }
+  .adm-dialog[open] { animation: adm-dialog 0.35s var(--ease-out) both; }
+  @keyframes adm-dialog { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  .adm-open { animation: adm-open 0.35s var(--ease-out) both; }
+  @keyframes adm-open { from { opacity: 0; transform: translateY(-8px); } }
+  .adm-col { transform-origin: bottom; animation: adm-col 0.9s calc(0.2s + var(--i, 0) * 70ms) var(--ease-out) backwards; }
+  @keyframes adm-col { from { transform: scaleY(0); } }
+}

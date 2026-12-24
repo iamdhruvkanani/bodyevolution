@@ -5,18 +5,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Booked } from "@/components/booking/Booked";
 import { QuestionField } from "@/components/booking/QuestionField";
 import { ArrowRight, Lock } from "@/components/ui/Icons";
-import { bookingConsents, consultation, draftNote, review, steps } from "@/content/booking";
-import { bookConsultation, checkStep, firstIncomplete, isAsked, readable, type Errors } from "@/lib/booking";
+import { bookingConsents, consultation, draftNote, draftNoteSending, review, steps } from "@/content/booking";
+import { features } from "@/config/features";
+import { cleanAnswers, checkStep, firstIncomplete, isAsked, notSent, readable, type Answers, type BookingResult, type Errors } from "@/lib/booking";
+import { sendBooking } from "@/server/actions/booking";
 import { clearDraft, getDraft, setAnswer, setStep, useDraft } from "@/lib/booking-draft";
 import { useLang } from "@/i18n/client";
 import { track } from "@/lib/track";
 
-const LAST = steps.length; // the review step comes after all the questions
 const without = (all: Errors, id: string): Errors => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** The consultation form: one topic at a time, then a review and the deposit. Questions: src/content/booking.ts */
 export function BookingForm() {
+  const LAST = steps.length; // the review step comes after all the questions
   const draft = useDraft();
   const { answers } = draft;
   const at = Math.min(Math.max(draft.step, 0), LAST);
@@ -25,7 +27,8 @@ export function BookingForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ at: number; preview: boolean } | null>(null);
+  const [done, setDone] = useState<{ at: number; preview: boolean; answers: Answers } | null>(null);
+  const [problem, setProblem] = useState("");
   const lang = useLang();
   const top = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -80,17 +83,27 @@ export function BookingForm() {
     const firstBox = bookingConsents.find((c) => notAgreed[c.id]);
     if (firstBox) return focusError(`agree-${firstBox.id}`);
     setBusy(true);
-    const result = await bookConsultation(latest);
+    setProblem("");
+    const result: BookingResult = features.takeBookings
+      ? await sendBooking(cleanAnswers(latest), bookingConsents.map((c) => c.id)).catch(() => ({ status: "failed" as const, at: 0, message: "That did not send. Please try again, or message us." }))
+      : notSent();
     setBusy(false);
+    if (result.status === "failed") return setProblem(result.message);
+    if (result.status === "taken") {
+      setAnswer("slot", "");
+      goTo(steps.findIndex((s) => s.questions.some((q) => q.type === "slot")));
+      return setProblem("Someone just took that time. Please pick another.");
+    }
     track("booking_pay", {});
-    setDone({ at: result.at, preview: result.status === "preview" });
+    setDone({ at: result.at, preview: result.status === "preview", answers: latest });
+    if (result.status === "saved") clearDraft(); // it is with the coach now, so nothing stays on this device
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }));
   }
 
   const names = [...steps.map((s) => s.short), review.short];
   const reached = firstIncomplete(answers); // a finished step can be reopened from the bar
 
-  if (done) return <div ref={top} className="scroll-mt-24"><Booked answers={answers} at={done.at} preview={done.preview} onBack={() => goTo(LAST)} /></div>;
+  if (done) return <div ref={top} className="scroll-mt-24"><Booked answers={done.answers} at={done.at} preview={done.preview} onBack={() => goTo(LAST)} /></div>;
 
   return (
     <div ref={top} className="scroll-mt-24">
@@ -158,7 +171,7 @@ export function BookingForm() {
             </div>
 
             <fieldset className="mt-8 space-y-4">
-              <legend className="mb-4 font-display text-lg font-extrabold">Before you pay</legend>
+              <legend className="mb-4 font-display text-lg font-extrabold">{features.takeBookings ? "Before you send" : "Before you pay"}</legend>
               {bookingConsents.map((c) => {
                 const id = `agree-${c.id}`;
                 const error = errors[c.id];
@@ -185,14 +198,16 @@ export function BookingForm() {
           </>
         )}
 
+        {problem && <p role="alert" className="mt-8 rounded-[3px] bg-accent/10 p-4 font-semibold text-accent-text">{problem}</p>}
+
         <div className="mt-10 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           {at > 0 ? <button type="button" onClick={() => goTo(at - 1)} className="btn-brick btn-brick--outline !min-h-13">Back</button> : <span />}
           <button type="submit" disabled={busy} className="btn-brick !min-h-13 sm:!px-8">
-            {step ? "Continue" : `Pay ${rupee(consultation.deposit)} deposit`} <ArrowRight width={16} height={16} />
+            {step ? "Continue" : busy ? "Sending" : features.takeBookings ? "Send and hold my time" : `Pay ${rupee(consultation.deposit)} deposit`} <ArrowRight width={16} height={16} />
           </button>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-muted">
-          <p className="flex items-start gap-2"><Lock width={15} height={15} className="mt-0.5 shrink-0" />{draftNote}</p>
+          <p className="flex items-start gap-2"><Lock width={15} height={15} className="mt-0.5 shrink-0" />{features.takeBookings ? draftNoteSending : draftNote}</p>
           {Object.keys(answers).length > 0 && (
             <button type="button" onClick={() => { clearDraft(); setAgreed({}); goTo(0); }} className="min-h-11 font-semibold underline underline-offset-2 hover:text-accent-text">Clear my answers</button>
           )}

@@ -1,0 +1,167 @@
+/** @jsxImportSource react */
+"use client";
+
+import { useRef, useState } from "react";
+import { Dialog, inputCls, Panel, Pills, Select, smallBtn, Sure, Tag, Text, toast, Toggle, useAct } from "@/components/admin/kit";
+import { Download, Plus } from "@/components/ui/Icons";
+import { changeMyPassword } from "@/server/actions/auth";
+import { savePart } from "@/server/actions/content";
+import { addStaff, changeStaff, clearSamples, loadSamples, removeStaff } from "@/server/actions/settings";
+
+type Role = "owner" | "coach" | "editor";
+export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean };
+export type Person = { id: string; name: string; email: string; role: Role; active: boolean; me: boolean };
+export type Props = {
+  me: { name: string; email: string };
+  owner: null | {
+    switches: Switches;
+    people: Person[];
+    roles: { id: Role; label: string; about: string }[];
+    log: { when: string; who: string; what: string }[];
+    storage: { where: string; ok: boolean; private: boolean; problem?: string };
+    samples: boolean;
+    legalDraft: boolean;
+  };
+};
+
+export function Settings({ me, owner, start }: Props & { start: string }) {
+  const [tab, setTab] = useState<string>(!owner ? "me" : ["people", "data", "log", "me"].includes(start) ? start : "switches");
+  return (
+    <>
+      {owner && <div className="mb-6"><Pills label="Settings" value={tab} onChange={setTab} options={[["switches", "Switches"], ["people", "People"], ["data", "Data and backup"], ["log", "Activity"], ["me", "My account"]]} /></div>}
+      {owner && tab === "switches" && <SwitchPanel start={owner.switches} legalDraft={owner.legalDraft} />}
+      {owner && tab === "people" && <People people={owner.people} roles={owner.roles} />}
+      {owner && tab === "data" && <Data storage={owner.storage} samples={owner.samples} />}
+      {owner && tab === "log" && <Panel title="Activity"><ul className="-my-3 divide-y divide-line">{owner.log.map((l, i) => <li key={i} className="flex flex-wrap justify-between gap-x-6 py-3"><span><strong>{l.who}</strong> {l.what.charAt(0).toLowerCase() + l.what.slice(1)}</span><span className="text-sm text-muted">{l.when}</span></li>)}</ul></Panel>}
+      {tab === "me" && <Mine me={me} />}
+    </>
+  );
+}
+
+function SwitchPanel({ start, legalDraft }: { start: Switches; legalDraft: boolean }) {
+  const [v, setV] = useState(start);
+  const [busy, run] = useAct();
+  // Each switch saves by itself. If that fails, it goes back.
+  const put = (x: Partial<Switches>, said: string) => {
+    const next = { ...v, ...x };
+    setV(next);
+    run(async () => { const r = await savePart("features", next); if (!r.ok) setV(v); return r; }, said);
+  };
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <Panel title="Selling">
+        <div className="grid gap-6">
+          <Toggle label="Sell diet plans" hint="Brings back the plans page, the menu link, the cart choice and everything else about plans." on={v.dietPlans} disabled={busy} onChange={(on) => put({ dietPlans: on }, on ? "Diet plans are on sale" : "Diet plans are hidden")} />
+          <Toggle label="Keep booking forms" hint="People's forms arrive under Bookings and hold the time they picked. No money is taken yet: ask for the deposit yourself." on={v.takeBookings} disabled={busy} onChange={(on) => put({ takeBookings: on }, on ? "Booking forms are saved now" : "Booking forms are not saved")} />
+          {legalDraft && <p className="rounded-[3px] bg-accent/10 p-4 text-sm leading-relaxed">Your legal pages are still a draft. Finish them before you keep health answers.</p>}
+        </div>
+      </Panel>
+      <Panel title="Design" i={1}>
+        <div className="grid gap-6">
+          <Toggle label="New Home page" hint="Off brings back the first Home page." on={v.homeVersion === "v2"} disabled={busy} onChange={(on) => put({ homeVersion: on ? "v2" : "v1" }, "Home page changed")} />
+          <Toggle label="New header" hint="Off brings back the first header." on={v.headerVersion === "v2"} disabled={busy} onChange={(on) => put({ headerVersion: on ? "v2" : "v1" }, "Header changed")} />
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function People({ people, roles }: { people: Person[]; roles: { id: Role; label: string; about: string }[] }) {
+  const [busy, run] = useAct();
+  const [adding, setAdding] = useState(false);
+  const [pw, setPw] = useState<Person | null>(null);
+  const [v, setV] = useState({ name: "", email: "", role: "coach" as Role, password: "" });
+  const [next, setNext] = useState("");
+  return (
+    <Panel title="People" right={<button type="button" onClick={() => setAdding(true)} className="btn-brick"><Plus width={17} height={17} />Add someone</button>}>
+      <ul className="-my-3 divide-y divide-line">
+        {people.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+            <span className="min-w-0"><strong className="flex items-center gap-2">{p.name}{p.me && <Tag>You</Tag>}{!p.active && <Tag tone="bad">Switched off</Tag>}</strong><span className="block text-sm text-muted [overflow-wrap:anywhere]">{p.email}</span></span>
+            {p.me ? <span className="text-sm font-semibold text-muted">{roles.find((r) => r.id === p.role)?.label}</span> : (
+              <span className="flex flex-wrap gap-2">
+                <select aria-label={`Role of ${p.name}`} disabled={busy} value={p.role} onChange={(e) => run(() => changeStaff(p.id, { role: e.target.value as Role }), "Role changed")} className={`${inputCls} !min-h-10 !w-auto text-sm`}>{roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select>
+                <button type="button" onClick={() => setPw(p)} className={smallBtn}>New password</button>
+                <button type="button" disabled={busy} onClick={() => run(() => changeStaff(p.id, { active: !p.active }), p.active ? "Switched off" : "Switched on")} className={smallBtn}>{p.active ? "Switch off" : "Switch on"}</button>
+                <Sure disabled={busy} ask={`${p.name} is signed out and can no longer get in.`} yes="Remove" onYes={() => run(() => removeStaff(p.id), "Removed")}>Remove</Sure>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {adding && (
+        <Dialog title="Add someone" onClose={() => setAdding(false)}>
+          <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); run(() => addStaff(v), "Added. Give them the email and password yourself.", () => { setAdding(false); setV({ name: "", email: "", role: "coach", password: "" }); }); }}>
+            <Text label="Name" required value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+            <Text label="Email" type="email" required autoComplete="off" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
+            <Select label="Role" value={v.role} onChange={(e) => setV({ ...v, role: e.target.value as Role })} hint={roles.find((r) => r.id === v.role)?.about}>{roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
+            <Text label="First password" type="text" required minLength={10} autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} hint="10 characters or more. They can change it under My account." />
+            <button disabled={busy} className="btn-brick mt-2 !min-h-12">{busy ? "Adding" : "Add"}</button>
+          </form>
+        </Dialog>
+      )}
+      {pw && (
+        <Dialog title={`New password for ${pw.name}`} onClose={() => { setPw(null); setNext(""); }}>
+          <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); run(() => changeStaff(pw.id, { password: next }), "Password changed", () => { setPw(null); setNext(""); }); }}>
+            <Text label="Password" type="text" required minLength={10} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint="They are signed out everywhere and need this to get back in." />
+            <button disabled={busy} className="btn-brick !min-h-12">Set password</button>
+          </form>
+        </Dialog>
+      )}
+    </Panel>
+  );
+}
+
+function Data({ storage, samples }: { storage: NonNullable<Props["owner"]>["storage"]; samples: boolean }) {
+  const [busy, run] = useAct();
+  const file = useRef<HTMLInputElement>(null);
+  const [putting, setPutting] = useState(false);
+  const [picked, setPicked] = useState<File | null>(null);
+  const restore = async () => {
+    if (!picked) return;
+    setPutting(true);
+    try {
+      const r = await fetch("/admin/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: picked });
+      const d = (await r.json()) as { n?: number; error?: string };
+      if (r.ok) { toast(`${d.n} records are back`); location.reload(); } else toast(d.error ?? "That did not work.", true);
+    } catch { toast("That did not work. Please try again.", true); }
+    setPutting(false);
+    setPicked(null);
+  };
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <Panel title="Where things are kept" right={<Tag tone={storage.ok ? "good" : "bad"}>{storage.ok ? "Working" : "Needs you"}</Tag>}>
+        {storage.problem ? <p className="font-semibold text-accent-text">{storage.problem}</p> : <p>{storage.where === "database" ? "In your database." : "In files on this computer. Good for trying things out. A live website on Vercel needs a database."}</p>}
+        {storage.private && <p className="mt-3 text-muted">Client details, health answers, orders and messages are locked with your data key.</p>}
+      </Panel>
+      <Panel title="Backup" i={1}>
+        <p className="mb-4 text-muted">One file with everything except accounts. It holds health details, so keep it somewhere safe.</p>
+        <div className="flex flex-wrap gap-2">
+          <a download href="/admin/backup" className="btn-brick"><Download width={17} height={17} />Download a backup</a>
+          <input ref={file} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { setPicked(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+          <button type="button" disabled={putting} onClick={() => file.current?.click()} className={`${smallBtn} !min-h-11`}>{putting ? "Restoring" : "Restore one"}</button>
+        </div>
+        {picked && <Dialog title="Restore this backup?" onClose={() => setPicked(null)}><p className="text-muted">{picked.name}: what is in the file replaces what is here now. Anything newer stays.</p><div className="mt-6 flex gap-3"><button type="button" disabled={putting} onClick={() => void restore()} className="btn-brick">{putting ? "Restoring" : "Restore"}</button><button type="button" onClick={() => setPicked(null)} className="btn-brick btn-brick--outline">Not now</button></div></Dialog>}
+      </Panel>
+      <Panel title="Samples" i={2} id="samples">
+        <p className="mb-4 text-muted">{samples ? "Invented clients, calls and orders are loaded. They are marked Sample." : "Load a few invented clients, calls and orders to see how the admin works."}</p>
+        {samples ? <button type="button" disabled={busy} onClick={() => run(clearSamples, "Samples removed")} className="btn-brick">Remove the samples</button> : <button type="button" disabled={busy} onClick={() => run(loadSamples, "Samples loaded")} className={smallBtn}>Load samples</button>}
+      </Panel>
+    </div>
+  );
+}
+
+function Mine({ me }: { me: { name: string; email: string } }) {
+  const [busy, run] = useAct();
+  const [v, setV] = useState({ now: "", next: "" });
+  return (
+    <Panel title="My account" className="max-w-xl">
+      <p className="mb-6 text-muted">{me.name}, {me.email}</p>
+      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); run(() => changeMyPassword(v.now, v.next), "Password changed", () => setV({ now: "", next: "" })); }}>
+        <Text label="Current password" type="password" required autoComplete="current-password" value={v.now} onChange={(e) => setV({ ...v, now: e.target.value })} />
+        <Text label="New password" type="password" required minLength={10} autoComplete="new-password" value={v.next} onChange={(e) => setV({ ...v, next: e.target.value })} hint="10 characters or more." />
+        <button disabled={busy} className="btn-brick mt-1 justify-self-start">{busy ? "Changing" : "Change password"}</button>
+      </form>
+    </Panel>
+  );
+}

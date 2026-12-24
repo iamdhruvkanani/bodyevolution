@@ -12,13 +12,18 @@ import { postBySlug, posts } from "@/content/blog";
 import { alternatesFor } from "@/i18n/config";
 import { articleData, breadcrumbData, shareCard } from "@/lib/seo";
 import "@/components/home/hero.css";
+import { loadSite } from "@/server/site";
 
 type Params = { params: Promise<{ slug: string }> };
 const later = { ["--d" as string]: "0.25s" } as CSSProperties;
 
-export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  await loadSite();
+  return posts.map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await loadSite();
   const p = postBySlug((await params).slug);
   if (!p) return { title: "Article" };
   return { title: p.title, description: p.intro, alternates: alternatesFor(`/blog/${p.slug}`), openGraph: { ...shareCard(`blog-${p.slug}`, p.title), type: "article", publishedTime: p.date } };
@@ -66,7 +71,7 @@ export default async function PostPage({ params }: Params) {
           <ul className="mt-4">{more.map((m, i) => <PostRow key={m.slug} post={m} i={i} />)}</ul>
         </div>
       </section>
-      <ConsultCta title="Want it done for you?" intro="Talk to your coach, and get a plan built around your kitchen and your week." />
+      <ConsultCta verse="post.cta" title="Want it done for you?" intro="Talk to your coach, and get a plan built around your kitchen and your week." />
     </>
   );
 }

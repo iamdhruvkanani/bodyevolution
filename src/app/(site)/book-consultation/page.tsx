@@ -1,24 +1,23 @@
-import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { RiseText } from "@/components/motion/RiseText";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { consultation, consultSteps } from "@/content/booking";
-import { statements } from "@/content/quotes";
 import { alternatesFor } from "@/i18n/config";
+import { pageMeta } from "@/server/page-meta";
 
-export const metadata: Metadata = {
+export const generateMetadata = pageMeta("/book-consultation", () => ({
   title: "Book a consultation",
   description: `Talk one to one with ${consultation.coach} on ${consultation.where} before you get a plan. Fill in a short health and lifestyle form and book with a ₹${consultation.deposit} deposit.`,
   alternates: alternatesFor("/book-consultation"),
-};
+}));
 
 /** The booking form, with what happens next beside it. Questions and words: src/content/booking.ts */
 export default function BookConsultationPage() {
   return (
     <>
       <section className="relative overflow-clip bg-surface">
-        <VerseGhost verse={statements.close.sa} className="-bottom-3 right-0 hidden md:block" size="5.5rem" />
+        <VerseGhost at="booking" className="-bottom-3 right-0 hidden md:block" size="5.5rem" />
         <div className="container-page relative pb-10 pt-8 md:pb-32 md:pt-12">
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Consultation" }]} />
           <h1 className="hero-rise mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"><RiseText text={`Talk to ${consultation.coach}.`} /></h1>

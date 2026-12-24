@@ -11,6 +11,7 @@
  * `link` is optional: a button-style link under the answer.
  */
 import { features } from "@/config/features";
+import { derive, live } from "@/lib/live";
 export type FaqCategory = "buying" | "content" | "membership" | "consult" | "health";
 
 export const faqCategories: { id: FaqCategory; label: string }[] = [
@@ -29,7 +30,7 @@ export type FaqItem = {
   link?: { label: string; href: string };
 };
 
-export const faqs: FaqItem[] = [
+const faqsText = live<FaqItem[]>("faqs", [
   // Buying
   {
     id: "get-plan",
@@ -86,7 +87,7 @@ export const faqs: FaqItem[] = [
     id: "member-gets",
     category: "membership",
     q: "What does a membership include?",
-    a: `The full workout video library, new content every month, ${features.dietPlans ? "member-only diet plans, " : ""}weekly check-ins, priority support and private progress tracking.`,
+    a: `The full workout video library, new content every month, {member-only diet plans, }weekly check-ins, priority support and private progress tracking.`,
     link: { label: "See membership", href: "#membership" },
   },
   {
@@ -140,4 +141,6 @@ export const faqs: FaqItem[] = [
     q: "Who can see my progress photos?",
     a: "Only you and your coach. Photos are stored privately and are never shown publicly. Transformation stories on this site are shared only with the client's permission.",
   },
-];
+]);
+/** Words in {braces} only show while diet plans are on sale */
+export const faqs = derive(() => faqsText.map((f) => ({ ...f, a: f.a.replace(/\{([^}]+)\}/g, features.dietPlans ? "$1" : "") })));

@@ -8,7 +8,6 @@ import { ArrowRight, Calendar, Chart, Dumbbell, Heart, Leaf } from "@/components
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { consultation } from "@/content/booking";
 import { home } from "@/content/home";
-import { statements } from "@/content/quotes";
 import "@/components/home/hero.css";
 
 const icons = { chart: Chart, dumbbell: Dumbbell, heart: Heart, leaf: Leaf };
@@ -24,7 +23,7 @@ export function HeroV2() {
   const { hero } = home;
   return (
     <section className="relative overflow-clip bg-surface">
-      <VerseGhost verse={statements.open.sa} drift={0} className="-bottom-2 left-1/2 -translate-x-1/2 lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:translate-x-0" />
+      <VerseGhost at="home.hero" drift={0} className="-bottom-2 left-1/2 -translate-x-1/2 lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:translate-x-0" />
       <div className="container-page relative grid items-center gap-12 pb-32 pt-8 md:pb-40 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-48 lg:pt-10">
         <div>
           <h1 className="hero-rise font-display text-[2.75rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl xl:text-[4.75rem]">

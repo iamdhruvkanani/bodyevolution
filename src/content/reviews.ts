@@ -9,6 +9,7 @@
  * so they always match the reviews shown. Do not type an average by hand.
  * Keep a few honest 4-star (or lower) reviews: a page of only 5 stars looks fake.
  */
+import { live } from "@/lib/live";
 export type Review = {
   id: string;
   name: string;
@@ -23,7 +24,7 @@ export type Review = {
   sample?: boolean;
 };
 
-export const reviews: Review[] = [
+export const reviews: Review[] = live("reviews", [
   {
     id: "r1",
     name: "Aarav S.",
@@ -84,7 +85,7 @@ export const reviews: Review[] = [
     date: "Sep 2026",
     sample: true,
   },
-];
+]);
 
 export const reviewStats = () => {
   const count = reviews.length;

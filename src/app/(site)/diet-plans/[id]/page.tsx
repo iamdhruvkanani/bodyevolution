@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/Link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { features } from "@/config/features";
 import { DietMark } from "@/components/home/plans/DietMark";
 import { PlanCard } from "@/components/home/plans/PlanCard";
 import { PlanCover } from "@/components/home/plans/PlanCover";
@@ -14,12 +15,15 @@ import { goalDetails } from "@/content/plan-detail";
 import { goals, plans } from "@/content/plans";
 import { reviews } from "@/content/reviews";
 import { alternatesFor } from "@/i18n/config";
+import { loadSite } from "@/server/site";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await loadSite();
   return plans.map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/diet-plans/[id]">): Promise<Metadata> {
+  await loadSite();
   const { id } = await params;
   const plan = plans.find((p) => p.id === id);
   if (!plan) return { title: "Diet plan" };
@@ -32,13 +36,14 @@ export async function generateMetadata({ params }: PageProps<"/diet-plans/[id]">
 
 /** One plan's page. Facts: src/content/plans.ts. Shared wording: src/content/plan-detail.ts */
 export default async function PlanPage({ params }: PageProps<"/diet-plans/[id]">) {
+  if (!features.dietPlans) redirect("/book-consultation"); // switched off: see src/config/features.ts
   const { id } = await params;
   const plan = plans.find((p) => p.id === id);
   if (!plan) notFound();
 
   const goal = goals.find((g) => g.id === plan.goal)!;
   const detail = goalDetails[plan.goal];
-  const planReviews = reviews.filter((r) => r.product === plan.name);
+  const planReviews = reviews.filter((r) => !r.sample && r.product === plan.name); // real buyers only
   const related = [...plans.filter((p) => p.id !== plan.id && p.goal === plan.goal), ...plans.filter((p) => p.id !== plan.id && p.goal !== plan.goal)].slice(0, 3);
   const facts = [
     { Icon: Calendar, v: `${plan.weeks} weeks` },

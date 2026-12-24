@@ -7,9 +7,10 @@
  * and make no promises about results. A lawyer / qualified trainer should check
  * the "check first" wording before launch.
  */
+import { live } from "@/lib/live";
 import type { Level } from "@/content/programs";
 
-export const levelDetails: Record<Level, { phases: { name: string; body: string }[]; goodFor: string[] }> = {
+export const levelDetails: Record<Level, { phases: { name: string; body: string }[]; goodFor: string[] }> = live("levelDetails", {
   beginner: {
     phases: [
       { name: "Learn the moves", body: "Simple movements at an easy effort. Good form comes first, speed and weight later." },
@@ -34,14 +35,14 @@ export const levelDetails: Record<Level, { phases: { name: string; body: string 
     ],
     goodFor: ["You have trained consistently for a year or more", "You are comfortable with heavy or technical work", "You want a demanding plan that still has a clear order"],
   },
-};
+});
 
 /** "Check first if" list for exercise programs */
-export const workoutCheckFirst = [
+export const workoutCheckFirst = live("workoutCheckFirst", [
   "You have an injury or a joint or back problem",
   "You have heart, blood-pressure or breathing problems",
   "You are pregnant or recently gave birth",
   "You are under 18, or have not exercised for years",
-];
+]);
 
 export const programCaution = "Exercise carries some risk. Stop if something hurts, and check with your doctor first if you have any health concern.";

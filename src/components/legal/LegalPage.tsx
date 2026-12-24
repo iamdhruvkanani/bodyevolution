@@ -4,8 +4,8 @@ import { CookieChoice } from "@/components/analytics/Consent";
 import { EnglishNote } from "@/components/ui/EnglishNote";
 import { ArrowRight, ChevronDown, Info } from "@/components/ui/Icons";
 import { PageHero } from "@/components/ui/PageHero";
-import { legalDocs, legalStatus, legalUpdated, pieces, type LegalDoc } from "@/content/legal";
-import { whispers } from "@/content/quotes";
+import { legalDocs, legalInfo, pieces, type LegalDoc } from "@/content/legal";
+import type { VersePlace } from "@/content/verses";
 import { alternatesFor } from "@/i18n/config";
 
 export const legalMetadata = (doc: LegalDoc): Metadata => ({
@@ -13,7 +13,7 @@ export const legalMetadata = (doc: LegalDoc): Metadata => ({
   description: doc.description,
   alternates: alternatesFor(doc.href),
   // Google lists them once they are final (see src/content/legal.ts)
-  robots: legalStatus === "draft" ? { index: false, follow: true } : undefined,
+  robots: legalInfo.status === "draft" ? { index: false, follow: true } : undefined,
 });
 
 /** A line of policy text. Empty settings show as a marked gap. */
@@ -29,7 +29,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   );
   return (
     <>
-      <PageHero crumb={doc.name} title={doc.title} intro={legalUpdated ? `Last updated ${legalUpdated}.` : doc.description} verse={whispers.reviews.sa} />
+      <PageHero crumb={doc.name} title={doc.title} intro={legalInfo.updated ? `Last updated ${legalInfo.updated}.` : doc.description} verse={doc.href.slice(1) as VersePlace} />
       <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-10 py-10 md:py-16 lg:grid-cols-[15rem_minmax(0,44rem)] lg:gap-20">
         <nav aria-label="On this page" className="lg:order-1">
           <div className="sticky top-28 hidden lg:block"><p className="mb-3 font-display font-extrabold">On this page</p>{contents}</div>
@@ -41,7 +41,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
         <article className="lg:order-2">
           <EnglishNote kind="legal" />
-          {legalStatus === "draft" && (
+          {legalInfo.status === "draft" && (
             <p className="mb-8 flex gap-3 rounded-2xl border border-[#f0a23a] bg-[#f0a23a]/10 p-5 leading-relaxed">
               <Info className="mt-0.5 shrink-0" /><span><strong>Draft, not in force yet.</strong> The marked parts still need to be filled in, and a lawyer needs to read this page.</span>
             </p>
@@ -57,7 +57,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             <section key={s.id} id={s.id} data-reveal="up" className="mt-12 scroll-mt-28">
               <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{s.title}</h2>
               {s.body?.map((p) => <p key={p} className="mt-3.5 text-[1.05rem] leading-relaxed text-foreground/85"><Line text={p} /></p>)}
-              {s.list && <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[1.05rem] leading-relaxed text-foreground/85 marker:text-accent">{s.list.map((l) => <li key={l}><Line text={l} /></li>)}</ul>}
+              {s.list && s.list.length > 0 && <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[1.05rem] leading-relaxed text-foreground/85 marker:text-accent">{s.list.map((l) => <li key={l}><Line text={l} /></li>)}</ul>}
               {s.id === "cookies" && <CookieChoice />}
             </section>
           ))}

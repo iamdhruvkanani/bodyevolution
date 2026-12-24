@@ -1,8 +1,9 @@
 /**
  * SWITCHES: turn whole parts of the site on or off without deleting any code.
  * Change a value, save, and the site updates everywhere (menus, links, pages).
- * After changing `dietPlans`, restart the site: it also controls redirects in next.config.ts.
+ * They can also be changed in the admin, under Settings.
  */
+import { live } from "@/lib/live";
 type Features = {
   /** "v2" = the current Home page. "v1" = the original one (always viewable at /design/home-v1). */
   homeVersion: "v1" | "v2";
@@ -14,10 +15,17 @@ type Features = {
    * The pages and plans are all still in the code; set to true to bring them back.
    */
   dietPlans: boolean;
+  /**
+   * Keep consultation forms people send, so they appear in the admin under
+   * Bookings, and hold the time they picked. false = the form is a preview and
+   * nothing is sent. No money is taken either way until payments are connected.
+   */
+  takeBookings: boolean;
 };
 
-export const features: Features = {
+export const features: Features = live("features", {
   homeVersion: "v2",
   headerVersion: "v2",
   dietPlans: false,
-};
+  takeBookings: false,
+});

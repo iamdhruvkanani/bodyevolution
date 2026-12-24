@@ -4,7 +4,8 @@
  * Only true, checkable facts belong here. Leave a value empty and it is hidden.
  * Photo: put the file in /public/images and set  photo: "/images/coach.jpg"
  */
-export const coach = {
+import { live } from "@/lib/live";
+export const coach = live("coach", {
   name: "Yash Gandhi",
   role: "Coach, Body Evolution",
   photo: undefined as string | undefined,
@@ -19,4 +20,4 @@ export const coach = {
     { title: "Your own kitchen", body: "Meals are built from what your home already cooks: roti, rice, dal, sabzi, and what you eat outside." },
     { title: "Safe before fast", body: "Your medical history shapes the plan, and your doctor's advice always comes first." },
   ],
-};
+});

@@ -4,16 +4,17 @@
  * client, what they own, their progress and their orders. Real data will come from
  * the signed-in account.
  */
+import { derive } from "@/lib/live";
 import { coach } from "@/content/coach";
 import type { CalorieGoal } from "@/lib/calculators";
 
-export const demoClient = {
+export const demoClient = derive(() => ({
   name: "Asha Rao",
   first: "Asha",
   email: "asha@example.com",
   goal: "lose" as CalorieGoal,
   coach: coach.name,
-};
+}));
 
 /** What the sample client owns */
 export const owned = {

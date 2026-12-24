@@ -5,13 +5,12 @@ import { ArrowRight } from "@/components/ui/Icons";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { CoachPhoto } from "@/components/ui/CoachPhoto";
 import { coach } from "@/content/coach";
-import { whispers } from "@/content/quotes";
 
 /** Who you will talk to. Facts and photo: src/content/coach.ts */
 export function CoachV2() {
   return (
     <section id="coach" className="relative scroll-mt-20 overflow-clip bg-surface pb-32 pt-16 md:pb-44 md:pt-28">
-      <VerseGhost verse={whispers.transformations!.sa} drift={120} className="-bottom-2 left-1/2 -translate-x-1/2" />
+      <VerseGhost at="home.coach" drift={120} className="-bottom-2 left-1/2 -translate-x-1/2" />
       <div className="container-page relative grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div data-reveal="wipe" className="mx-auto w-full max-w-sm lg:max-w-none"><CoachPhoto /></div>
         <div>

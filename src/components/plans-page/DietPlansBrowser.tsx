@@ -7,11 +7,12 @@ import { PlanTable } from "@/components/plans-page/PlanTable";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { TabRow, type Tab } from "@/components/ui/TabRow";
 import { goals, plans, type Plan } from "@/content/plans";
+import { derive } from "@/lib/live";
 import { useQueryFilters } from "@/lib/query-filters";
 
 type Diet = "any" | "veg" | "non-veg";
 type Sort = "popular" | "price-asc" | "price-desc" | "weeks-asc";
-const WEEKS = ["any", ...Array.from(new Set(plans.map((p) => String(p.weeks)))).sort((a, b) => Number(a) - Number(b))];
+const WEEKS = derive(() => ["any", ...Array.from(new Set(plans.map((p) => String(p.weeks)))).sort((a, b) => Number(a) - Number(b))]);
 const GOALS = ["all", ...goals.map((g) => g.id)];
 const defaults = { goal: "all", diet: "any", weeks: "any", sort: "popular" } as { goal: string; diet: Diet; weeks: string; sort: Sort };
 
