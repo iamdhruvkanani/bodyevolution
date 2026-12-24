@@ -43,7 +43,7 @@ It is free and takes about 10 minutes. You need a Google account for the busines
    | `GOOGLE_CLIENT_ID` | the Client ID |
    | `GOOGLE_CLIENT_SECRET` | the Client secret (mark it Sensitive) |
 
-8. In Vercel, open **Deployments**, press the three dots on the newest one, then **Redeploy**.
+8. In Vercel, open **Deployments** and press the three dots on the newest one. If it says **Production**, press **Redeploy**. If it says **Preview**, press **Promote to Production**: a preview is not the live website.
 9. Back in Google, open **Audience** on the left and press **Publish app**. Until you do, only test users you list there can sign in.
 
 Never send the client secret to anyone or paste it in a chat. If it leaks, make a new one under **Clients** and replace it in Vercel.
