@@ -17,7 +17,7 @@ import { closeSession, editAccount, editClient, accountByEmail, getAccount, join
 import { goToGoogle, googleOn } from "@/server/google";
 import { mailOn } from "@/server/mail";
 import { opens } from "@/server/mine";
-import { clientWrote, mailConfirm, mailPassword, tellTeam } from "@/server/notify";
+import { accountMade, clientWrote, mailConfirm, mailPassword, passwordChanged } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
 import { store, StorageError } from "@/server/store";
 
@@ -79,10 +79,7 @@ export async function signUp(_: FormState, f: FormData): Promise<FormState> {
     if (!a) return { ...back, error: "This email already has an account. Sign in instead.", field: "email" };
     await log("Website", "Someone made an account");
     await openSession(a);
-    if (mailOn()) after(async () => {
-      if (!(await tooMany(`mailto:${email}`, 4, 24 * 60 * 60_000))) await mailConfirm(a, langOf(field(f, "lang")));
-      await tellTeam(`${name} made an account`, "They signed up on the website. Say hello, or see who they are.", `/admin/clients/${a.client}`, "Open their page");
-    });
+    after(() => accountMade(a, langOf(field(f, "lang"))));
     return null;
   });
   if (r) return r;
@@ -131,6 +128,7 @@ export async function resetPassword(_: FormState, f: FormData): Promise<FormStat
     await prove(now, "email");
     await joinKnown(now);
     await openSession((await store.get<Account>("account", a.id)) ?? now);
+    after(async () => passwordChanged(now, await reads(now)));
     return null;
   });
   if (r) return r;
@@ -166,13 +164,13 @@ export async function lookAround() {
 }
 
 /** Where to send the browser for Google, or a problem to show */
-export async function googleStart(purpose: "in" | "join" | "add", invite = ""): Promise<{ url?: string; error?: string }> {
+export async function googleStart(purpose: "in" | "join" | "add", invite = "", lang = "en"): Promise<{ url?: string; error?: string }> {
   try {
     if (!googleOn()) return { error: FAILED };
     if (await tooMany(`google:${await visitor()}`, 30)) return { error: SLOW };
     if (purpose === "add" && !(await getAccount())) return { error: "Please sign in again." };
     if (purpose === "join" && !(await readInvite(invite))) return { error: "This link has expired or was already used. Ask your coach for a new one." };
-    return { url: await goToGoogle(purpose, purpose === "join" ? invite : "") };
+    return { url: await goToGoogle(purpose, purpose === "join" ? invite : "", langOf(lang)) };
   } catch (e) {
     console.error("Google sign-in did not start:", e instanceof Error ? e.message : e);
     return { error: FAILED };
@@ -211,6 +209,8 @@ export async function acceptInvite(_: FormState, f: FormData): Promise<FormState
       a = await editAccount(a.id, (x) => ({ ...x, pass: hash, gen: x.gen + 1 }));
       if (!a) return gone;
       await prove(a, "coach");
+      const same = a;
+      after(async () => passwordChanged(same, await reads(same)));
     } else {
       const made = await makeAccount({ name: c.name, email, pass: hash, proven: "coach", how: "invite", client: c.id });
       if (!made) return { email, error: "This email already has an account. Sign in first, then open this link again.", field: "email" };
@@ -354,6 +354,7 @@ export async function setPassword(now: string, next: string): Promise<Reply> {
     const pass = await hashPassword(String(next));
     const b = await editAccount(a.id, (x) => ({ ...x, pass, gen: x.gen + 1 }));
     if (b) await openSession(b); // stay signed in here, out everywhere else
+    if (b && a.pass) after(async () => passwordChanged(b, await reads(b)));
     refresh();
   });
 }

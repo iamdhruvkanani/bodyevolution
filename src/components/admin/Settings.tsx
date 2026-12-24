@@ -108,7 +108,7 @@ function Emails({ m }: { m: Mail }) {
           <Toggle label="Calls" hint="Form received, booked with the Meet link, changed, cancelled." on={v.calls} disabled={busy} onChange={(calls) => put({ calls })} />
           <Toggle label="Reminders" hint="The day before and an hour before, to people who chose email." on={v.reminders} disabled={busy} onChange={(reminders) => put({ reminders })} />
           <Toggle label="New messages" hint="Tells a client with an account that you wrote. At most one an hour." on={v.messages} disabled={busy} onChange={(messages) => put({ messages })} />
-          <Toggle label="Tell our team" hint={`New forms, accounts and messages, to ${m.team.join(", ") || "nobody yet"}.`} on={v.team} disabled={busy} onChange={(team) => put({ team })} />
+          <Toggle label="Tell our team" hint={`New forms, accounts, messages and contact page, to ${m.team.join(", ") || "nobody yet"}.`} on={v.team} disabled={busy} onChange={(team) => put({ team })} />
           <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Private links and new passwords always go out, because people ask for them. <Link href="/admin/website/emails" className="font-semibold text-accent-text underline underline-offset-4">Change the words</Link></p>
         </div>
       </Panel>

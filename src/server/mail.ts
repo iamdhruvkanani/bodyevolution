@@ -80,13 +80,13 @@ ${l.copy && l.link ? `<p style="margin:20px 0 0;${body};font-size:13px;line-heig
 </td></tr></table></body></html>`;
 }
 
-type Extra = { calendar?: string };
+type Extra = { calendar?: string; /** Where an answer goes, if not to you */ reply?: string };
 /** Sends one letter and writes down how it went. `what` is for the list in Settings. */
 async function send(to: string, what: string, l: Letter, x: Extra = {}): Promise<{ ok: boolean; problem?: string }> {
   if (!mailOn()) return { ok: false, problem: "Email is not set up yet." };
   let problem: string | undefined;
   try {
-    const from = env().user, reply = siteConfig.contactEmail || from;
+    const from = env().user, reply = x.reply || siteConfig.contactEmail || from;
     await transport().sendMail({
       from: { name: siteConfig.name, address: from }, to: { name: "", address: to }, replyTo: reply, subject: l.subject,
       text: [l.text, l.box?.join(", "), l.link && `${l.button}: ${l.link}`, l.small, `${siteConfig.name}, ${getSiteUrl()}`].filter(Boolean).join("\n\n"),
@@ -124,6 +124,10 @@ export async function sendLetter(id: EmailId, who: { email: string; name: string
     copy: x.secret ? t("Button not working? Copy this address into your browser:") : undefined,
   }, x);
 }
+
+/** A message from the contact page. Pressing Reply answers the visitor. The text is only in the email: the list in Settings never keeps it. */
+export const sendVisitorMessage = (to: string, v: { name: string; email: string; topic: string; text: string }) =>
+  send(to, "To your team: a message from the contact page", { subject: `${v.topic}: message from ${v.name || "a visitor"}`, text: v.text, small: `From ${v.name ? `${v.name}, ` : ""}${v.email}. Press Reply to answer.`, link: `mailto:${v.email}?subject=${encodeURIComponent(`${v.topic}, ${siteConfig.name}`)}`, button: "Reply" }, { reply: v.email });
 
 /** A short note to you and your team. English, and never with health answers in it. */
 export const sendNote = (to: string, subject: string, text: string, link: string, button: string) => send(to, `To your team: ${subject}`, { subject, text, link: `${getSiteUrl()}${link}`, button });

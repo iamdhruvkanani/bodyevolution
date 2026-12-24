@@ -24,6 +24,8 @@ export const email: Words = [
   ["Confirm your email address", "अपना ईमेल पक्का करें", "તમારું ઈમેલ કન્ફર્મ કરો"],
   ["Hi {name}, welcome to Body Evolution. Please confirm that this email address is yours. If you did not make an account, ignore this email.", "नमस्ते {name}, Body Evolution में आपका स्वागत है। कृपया पक्का करें कि यह ईमेल आपका है। अगर आपने अकाउंट नहीं बनाया, तो इस ईमेल को अनदेखा करें।", "નમસ્તે {name}, Body Evolution માં તમારું સ્વાગત છે. કૃપા કરીને કન્ફર્મ કરો કે આ ઈમેલ તમારું છે. જો તમે એકાઉન્ટ બનાવ્યું ન હોય, તો આ ઈમેલને અવગણો."],
   ["Confirm my email", "मेरा ईमेल पक्का करें", "મારું ઈમેલ કન્ફર્મ કરો"],
+  ["Your password was changed", "आपका पासवर्ड बदल गया है", "તમારો પાસવર્ડ બદલાયો છે"],
+  ["Hi {name}, the password of your Body Evolution account was just changed. If this was you, there is nothing to do. If it was not, set a new password now.", "नमस्ते {name}, आपके Body Evolution अकाउंट का पासवर्ड अभी बदला गया है। अगर यह आपने किया है, तो कुछ करने की ज़रूरत नहीं। अगर नहीं, तो अभी नया पासवर्ड बनाएँ।", "નમસ્તે {name}, તમારા Body Evolution એકાઉન્ટનો પાસવર્ડ હમણાં બદલાયો છે. જો તમે બદલ્યો હોય, તો કંઈ કરવાની જરૂર નથી. જો ન બદલ્યો હોય, તો હમણાં જ નવો પાસવર્ડ બનાવો."],
   ["1 hour", "1 घंटे", "1 કલાક"],
   ["7 days", "7 दिन", "7 દિવસ"],
   ["India time", "भारतीय समय", "ભારતીય સમય"],

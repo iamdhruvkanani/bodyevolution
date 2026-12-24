@@ -15,11 +15,11 @@
  * at the top of a file: it would keep the old value. Read them when drawing, or use derive().
  */
 type Data = Record<string, unknown>;
-type State = { data: Data; text: string; run: (() => void)[]; start: Data };
+type State = { data: Data; text: string; run: (() => void)[]; start: Data; every: Record<string, string> };
 type Box = { __beLive?: State; __be?: Data };
 
 const box = globalThis as Box;
-const state: State = (box.__beLive ??= { data: box.__be ?? {}, text: "", run: [], start: {} });
+const state: State = (box.__beLive ??= { data: box.__be ?? {}, text: "", run: [], start: {}, every: {} });
 
 const plain = (v: unknown): v is Data => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -30,6 +30,13 @@ export function merge(start: unknown, saved: unknown): unknown {
   const out: Data = { ...start };
   for (const k of Object.keys(saved)) out[k] = merge(start[k], saved[k]);
   return out;
+}
+
+/** The same, for one piece of content. Lists made with `every` also get entries that were added to the code after the list was saved. */
+export function latest(key: string, saved: unknown): unknown {
+  const start = state.start[key], id = state.every[key], out = merge(start, saved);
+  if (!id || !Array.isArray(start) || !Array.isArray(out)) return out;
+  return [...out, ...(start as Data[]).filter((s) => !(out as Data[]).some((o) => o?.[id] === s[id]))];
 }
 
 const copy = <T>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
@@ -46,9 +53,10 @@ function refill(target: object, next: object) {
   Object.assign(t, next);
 }
 
-export function live<T extends object>(key: string, start: T): T {
+export function live<T extends object>(key: string, start: T, o: { /** The website needs every entry of this list: the name of its id */ every?: string } = {}): T {
   state.start[key] = start;
-  const now = () => copy(merge(start, state.data[key])) as object;
+  if (o.every) state.every[key] = o.every;
+  const now = () => copy(latest(key, state.data[key])) as object;
   const target = now();
   state.run.push(() => refill(target, now()));
   return target as T;

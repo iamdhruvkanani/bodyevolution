@@ -10,7 +10,9 @@ The website sends its own emails from your mailbox. Until the mailbox is added, 
 | Reminders | The day before and an hour before, to people who chose email |
 | New message | You write to a client who has an account. At most one an hour |
 | Confirm your email, new password, private invite | They sign up, forget a password, or you press **Email it** |
-| Notes to your team | A new form, account or message, and a call tomorrow without a Meet link |
+| Your password was changed | A client's password is changed, so they notice if it was not them |
+| Notes to your team | A new form, account (with a password or Google) or message, and a call tomorrow without a Meet link |
+| Contact page message | Someone writes on `/contact`. Press Reply to answer them. If **Tell our team** is off it goes to the mailbox itself |
 
 Change the words in the admin under Website, **Emails**. Switch them on and off under Settings, **Emails**. Sample clients never get any.
 

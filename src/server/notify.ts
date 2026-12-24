@@ -12,7 +12,7 @@ import { slotEnd } from "@/lib/slots";
 import { can, tooMany, type Staff } from "@/server/auth";
 import { allBookings } from "@/server/business";
 import { getLink, type Account } from "@/server/clients";
-import { greet, mailOn, mailSwitches, sendLetter, sendNote } from "@/server/mail";
+import { greet, mailAddress, mailOn, mailSwitches, sendLetter, sendNote, sendVisitorMessage } from "@/server/mail";
 import { store } from "@/server/store";
 
 /**
@@ -82,11 +82,18 @@ export async function formArrived(b: Booking) {
   await tellTeam(`New booking form from ${b.name}`, `${b.slot ? `They picked ${when(b.slot)}.` : "No time suited them, so they wrote when they can."}\nTheir answers are in the admin.`, `/admin/bookings/${b.id}`, "Open the booking");
 }
 
+const team = async () => (await store.all<Staff>("staff")).filter((p) => p.active && can(p, "business")).slice(0, 10);
+/** The contact page. It goes to the team, or to the mailbox itself while team emails are off: a visitor's message must land somewhere. */
+export async function visitorWrote(v: Parameters<typeof sendVisitorMessage>[1]) {
+  const to = (await mailSwitches()).team ? (await team()).map((p) => p.email) : [];
+  const sent = await Promise.all((to.length ? to : [mailAddress()]).map((e) => sendVisitorMessage(e, v)));
+  return sent.some((r) => r.ok);
+}
+
 /** A note to everyone who looks after clients */
 export async function tellTeam(subject: string, text: string, link: string, button: string) {
   if (!mailOn() || !(await mailSwitches()).team) return;
-  const team = (await store.all<Staff>("staff")).filter((p) => p.active && can(p, "business")).slice(0, 10);
-  await Promise.all(team.map((p) => sendNote(p.email, subject, text, link, button)));
+  await Promise.all((await team()).map((p) => sendNote(p.email, subject, text, link, button)));
 }
 /** At most one an hour for each client, however much they write */
 export async function clientWrote(client: string, name: string) {
@@ -106,6 +113,16 @@ export async function mailPassword(a: Account, lang: Client["lang"]) {
 }
 export async function mailConfirm(a: Account, lang: Client["lang"]) {
   return sendLetter("confirm", { email: a.email, name: a.name, lang }, { valid: "7 days" }, { link: `${getSiteUrl()}/confirm#${await getLink("mail", a.id, 7 * 24 * HOUR)}`, secret: true });
+}
+/** Someone made an account by themselves: with a password, or with Google (then the address is often proven already) */
+export async function accountMade(a: Account, lang: Client["lang"], how = "") {
+  if (!mailOn()) return;
+  if (!a.proven && !(await tooMany(`mailto:${a.email}`, 4, 24 * HOUR))) await mailConfirm(a, lang);
+  await tellTeam(`${a.name} made an account${how}`, "They signed up on the website. Say hello, or see who they are.", `/admin/clients/${a.client}`, "Open their page");
+}
+/** So nobody's password changes without them knowing */
+export async function passwordChanged(a: Account, lang: Client["lang"]) {
+  if (mailOn() && !(await tooMany(`mailpass:${a.id}`, 5, 24 * HOUR))) await sendLetter("changed-password", { email: a.email, name: a.name, lang }, {}, { link: `${getSiteUrl()}/forgot` });
 }
 /** The coach's private link, by email. For someone who has an account it is a new password. */
 export async function mailInvite(c: Client, to: string, token: string) {

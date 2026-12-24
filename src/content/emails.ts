@@ -7,7 +7,7 @@
  */
 import { live } from "@/lib/live";
 
-export type EmailId = "received" | "booked" | "changed" | "cancelled" | "day" | "hour" | "message" | "invite" | "password" | "confirm";
+export type EmailId = "received" | "booked" | "changed" | "cancelled" | "day" | "hour" | "message" | "invite" | "password" | "confirm" | "changed-password";
 export type EmailWords = { id: EmailId; when: string; subject: string; text: string; button: string };
 
 export const emails: EmailWords[] = live("emails", [
@@ -21,4 +21,5 @@ export const emails: EmailWords[] = live("emails", [
   { id: "invite", when: "You invite a client by email", subject: "Your private link", text: "Hi {name}, {coach} has set up your Body Evolution account. Your plan and messages are inside. This link is only for you. It works once, for {valid}.", button: "Open my account" },
   { id: "password", when: "Someone forgot their password", subject: "Set a new password", text: "Hi {name}, use this button to set a new password. It works once, for {valid}. If you did not ask for this, ignore this email. Your password stays the same.", button: "Set a new password" },
   { id: "confirm", when: "Someone signs up", subject: "Confirm your email address", text: "Hi {name}, welcome to Body Evolution. Please confirm that this email address is yours. If you did not make an account, ignore this email.", button: "Confirm my email" },
-]);
+  { id: "changed-password", when: "A client's password was changed", subject: "Your password was changed", text: "Hi {name}, the password of your Body Evolution account was just changed. If this was you, there is nothing to do. If it was not, set a new password now.", button: "Set a new password" },
+], { every: "id" });

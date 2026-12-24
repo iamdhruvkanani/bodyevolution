@@ -6,7 +6,7 @@ import { versePlaces, type PlacedVerse } from "@/content/verses";
 import { programs } from "@/content/programs";
 import { hasWords, translate } from "@/i18n/translate";
 import { siteDict } from "@/i18n/dict";
-import { applyLive, merge, startOf } from "@/lib/live";
+import { applyLive, latest, startOf } from "@/lib/live";
 import { newId } from "@/server/auth";
 import { loadSiteNow, refreshAgain, SITE_TAG } from "@/server/site";
 import { store } from "@/server/store";
@@ -36,7 +36,7 @@ import "@/i18n/phrases";
 
 /** What the website shows now for one piece of content: the starting value with any change laid over it */
 export async function currentOf(key: string) {
-  return merge(startOf(key), (await loadSiteNow())[key]);
+  return latest(key, (await loadSiteNow())[key]);
 }
 
 /** Fills in choices that depend on other content, such as the list of programs */
@@ -172,7 +172,7 @@ export async function saveContent(key: string, given: unknown, who: string): Pro
   const { value, problems } = own[key] ? own[key]((given ?? {}) as Obj) : part ? check(readyPart(part), given) : { value: null, problems: bad("This cannot be edited.") };
   if (problems.length) return { problems, title };
   await writeContent(key, value, who);
-  return { problems: [], title, value: merge(startOf(key), value) };
+  return { problems: [], title, value: latest(key, value) };
 }
 
 /** value null = back to the starting text */

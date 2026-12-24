@@ -8,6 +8,7 @@ import { Section } from "@/components/ui/Section";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { homeFaqs } from "@/content/home";
 import { alternatesFor } from "@/i18n/config";
+import { mailOn } from "@/server/mail";
 import { pageMeta } from "@/server/page-meta";
 
 export const generateMetadata = pageMeta("/contact", () => ({
@@ -26,7 +27,7 @@ export default function ContactPage() {
           <VerseGhost at="contact" className="bottom-0 left-0 hidden lg:block" size="clamp(3rem, 4.4vw, 4.5rem)" drift={24} />
           <ContactWays />
         </div>
-        <div className="lg:-mt-52"><ContactForm /></div>
+        <div className="lg:-mt-52"><ContactForm mail={mailOn()} /></div>
       </div>
       <Section className="bg-surface py-16 md:py-24" containerClassName="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <h2 data-reveal="words" className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight md:text-6xl"><RiseText text="Common questions." /></h2>

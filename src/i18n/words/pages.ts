@@ -51,6 +51,16 @@ export const pages: Words = [
 
   // Contact
   ["Talk to us.", "हमसे बात करें।", "અમારી સાથે વાત કરો."], ["Ask about coaching, programs, membership or an order.", "कोचिंग, प्रोग्राम, मेंबरशिप या ऑर्डर के बारे में पूछें।", "કોચિંગ, પ્રોગ્રામ, મેમ્બરશિપ કે ઑર્ડર વિશે પૂછો."], ["Call", "कॉल करें", "કૉલ કરો"], ["We reply", "जवाब का समय", "જવાબનો સમય"], ["Instagram", "Instagram", "Instagram"], ["YouTube", "YouTube", "YouTube"], ["Address", "पता", "સરનામું"], ["Complaints", "शिकायत", "ફરિયાદ"],
+  // Contact form
+  ["Email for our reply", "जवाब के लिए ईमेल", "જવાબ માટે ઈમેલ"],
+  ["Send message", "संदेश भेजें", "સંદેશ મોકલો"],
+  ["Sending", "भेज रहे हैं", "મોકલીએ છીએ"],
+  ["Use WhatsApp", "WhatsApp से भेजें", "WhatsApp થી મોકલો"],
+  ["Thank you. We have your message.", "धन्यवाद। आपका संदेश मिल गया।", "આભાર. તમારો સંદેશ મળી ગયો."],
+  ["We will reply to this address:", "हम इस पते पर जवाब देंगे:", "અમે આ સરનામે જવાબ આપીશું:"],
+  ["Write another message", "एक और संदेश लिखें", "બીજો સંદેશ લખો"],
+  ["That did not send. Please try again later.", "यह नहीं गया। कृपया बाद में फिर कोशिश करें।", "આ ગયો નહીં. કૃપા કરીને પછી ફરી પ્રયાસ કરો."],
+  ["Too many messages. Please wait an hour.", "बहुत ज़्यादा संदेश। कृपया एक घंटा रुकें।", "ઘણા બધા સંદેશ. કૃપા કરીને એક કલાક રાહ જુઓ."],
   ["Write to us.", "हमें लिखें।", "અમને લખો."], ["What is it about?", "किस बारे में है?", "શેના વિશે છે?"], ["A consultation", "परामर्श", "કન્સલ્ટેશન"], ["A workout program", "वर्कआउट प्रोग्राम", "વર્કઆઉટ પ્રોગ્રામ"], ["Payment or refund", "भुगतान या रिफ़ंड", "ચુકવણી કે રિફંડ"], ["Something else", "कुछ और", "બીજું કંઈક"], ["Your name", "आपका नाम", "તમારું નામ"], ["Your message", "आपका संदेश", "તમારો સંદેશ"], ["Send on WhatsApp", "WhatsApp पर भेजें", "WhatsApp પર મોકલો"], ["Send by email", "ईमेल से भेजें", "ઈમેલથી મોકલો"], ["This opens your own app with the message ready to send.", "इससे आपका अपना ऐप खुलेगा, संदेश तैयार मिलेगा।", "એનાથી તમારી પોતાની ઍપ ખુલશે, સંદેશ તૈયાર હશે."], ["Write a few words first.", "पहले कुछ शब्द लिखें।", "પહેલાં થોડા શબ્દો લખો."], ["Hello Body Evolution,", "नमस्ते Body Evolution,", "નમસ્તે Body Evolution,"], ["From", "नाम", "નામ"], ["We are still setting this up, so your message was not sent. Please try again soon.", "हम इसे अभी तैयार कर रहे हैं, इसलिए आपका संदेश नहीं गया। कृपया थोड़े दिन बाद कोशिश करें।", "અમે આ હજી તૈયાર કરીએ છીએ, એટલે તમારો સંદેશ ગયો નથી. થોડા દિવસ પછી ફરી પ્રયત્ન કરો."],
   ["Common questions.", "आम सवाल।", "સામાન્ય પ્રશ્નો."], ["Is it about your body?", "बात आपके शरीर की है?", "વાત તમારા શરીરની છે?"], ["Food, health and training are best talked through one to one.", "खाने, सेहत और कसरत पर आमने-सामने बात करना सबसे अच्छा है।", "ખોરાક, આરોગ્ય અને કસરત વિશે રૂબરૂ વાત કરવી સૌથી સારી."],
 

@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Google } from "@/components/ui/Icons";
+import { useLang } from "@/i18n/client";
 import { googleStart } from "@/server/actions/account";
 
 const noop = () => () => {};
@@ -9,6 +10,7 @@ const noop = () => () => {};
 const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Pinterest|LinkedInApp|; wv\)/i.test(navigator.userAgent);
 
 export function GoogleButton({ purpose, invite, label = "Continue with Google" }: { purpose: "in" | "add" | "join"; invite?: string; label?: string }) {
+  const lang = useLang();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const stuck = useSyncExternalStore(noop, inApp, () => false);
@@ -17,7 +19,7 @@ export function GoogleButton({ purpose, invite, label = "Continue with Google" }
     setBusy(true);
     setError("");
     try {
-      const r = await googleStart(purpose, invite);
+      const r = await googleStart(purpose, invite, lang);
       if (r.url) return window.location.assign(r.url);
       setError(r.error ?? "");
     } catch {

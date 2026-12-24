@@ -270,7 +270,7 @@ export const screens: Screen[] = [
   },
   {
     id: "emails", title: "Emails", about: "What the website sends by itself", group: "details", path: "/login",
-    parts: [{ key: "emails", title: "Emails", help: "{name}, {coach}, {day}, {time}, {deposit} and {valid} are filled in for each person. Switch them on and off, and send yourself a test, under Settings, Emails.", list: { type: "list", title: "when", locked: ["received", "booked", "changed", "cancelled", "day", "hour", "message", "invite", "password", "confirm"], fields: [t("when", "When it goes out", { required: true, max: 80 }), t("subject", "Subject and heading", { required: true, max: 90 }), t("text", "Text", { long: true, max: 1200, hint: "Empty means it uses the words under Reminder messages." }), t("button", "Button", { max: 40, hint: "Empty means there is no button." })] } }],
+    parts: [{ key: "emails", title: "Emails", help: "{name}, {coach}, {day}, {time}, {deposit} and {valid} are filled in for each person. Switch them on and off, and send yourself a test, under Settings, Emails.", list: { type: "list", title: "when", locked: ["received", "booked", "changed", "cancelled", "day", "hour", "message", "invite", "password", "confirm", "changed-password"], fields: [t("when", "When it goes out", { required: true, max: 80 }), t("subject", "Subject and heading", { required: true, max: 90 }), t("text", "Text", { long: true, max: 1200, hint: "Empty means it uses the words under Reminder messages." }), t("button", "Button", { max: 40, hint: "Empty means there is no button." })] } }],
   },
   {
     id: "reviews", title: "Reviews", about: "Shown on the old Home page and on diet plans", group: "old", path: "/design/home-v1",

@@ -13,7 +13,7 @@ const authUrl = () => (base() ? `${base()}/auth` : "https://accounts.google.com/
 const tokenUrl = () => (base() ? `${base()}/token` : "https://oauth2.googleapis.com/token");
 
 export type Purpose = "in" | "add" | "join";
-type Trip = { state: string; nonce: string; verifier: string; purpose: Purpose; invite: string };
+type Trip = { state: string; nonce: string; verifier: string; purpose: Purpose; invite: string; lang?: string };
 const TRIP = "be_go", PATH = "/auth/google";
 const random = () => randomBytes(24).toString("base64url");
 
@@ -25,8 +25,8 @@ async function returnTo() {
 }
 
 /** Remembers this trip in the browser that starts it, and gives the address to go to */
-export async function goToGoogle(purpose: Purpose, invite = "") {
-  const trip: Trip = { state: random(), nonce: random(), verifier: random() + random(), purpose, invite };
+export async function goToGoogle(purpose: Purpose, invite = "", lang = "en") {
+  const trip: Trip = { state: random(), nonce: random(), verifier: random() + random(), purpose, invite, lang };
   (await cookies()).set(TRIP, JSON.stringify(trip), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: PATH, maxAge: 600 });
   return `${authUrl()}?${new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!, redirect_uri: await returnTo(), response_type: "code", scope: "openid email profile", state: trip.state, nonce: trip.nonce, prompt: "select_account",
@@ -36,7 +36,7 @@ export async function goToGoogle(purpose: Purpose, invite = "") {
 
 export type GooglePerson = { sub: string; email: string; name: string; /** Google runs this mailbox, so the address is certainly theirs */ sure: boolean };
 /** Finishes the trip. null = it was cancelled, too old, or not started in this browser. */
-export async function backFromGoogle(q: URLSearchParams): Promise<{ person: GooglePerson; purpose: Purpose; invite: string } | null> {
+export async function backFromGoogle(q: URLSearchParams): Promise<{ person: GooglePerson; purpose: Purpose; invite: string; lang?: string } | null> {
   const jar = await cookies();
   let trip: Trip;
   try { trip = JSON.parse(jar.get(TRIP)?.value ?? "") as Trip; } catch { return null; }
@@ -54,5 +54,5 @@ export async function backFromGoogle(q: URLSearchParams): Promise<{ person: Goog
   const ok = (c.iss === "https://accounts.google.com" || c.iss === "accounts.google.com") && c.aud === process.env.GOOGLE_CLIENT_ID && c.nonce === trip.nonce && Number(c.exp) * 1000 > Date.now() - 60_000;
   if (!ok || typeof c.sub !== "string" || typeof c.email !== "string" || c.email_verified !== true) return null;
   const email = c.email.trim().toLowerCase();
-  return { person: { sub: c.sub, email, name: String(c.name ?? email.split("@")[0]).slice(0, 80), sure: email.endsWith("@gmail.com") || typeof c.hd === "string" }, purpose: trip.purpose, invite: trip.invite };
+  return { person: { sub: c.sub, email, name: String(c.name ?? email.split("@")[0]).slice(0, 80), sure: email.endsWith("@gmail.com") || typeof c.hd === "string" }, purpose: trip.purpose, invite: trip.invite, lang: trip.lang };
 }

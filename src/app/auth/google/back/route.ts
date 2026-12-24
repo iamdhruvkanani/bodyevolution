@@ -1,8 +1,10 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { features } from "@/config/features";
 import { log } from "@/server/auth";
 import { accountByEmail, accountByGoogle, addGoogle, getAccount, joinClients, joinKnown, makeAccount, onlyClient, openSession, prove, readInvite, shutOut, takeInvite, type Account } from "@/server/clients";
 import { backFromGoogle, googleOn, type GooglePerson } from "@/server/google";
+import { isOtherLang } from "@/i18n/config";
+import { accountMade } from "@/server/notify";
 import { loadSiteNow } from "@/server/site";
 import { store } from "@/server/store";
 import type { Client } from "@/admin/types";
@@ -48,9 +50,11 @@ export async function GET(request: NextRequest) {
     const client = person.sure ? await onlyClient(person.email) : undefined;
     await loadSiteNow();
     if (!client && !features.signUp) return sorry("closed");
-    const a = await makeAccount({ name: client?.name ?? person.name, email: person.email, google: person.sub, proven: person.sure ? "google" : "", how: "google", client: client?.id });
+    const lang = isOtherLang(trip.lang ?? "") ? (trip.lang as "hi" | "gu") : undefined;
+    const a = await makeAccount({ name: client?.name ?? person.name, email: person.email, google: person.sub, proven: person.sure ? "google" : "", how: "google", client: client?.id, lang });
     if (!a) return sorry("google");
     await log("Website", client ? `${client.name} made an account with Google` : "Someone made an account with Google");
+    after(() => accountMade(a, lang, " with Google"));
     return await enter(a, true);
   } catch (e) {
     console.error("Google sign-in failed:", e instanceof Error ? e.message : e);
