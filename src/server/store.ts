@@ -2,7 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import postgres from "postgres";
+import { connect, plainly, StorageError, type Sql } from "@/server/connect";
 
 /**
  * WHERE THE ADMIN KEEPS THINGS. One simple shape for everything: a record has a
@@ -96,75 +96,64 @@ const files: Driver = {
 };
 
 /* ------------------------------------------------------------- database */
-type Sql = ReturnType<typeof postgres>;
-const g = globalThis as { __beSql?: Promise<Sql> };
-/** Connects once and makes the two tables the first time. Row level security with no rules keeps them closed to Supabase's public keys. */
-const connect = () =>
-  (g.__beSql ??= (async () => {
-    const sql = postgres(process.env.DATABASE_URL!, { max: 5, prepare: false, onnotice: () => {}, connect_timeout: 10 });
-    await sql`create table if not exists be_records (kind text not null, id text not null, data jsonb not null, updated_at timestamptz not null default now(), primary key (kind, id))`;
-    await sql`create table if not exists be_files (id text primary key, data bytea not null)`;
-    await sql`alter table be_records enable row level security`;
-    await sql`alter table be_files enable row level security`;
-    return sql;
-  })().catch((e) => {
-    g.__beSql = undefined;
-    throw e;
-  }));
 type Val = Parameters<Sql["json"]>[0];
 
 const database: Driver = {
   async get(kind, id) {
     const sql = await connect();
-    return (await sql`select data from be_records where kind = ${kind} and id = ${id}`)[0]?.data;
+    return (await sql`select data from public.be_records where kind = ${kind} and id = ${id}`)[0]?.data;
   },
   async all(kind) {
     const sql = await connect();
-    const rows = await sql`select id, data from be_records where kind = ${kind}`;
+    const rows = await sql`select id, data from public.be_records where kind = ${kind}`;
     return new Map(rows.map((r) => [r.id as string, r.data as Json]));
   },
   async put(kind, id, data, fresh) {
     const sql = await connect();
     const value = sql.json(data as Val);
     const rows = fresh
-      ? await sql`insert into be_records (kind, id, data) values (${kind}, ${id}, ${value}) on conflict do nothing returning id`
-      : await sql`insert into be_records (kind, id, data) values (${kind}, ${id}, ${value}) on conflict (kind, id) do update set data = excluded.data, updated_at = now() returning id`;
+      ? await sql`insert into public.be_records (kind, id, data) values (${kind}, ${id}, ${value}) on conflict do nothing returning id`
+      : await sql`insert into public.be_records (kind, id, data) values (${kind}, ${id}, ${value}) on conflict (kind, id) do update set data = excluded.data, updated_at = now() returning id`;
     return rows.length > 0;
   },
   async change(kind, id, fn) {
     const sql = await connect();
     return sql.begin(async (tx) => {
       await tx`select pg_advisory_xact_lock(hashtext(${`${kind}:${id}`}))`;
-      const old = (await tx`select data from be_records where kind = ${kind} and id = ${id}`)[0]?.data;
+      const old = (await tx`select data from public.be_records where kind = ${kind} and id = ${id}`)[0]?.data;
       const next = fn(old);
-      if (next !== undefined) await tx`insert into be_records (kind, id, data) values (${kind}, ${id}, ${tx.json(next as Val)}) on conflict (kind, id) do update set data = excluded.data, updated_at = now()`;
+      if (next !== undefined) await tx`insert into public.be_records (kind, id, data) values (${kind}, ${id}, ${tx.json(next as Val)}) on conflict (kind, id) do update set data = excluded.data, updated_at = now()`;
       return next;
     }) as Promise<Json | undefined>;
   },
   async remove(kind, id) {
     const sql = await connect();
-    await sql`delete from be_records where kind = ${kind} and id = ${id}`;
+    await sql`delete from public.be_records where kind = ${kind} and id = ${id}`;
   },
   async putFile(id, data) {
     const sql = await connect();
-    await sql`insert into be_files (id, data) values (${id}, ${data}) on conflict (id) do update set data = excluded.data`;
+    await sql`insert into public.be_files (id, data) values (${id}, ${data}) on conflict (id) do update set data = excluded.data`;
   },
   async getFile(id) {
     const sql = await connect();
-    const row = (await sql`select data from be_files where id = ${id}`)[0];
+    const row = (await sql`select data from public.be_files where id = ${id}`)[0];
     return row ? Buffer.from(row.data) : undefined;
   },
   async removeFile(id) {
     const sql = await connect();
-    await sql`delete from be_files where id = ${id}`;
+    await sql`delete from public.be_files where id = ${id}`;
   },
 };
 
-const driver = usesDatabase ? database : files;
+/** Every database problem comes out in plain words */
+const inPlainWords = (d: Driver) =>
+  Object.fromEntries(Object.entries(d).map(([k, fn]) => [k, (...a: unknown[]) => (fn as (...a: unknown[]) => Promise<unknown>)(...a).catch((e) => { throw plainly(e); })])) as unknown as Driver;
+
+const driver = usesDatabase ? inPlainWords(database) : files;
 
 /* ----------------------------------------------------------- encryption */
 let key: Promise<Buffer> | undefined;
-export class StorageError extends Error {}
+export { StorageError };
 /** DATA_KEY, or for files a key made on first use and kept beside them */
 const getKey = () =>
   (key ??= (async () => {
@@ -257,8 +246,8 @@ export async function storageStatus(): Promise<StorageStatus> {
   if (!usesDatabase && process.env.VERCEL) return { where, ok: false, private: false, problem: "This host does not keep files. Set DATABASE_URL to a Postgres database." };
   try {
     await driver.all("setting");
-  } catch {
-    return { where, ok: false, private: false, problem: "The database did not answer. Check DATABASE_URL." };
+  } catch (e) {
+    return { where, ok: false, private: false, problem: e instanceof StorageError ? e.message : "The database did not answer. Check DATABASE_URL." };
   }
   try {
     await getKey();
@@ -266,4 +255,10 @@ export async function storageStatus(): Promise<StorageStatus> {
     return { where, ok: true, private: false, problem: e instanceof StorageError ? e.message : "The encryption key could not be read." };
   }
   return { where, ok: true, private: true };
+}
+
+/** For the sign-in and setup pages: what is wrong with the place things are kept, or null. Only plain words, never the address. */
+export async function storageProblem() {
+  const s = await storageStatus();
+  return s.ok ? null : (s.problem ?? null);
 }

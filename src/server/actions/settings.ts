@@ -6,7 +6,8 @@ import { isEmail } from "@/lib/booking";
 import { act, Oops, text } from "@/server/act";
 import { cleanEmail, endAllSessions, hashPassword, log, newId, passwordProblem, roles, type Role, type Staff } from "@/server/auth";
 import { addSamples, removeSamples } from "@/server/samples";
-import { store } from "@/server/store";
+import { checkDatabase, type DatabaseCheck } from "@/server/connect";
+import { storageStatus, store } from "@/server/store";
 
 const owners = async () => (await store.all<Staff>("staff")).filter((s) => s.role === "owner" && s.active);
 
@@ -57,6 +58,17 @@ export async function removeStaff(id: string): Promise<Result> {
     await log(me.name, `Removed ${p.name}`);
     refresh();
   });
+}
+
+/** Saves, reads and removes one line, and makes sure outsiders are kept out */
+export async function checkStorage(): Promise<Result & { check?: DatabaseCheck }> {
+  let check: DatabaseCheck | undefined;
+  const r = await act("settings", async () => {
+    const s = await storageStatus();
+    if (s.problem) throw new Oops(s.problem);
+    if (s.where === "database") check = await checkDatabase();
+  });
+  return { ...r, check };
 }
 
 export async function loadSamples(): Promise<Result> {

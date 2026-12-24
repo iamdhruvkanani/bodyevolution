@@ -6,7 +6,8 @@ import { Dialog, inputCls, Panel, Pills, Select, smallBtn, Sure, Tag, Text, toas
 import { Download, Plus } from "@/components/ui/Icons";
 import { changeMyPassword } from "@/server/actions/auth";
 import { savePart } from "@/server/actions/content";
-import { addStaff, changeStaff, clearSamples, loadSamples, removeStaff } from "@/server/actions/settings";
+import type { DatabaseCheck } from "@/server/connect";
+import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff } from "@/server/actions/settings";
 
 type Role = "owner" | "coach" | "editor";
 export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean };
@@ -116,6 +117,7 @@ function Data({ storage, samples }: { storage: NonNullable<Props["owner"]>["stor
   const [busy, run] = useAct();
   const file = useRef<HTMLInputElement>(null);
   const [putting, setPutting] = useState(false);
+  const [checked, setChecked] = useState<DatabaseCheck | null>(null);
   const [picked, setPicked] = useState<File | null>(null);
   const restore = async () => {
     if (!picked) return;
@@ -133,6 +135,8 @@ function Data({ storage, samples }: { storage: NonNullable<Props["owner"]>["stor
       <Panel title="Where things are kept" right={<Tag tone={storage.ok ? "good" : "bad"}>{storage.ok ? "Working" : "Needs you"}</Tag>}>
         {storage.problem ? <p className="font-semibold text-accent-text">{storage.problem}</p> : <p>{storage.where === "database" ? "In your database." : "In files on this computer. Good for trying things out. A live website on Vercel needs a database."}</p>}
         {storage.private && <p className="mt-3 text-muted">Client details, health answers, orders and messages are locked with your data key.</p>}
+        {checked && <ul className="mt-4 divide-y divide-line border-y border-line">{([["Saves and reads", true, `${checked.ms} ms to answer`], ["Connection is encrypted", checked.encrypted, checked.encrypted ? "Yes" : "No, it is on this computer"], ["Closed to outsiders", checked.closed, checked.closed ? "Yes" : "No, tell your developer"], ["Space used", true, `${checked.mb} MB`]] as const).map(([k, ok, v]) => <li key={k} className="flex min-h-11 items-center justify-between gap-4 py-2"><span className="font-semibold">{k}</span><span className={ok ? "text-muted" : "font-bold text-accent-text"}>{v}</span></li>)}</ul>}
+        {storage.where === "database" && <button type="button" disabled={busy} onClick={() => run(checkStorage, "The database works", (r) => setChecked(r.check ?? null))} className={`${smallBtn} mt-4`}>{busy ? "Checking" : "Check the database"}</button>}
       </Panel>
       <Panel title="Backup" i={1}>
         <p className="mb-4 text-muted">One file with everything except accounts. It holds health details, so keep it somewhere safe.</p>

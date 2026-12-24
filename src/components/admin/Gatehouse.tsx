@@ -60,3 +60,10 @@ export function SetupBox({ needsKey, missing }: { needsKey: boolean; missing: bo
     </Front>
   );
 }
+/** Instead of the form, when there is nowhere safe to keep things yet */
+export const StorageBox = ({ problem }: { problem: string }) => (
+  <Front title="Almost there" intro="The admin needs one thing fixed in your host's settings first.">
+    <p role="alert" className="mt-8 rounded-[3px] bg-accent/10 p-4 leading-relaxed">{problem}</p>
+    <p className="mt-4 text-sm text-muted">After changing a setting, deploy again and open this page once more.</p>
+  </Front>
+);

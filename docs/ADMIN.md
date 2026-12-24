@@ -39,7 +39,7 @@ Saving puts a change on the website at once. Every edit screen has **Earlier ver
 
 | Name | What for |
 | --- | --- |
-| `DATABASE_URL` | Any Postgres (Supabase, Neon). **Needed on hosts that do not keep files, such as Vercel.** Tables are made by themselves. Make it available while building too, so a new deploy starts with your latest words |
+| `DATABASE_URL` | Any Postgres. Steps for Supabase: [DATABASE.md](DATABASE.md). Always encrypted. **Needed on hosts that do not keep files, such as Vercel.** Tables are made by themselves. Make it available while building too, so a new deploy starts with your latest words |
 | `DATA_KEY` | Locks clients, bookings, orders and messages before they are stored. Needed with a database. 32 characters or more, for example from `openssl rand -base64 32`. **Keep a copy somewhere safe: without it that data cannot be read** |
 | `ADMIN_SETUP_KEY` | Lets you make the first account |
 | `DATA_DIR` | Only without a database: the folder for files (starts as `.data`, never in git) |
