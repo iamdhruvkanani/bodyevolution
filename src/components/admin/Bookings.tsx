@@ -40,7 +40,7 @@ export function BookingList({ rows, clients, saving }: { rows: Row[]; clients: W
                 <li key={r.id}>
                   <Link href={`/admin/bookings/${r.id}`} className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-foreground/[0.04] md:px-6">
                     <span className="w-19 shrink-0 font-display font-extrabold tabular-nums">{r.time || "Open"}</span>
-                    <span className="min-w-0 flex-1"><span className="block truncate font-bold">{r.name}</span>{r.wish ? <span className="block truncate text-sm text-muted">{r.wish}</span> : r.future && r.state === "confirmed" && !r.meet ? <span className="block text-sm text-muted">No call link yet</span> : null}</span>
+                    <span className="min-w-0 flex-1"><span className="block [overflow-wrap:anywhere] font-bold">{r.name}</span>{r.wish ? <span className="block truncate text-sm text-muted">{r.wish}</span> : r.future && r.state === "confirmed" && !r.meet ? <span className="block text-sm text-muted">No call link yet</span> : null}</span>
                     {r.sample && <span className="max-sm:hidden"><Tag>Sample</Tag></span>}
                     <Tag tone={stateTone(r.state)}>{bookingStates[r.state]}</Tag>
                     <ArrowRight width={16} height={16} className="shrink-0 text-muted transition-transform group-hover:translate-x-1 max-sm:hidden" />

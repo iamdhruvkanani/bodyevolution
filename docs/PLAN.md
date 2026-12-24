@@ -38,8 +38,8 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 
 ### Phase 3: Consultations and progress
 
-> **Built so far (screens only):** the consultation now comes first. `/book-consultation` asks the health and lifestyle questions, then a ₹500 deposit. Nothing is sent or charged yet.
-> To make it live, connect `bookConsultation()` in `src/lib/booking.ts` to the server: check the answers again, store them encrypted, create the Razorpay order, and when the payment webhook is verified create the Google Meet event and email the link.
+> **Built so far:** the consultation comes first. `/book-consultation` asks the health and lifestyle questions, then a ₹500 deposit. With "Keep booking forms" on in the admin, forms are checked, stored locked and hold the time. No money is taken yet.
+> Still to connect in `src/server/actions/booking.ts`: the Razorpay order, and when its signed webhook arrives, the Google Meet event and the email with the link.
 > Decide first: is the deposit refundable or taken off the plan price, how rescheduling works, and the coach's working hours. A lawyer should check the health data consent.
 
 - Session types, working hours, breaks and holidays, free-slot calendar
@@ -54,7 +54,7 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 - Policies: Privacy, Terms, Refund, Medical Disclaimer
 - Abandoned-cart reminders, WhatsApp notifications, Instagram feed and WhatsApp button
 - Analytics, ad tracking (optional), Search Console, Google Business Profile, SEO and structured data
-- Admin: business dashboard, clients, bookings, website content, reports, staff roles
+- Admin: business dashboard, clients, bookings, website content, staff roles (**built**, see [ADMIN.md](ADMIN.md)); reports
 
 ### Phase 5: Launch
 - Security and privacy review, backups, performance pass, accessibility pass

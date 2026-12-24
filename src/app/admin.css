@@ -1,6 +1,13 @@
 /* Only for the admin, on top of dashboard.css */
+#admin-main { --accent: #d23f3b; } /* a touch deeper, so small white words on it are easy to read */
+#admin-main .grid > *, #admin-main input { min-width: 0; } /* nothing pushes a phone screen sideways */
 :root[data-theme="dark"] .dark-good { color: #7fd6a6; background: rgb(74 190 128 / 0.16); }
 :root[data-theme="dark"] .dark-wait { color: #f0c274; background: rgb(240 194 116 / 0.15); }
+@media (max-width: 480px) {
+  /* the whole time fits: tapping the box opens the clock anyway */
+  #admin-main input[type="time"] { padding-inline: 0.5rem; font-size: 1rem; }
+  #admin-main input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .adm-pop, .adm-bar { animation: adm-pop 0.45s cubic-bezier(0.2, 1.2, 0.3, 1) both; }
   @keyframes adm-pop { from { opacity: 0; transform: translateY(18px); } }

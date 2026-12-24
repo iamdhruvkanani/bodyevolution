@@ -9,7 +9,7 @@ export async function door(area: Area, request?: Request): Promise<Me | Response
   // Another website must not be able to send something in your name
   if (request && request.method !== "GET") {
     const from = request.headers.get("origin"), host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-    if (!from || new URL(from).host !== host) return Response.json({ error: "This came from another website." }, { status: 403 });
+    if (!from || !URL.canParse(from) || new URL(from).host !== host) return Response.json({ error: "This came from another website." }, { status: 403 });
   }
   return me;
 }

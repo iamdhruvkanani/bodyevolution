@@ -1,0 +1,62 @@
+# The admin
+
+Open **`/admin`** on the website. It is in English, works on a phone and is hidden from search engines.
+
+## First time
+
+1. Set `ADMIN_SETUP_KEY` on the host (any secret of 12 characters or more). On your own computer with `npm run dev` it is not needed.
+2. Open `/admin/setup`, type the key and make the owner's account. This page closes once an owner exists.
+3. Add your coach and team under Settings, People.
+
+| Role | Sees |
+| --- | --- |
+| Owner | Everything |
+| Coach | Bookings, call times, clients, messages |
+| Editor | Website, verses, words, photos |
+
+## What is where
+
+| Screen | What it does |
+| --- | --- |
+| Today | Calls today, what is waiting for you, money in, what the website still needs |
+| Bookings | Booking forms, the deposit, the Meet link, ready-made reminder messages, notes, moving a call. Call times and days off are here too |
+| Clients | Details, weight, plans you write for them, notes, download or delete everything about one person |
+| Messages | One conversation per client. "Send" opens WhatsApp with the words filled in |
+| Orders | What people paid, refunds, a spreadsheet |
+| Website | Every page's words, photos, prices, questions, articles, menus and Google titles |
+| Sanskrit verses | One verse for every section: change it, hide it, or make it softer or stronger |
+| Words | Any other text on the website, in English, Hindi and Gujarati, and what still needs a translation |
+| Photos | Upload and delete. Photos are made smaller and lose hidden details such as location |
+| Settings | Switches, people, backup, sample data, who changed what |
+
+Saving puts a change on the website at once. Every edit screen has **Earlier versions**, so you can go back.
+
+**Diet plans:** edit them any time under Website. Settings, "Sell diet plans" puts them on sale: menus, pages, cart and footer all return without a new deploy.
+
+**Booking forms:** Settings, "Keep booking forms" starts off. While it is off the public form is a preview and sends nothing. While it is on, forms arrive in Bookings and the time is held. No money is taken: ask for the deposit yourself and press "Mark as paid".
+
+## Host settings
+
+| Name | What for |
+| --- | --- |
+| `DATABASE_URL` | Any Postgres (Supabase, Neon). **Needed on hosts that do not keep files, such as Vercel.** Tables are made by themselves. Make it available while building too, so a new deploy starts with your latest words |
+| `DATA_KEY` | Locks clients, bookings, orders and messages before they are stored. Needed with a database. 32 characters or more, for example from `openssl rand -base64 32`. **Keep a copy somewhere safe: without it that data cannot be read** |
+| `ADMIN_SETUP_KEY` | Lets you make the first account |
+| `DATA_DIR` | Only without a database: the folder for files (starts as `.data`, never in git) |
+
+After a restart or a new deploy a page can show older words for up to ten minutes if the build could not read the database.
+
+## Not connected yet
+
+- Online payment (Razorpay). Start in `src/server/actions/booking.ts`.
+- Automatic email and WhatsApp. Reminders are written for you, but you press send.
+- Client sign-in. Clients cannot yet see the messages and plans you save for them, and the client dashboard still shows a sample person.
+
+## For developers
+
+- Content stays in `src/content` and `src/config` as starting values, wrapped in `live("key", {...})`. The admin saves changes over them. Rules: `src/lib/live.ts`.
+- To make new content editable: wrap it in `live()`, then describe its fields in `src/admin/screens.ts`. The form, checks, history and undo come from that.
+- Every admin page is made with `gate(area, ...)` and every action with `act(area, ...)`. Both check who is asking. Never read data outside them.
+- Use `loadSiteNow()` in the admin and in forms, `loadSite()` on public pages.
+- Server pages import shared looks from `src/components/admin/look.ts`, not from `kit.tsx`.
+- Storage: `src/server/store.ts` (files or Postgres, same behaviour).

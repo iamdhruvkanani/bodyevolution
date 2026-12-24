@@ -1,7 +1,8 @@
 /** @jsxImportSource react */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Empty, Head, inputCls } from "@/components/admin/kit";
+import { Empty, Head } from "@/components/admin/kit";
+import { inputCls } from "@/components/admin/look";
 import { PhraseRow, type Phrase } from "@/components/admin/Words";
 import { phrases } from "@/i18n/phrases";
 import { patternOf } from "@/i18n/translate";

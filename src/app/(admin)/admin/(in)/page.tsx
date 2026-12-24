@@ -2,7 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MoneyChart } from "@/components/admin/MoneyChart";
-import { Empty, Head, Panel, smallBtn, Tag } from "@/components/admin/kit";
+import { Empty, Head, Panel, Tag } from "@/components/admin/kit";
+import { smallBtn } from "@/components/admin/look";
 import { ArrowRight, Check, Play } from "@/components/ui/Icons";
 import { date, dayName, time, when } from "@/admin/when";
 import { availability } from "@/content/availability";

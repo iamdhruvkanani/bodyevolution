@@ -22,6 +22,8 @@ Pages are written once, in English. When someone reads in Hindi or Gujarati, eac
 
 ## Changing words
 
+The easy way: `/admin/words`. Search for any text and change it in all three languages. Text you wrote in the admin that has no Hindi or Gujarati yet is listed there. To change it in the code instead:
+
 - **Fix a translation:** change the Hindi or Gujarati part of its line.
 - **Change English text:** change it in the page **and** in the first part of its line here. Otherwise that phrase shows in English on the Hindi and Gujarati pages.
 - **Numbers** are written as `#`: `"# of # done"` covers "3 of 5 done". An amount such as ₹500 also counts as one number, sign included. To change their order, use `{1}` and `{2}`: `"{2} में से {1} पूरे"`.

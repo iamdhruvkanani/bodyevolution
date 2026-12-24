@@ -2,15 +2,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type ComponentProps, type ReactNode } from "react";
 import { ArrowRight, Check, Close } from "@/components/ui/Icons";
 import type { Result } from "@/admin/types";
+import { inputCls, order, smallBtn } from "./look";
+
+export { inputCls, order, smallBtn };
 
 /* The pieces every admin screen is made of. English only, and never touched by the site's own wording changes. */
 
-export const order = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
-export const inputCls = "min-h-12 w-full rounded-[3px] border border-line-strong bg-background px-3.5 text-base outline-none transition-colors placeholder:text-muted/70 hover:border-foreground/40 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-invalid:border-accent disabled:opacity-60";
-export const smallBtn = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[3px] border border-line-strong bg-background px-3.5 text-sm font-bold transition-colors hover:border-accent hover:text-accent-text disabled:pointer-events-none disabled:opacity-50";
 export const textBtn = "inline-flex min-h-10 items-center gap-2 text-sm font-bold text-accent-text underline underline-offset-4 hover:no-underline disabled:opacity-50";
 
 /* -------------------------------------------------------------- messages */

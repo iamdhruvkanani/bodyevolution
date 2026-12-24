@@ -9,15 +9,20 @@ npm run dev     # http://localhost:3000
 npm run build
 ```
 
+## Admin
+
+Almost everything below can be changed at `/admin` without touching code. Guide: [docs/ADMIN.md](docs/ADMIN.md). The files hold the starting values; what is saved in the admin wins over them.
+
 ## Switches
 
-`src/config/features.ts` turns parts of the site on or off. No code is deleted.
+`src/config/features.ts` turns parts of the site on or off. No code is deleted. They are also in the admin, under Settings.
 
 | Switch | Now | What it does |
 | --- | --- | --- |
 | `homeVersion` | `"v2"` | Set to `"v1"` to bring back the original Home page. It can always be seen at `/design/home-v1`. |
 | `headerVersion` | `"v2"` | Set to `"v1"` to bring back the first header (`src/components/HeaderV1.tsx`). |
-| `dietPlans` | `false` | Set to `true` to sell ready-made diet plans again: menus, footer, cart, copy and the `/diet-plans` pages all return. Restart or redeploy after changing it. |
+| `dietPlans` | `false` | Set to `true` to sell ready-made diet plans again: menus, footer, cart, copy and the `/diet-plans` pages all return. |
+| `takeBookings` | `false` | Set to `true` to keep booking forms: they arrive in the admin and hold the time picked. |
 
 ## What to edit
 
@@ -57,6 +62,6 @@ npm run build
 | Wrong addresses | `src/components/ui/SoonPage.tsx` |
 | Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (sample only; real data comes from the backend later). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
 | Original Home page: hero words, goal buttons, photo | `src/content/hero.ts` |
-| Sanskrit quotes (every section) | `src/content/quotes.ts` (guide: `docs/QUOTES.md`) |
+| Sanskrit verse behind each section | `src/content/verses.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |
 | Logo (copied from the becomingsoon repo) | `public/logo/`, `src/components/Logo.tsx` |
