@@ -17,7 +17,7 @@ export const otherLangs: OtherLang[] = ["hi", "gu"];
 export const isOtherLang = (v: string): v is OtherLang => (otherLangs as string[]).includes(v);
 
 /** Private and internal pages have one address; they follow the visitor's saved language instead */
-const single = /^\/(dashboard|login|design|diet-plans)(\/|$|\?|#)/;
+const single = /^\/(dashboard|login|signup|join|design|diet-plans)(\/|$|\?|#)/;
 
 /** "/hi/about" → { lang: "hi", path: "/about" } */
 export function splitLang(pathname: string): { lang: Lang; path: string } {

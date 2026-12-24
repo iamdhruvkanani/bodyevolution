@@ -21,7 +21,7 @@ export type Me = Pick<Staff, "id" | "name" | "email" | "role">;
 
 const COOKIE = "be_admin";
 const DAYS = 14;
-const sha = (v: string) => createHash("sha256").update(v).digest("hex");
+export const sha = (v: string) => createHash("sha256").update(v).digest("hex");
 export const newId = (bytes = 9) => randomBytes(bytes).toString("hex");
 
 /* ------------------------------------------------------------ passwords */
@@ -34,8 +34,8 @@ export async function checkPassword(pw: string, saved: string) {
   const [salt, hash] = saved.split(":").map((v) => Buffer.from(v, "hex"));
   return timingSafeEqual(await scrypt(pw, salt), hash);
 }
-const NOBODY = `${"00".repeat(16)}:${"00".repeat(32)}`; // so a wrong email takes as long as a wrong password
-export const passwordProblem = (pw: string) => (pw.length < 10 ? "Use at least 10 characters." : pw.length > 200 ? "That is too long." : /^(.)\1+$/.test(pw) ? "Use more than one character." : null);
+export const NOBODY = `${"00".repeat(16)}:${"00".repeat(32)}`; // so a wrong email takes as long as a wrong password
+export const passwordProblem = (pw: string, min = 10) => (pw.length < min ? `Use at least ${min} characters.` : pw.length > 200 ? "That is too long." : /^(.)\1+$/.test(pw) ? "Use more than one character." : null);
 export const cleanEmail = (v: string) => v.trim().toLowerCase();
 
 /* ------------------------------------------------------------- sessions */

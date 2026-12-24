@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { connect, plainly, StorageError, type Sql } from "@/server/connect";
@@ -15,10 +15,10 @@ import { connect, plainly, StorageError, type Sql } from "@/server/connect";
  * Kinds in PRIVATE hold personal and health details. They are encrypted before
  * they are stored, with DATA_KEY. See docs/ADMIN.md.
  */
-export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting";
+export type Kind = "content" | "history" | "booking" | "slot" | "client" | "order" | "thread" | "staff" | "session" | "attempt" | "log" | "media" | "setting" | "account" | "login" | "ticket" | "invite" | "track";
 /** What a backup holds: everything but accounts, sign-ins and counters */
-export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "media", "setting"];
-const PRIVATE = new Set<Kind>(["booking", "client", "order", "thread"]);
+export const backupKinds: Kind[] = ["content", "history", "booking", "slot", "client", "order", "thread", "track", "media", "setting"];
+const PRIVATE = new Set<Kind>(["booking", "client", "order", "thread", "account", "track"]);
 
 type Json = unknown;
 interface Driver {
@@ -178,6 +178,9 @@ const getKey = () =>
     key = undefined;
     throw e;
   }));
+
+/** The same text always gives the same code, but nobody can work out the text without the key. For looking up an email address. */
+export const blind = async (text: string) => createHmac("sha256", await getKey()).update(text).digest("hex");
 
 async function lock(kind: Kind, id: string, data: Json): Promise<Json> {
   if (!PRIVATE.has(kind)) return data;

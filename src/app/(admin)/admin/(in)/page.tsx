@@ -33,6 +33,8 @@ export default gate(undefined, async (me) => {
     ...open.filter((b) => b.state === "confirmed" && !b.meet && Date.parse(b.slot) > now && Date.parse(b.slot) < now + 3 * 86_400_000).map((b) => ({ href: `/admin/bookings/${b.id}`, who: b.name, what: `Add a call link for ${when(b.slot, now)}` })),
     ...bookings.filter((b) => b.state === "waiting").map((b) => ({ href: `/admin/bookings/${b.id}`, who: b.name, what: b.slot ? "Waiting for the deposit" : "Asked for another time" })),
     ...threads.filter((t) => t.unread).map((t) => ({ href: `/admin/messages?client=${t.client}`, who: nameOf.get(t.client) ?? "A client", what: "Waiting for your reply" })),
+    ...clients.filter((c) => c.maybe && clients.some((x) => x.id === c.maybe)).map((c) => ({ href: `/admin/clients/${c.id}`, who: c.name, what: "Signed up. Is this someone you already have?" })),
+    ...clients.filter((c) => c.selfMade && !c.maybe && c.createdAt > now - 3 * 86_400_000 && !threads.some((t) => t.client === c.id)).map((c) => ({ href: `/admin/messages?client=${c.id}`, who: c.name, what: "New account. Say hello" })),
     ...clients.filter((c) => c.followUp && c.followUp <= today).map((c) => ({ href: `/admin/clients/${c.id}`, who: c.name, what: c.followUp === today ? "Follow up today" : `Follow up was due ${date(c.followUp)}` })),
   ];
   const months = Array.from({ length: 6 }, (_, i) => {

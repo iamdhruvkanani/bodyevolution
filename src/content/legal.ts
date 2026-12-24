@@ -90,9 +90,9 @@ export const privacy: LegalDoc = live("legal.privacy", {
     {
       id: "collect", title: "What we collect",
       list: [
-        "Your name, email, mobile number and city.",
+        "Your name, email, mobile number and city. If you continue with Google, Google gives us your name and email address, and nothing else.",
         "Your consultation answers: body measurements, goal, medical history, medicines, allergies, food, sleep, work and training.",
-        "What you add to your account: weight, check-ins, photos and messages to your coach.",
+        "What you add to your account: workouts done, weight, check-ins, photos and messages to your coach.",
         "What you bought and when. Razorpay handles your card, UPI or bank details. We never see or store them.",
         "If you agree to it, which pages you visit, so we can improve the website.",
       ],
@@ -111,10 +111,10 @@ export const privacy: LegalDoc = live("legal.privacy", {
     {
       id: "share", title: "Who else handles it",
       body: ["We do not sell or rent your details. We share only what is needed with companies that help us run the service:"],
-      list: ["Razorpay, for payments.", "Google, for the video call and its link.", "The services that store our data and send our emails and WhatsApp messages.", "Authorities, when the law requires it."],
+      list: ["Razorpay, for payments.", "Google, for the video call and its link, and for signing in if you choose Continue with Google.", "The services that store our data and send our emails and WhatsApp messages.", "Authorities, when the law requires it."],
     },
     { id: "photos", title: "Your photos and story", body: ["Progress photos are private. We show a before and after photo, a name or a story in public only if you agree in writing first. You can change your mind later and we will take it down."] },
-    { id: "cookies", title: "Cookies and saved settings", body: ["Your browser remembers your cart, your light or dark choice and your language, so the website works. Visitor statistics use Google Analytics and start only after you press Allow."] },
+    { id: "cookies", title: "Cookies and saved settings", body: ["Your browser remembers your cart, your light or dark choice and your language, so the website works. When you sign in, a cookie keeps you signed in for up to 30 days. Visitor statistics use Google Analytics and start only after you press Allow."] },
     { id: "keep", title: "How long we keep it", body: ["We keep your health answers and progress for {keepRecords} after your last plan or membership ends, then delete them. Payment records are kept for as long as tax law requires."] },
     { id: "safe", title: "How we protect it", body: ["Your details travel over an encrypted connection and only people who need them can open them. No website can promise perfect safety. If something goes wrong that affects you, we will tell you and the authorities as the law requires."] },
     {
@@ -158,7 +158,7 @@ export const terms: LegalDoc = live("legal.terms", {
       ],
     },
     { id: "pay", title: "Prices and payment", body: ["Prices are in Indian rupees. Payments go through Razorpay. A discount or referral code cannot be exchanged for cash, and we may withdraw one that is misused."] },
-    { id: "account", title: "Your account", body: ["Keep your sign-in code to yourself. Do not share your account, or copy, record, resell or publish our videos and plans. We may close an account that does this."] },
+    { id: "account", title: "Your account", body: ["Keep your password and private links to yourself. Do not share your account, or copy, record, resell or publish our videos and plans. We may close an account that does this."] },
     { id: "results", title: "Results", body: ["Results depend on your body, your health and how closely you follow the plan. We cannot promise a particular result, and the results of other clients are not a promise about yours."] },
     { id: "risk", title: "Our responsibility", body: ["Exercise and changes in diet carry some risk, and you take part by your own choice. We are responsible for doing our work with proper care. To the extent the law allows, we are not responsible for harm caused by wrong or missing health details, or by not following advice to see a doctor. Nothing here takes away rights that the law gives you as a consumer."] },
     { id: "law", title: "Which law applies", body: ["Indian law applies. If we cannot settle a matter together, the courts of {city} decide, unless consumer law lets you go to one nearer to you."] },

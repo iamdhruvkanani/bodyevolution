@@ -7,6 +7,7 @@ import { features } from "@/config/features";
 import { legalInfo } from "@/content/legal";
 import { can, roles, type LogEntry, type Role, type Staff } from "@/server/auth";
 import { allClients } from "@/server/business";
+import { googleOn } from "@/server/google";
 import { gate } from "@/server/gate";
 import { storageStatus, store } from "@/server/store";
 
@@ -25,7 +26,7 @@ export default gate<{ searchParams: Promise<Record<string, string | string[] | u
         people: people.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((p) => ({ id: p.id, name: p.name, email: p.email, role: p.role, active: p.active, me: p.id === me.id })),
         roles: (Object.keys(roles) as Role[]).map((id) => ({ id, label: roles[id].label, about: roles[id].about })),
         log: log.sort((a, b) => b.at - a.at).slice(0, 80).map((l) => ({ when: when(l.at, now), who: l.who, what: l.what })),
-        storage, samples: clients.some((c) => c.sample), legalDraft: legalInfo.status !== "final",
+        storage, samples: clients.some((c) => c.sample), legalDraft: legalInfo.status !== "final", google: googleOn(),
       }} />
     </>
   );

@@ -3,6 +3,7 @@ import { indiaDate } from "@/lib/slots";
 import { log } from "@/server/auth";
 import { allBookings, allClients, allOrders } from "@/server/business";
 import { door, fileReply } from "@/server/door";
+import type { Account, Track } from "@/server/clients";
 import { store } from "@/server/store";
 
 /** A value that starts with = + - @ would run as a formula in Excel, so it gets a quote in front */
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
   if (!c) return new Response("Not found", { status: 404 });
   // Everything held about one person, for when they ask for it
   const [bookings, orders, messages] = await Promise.all([allBookings(), allOrders(), store.get<Thread>("thread", c.id)]);
+  const [progress, account] = await Promise.all([store.get<Track>("track", c.id), c.account ? store.get<Account>("account", c.account) : undefined]);
   await log(me.name, `Downloaded ${c.name}'s details`);
-  return fileReply(JSON.stringify({ details: c, bookings: bookings.filter((b) => b.client === c.id), orders: orders.filter((o) => o.client === c.id), messages: messages?.items ?? [] }, null, 2), `client-details-${today()}.json`, "application/json");
+  return fileReply(JSON.stringify({ details: c, bookings: bookings.filter((b) => b.client === c.id), orders: orders.filter((o) => o.client === c.id), messages: messages?.items ?? [], progress: progress ?? null, signIn: account ? { email: account.email, google: !!account.google, since: new Date(account.createdAt).toISOString(), lastSeen: new Date(account.seen).toISOString(), agreed: new Date(account.agreedAt).toISOString() } : null }, null, 2), `client-details-${today()}.json`, "application/json");
 }

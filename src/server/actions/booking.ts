@@ -1,10 +1,11 @@
 "use server";
 
-import type { Booking } from "@/admin/types";
+import type { Booking, Client } from "@/admin/types";
 import { features } from "@/config/features";
 import { bookingConsents, consultation, steps } from "@/content/booking";
 import { checkStep, cleanAnswers, mobileDigits, type Answers, type BookingResult } from "@/lib/booking";
 import { log, newId, tooMany, visitor } from "@/server/auth";
+import { getAccount } from "@/server/clients";
 import { answerText, clientFor, freeSlot, holdSlot } from "@/server/business";
 import { loadSiteNow } from "@/server/site";
 import { store } from "@/server/store";
@@ -38,7 +39,10 @@ export async function sendBooking(given: Answers, agreed: string[]): Promise<Boo
   try {
     const who = { name: answerText(answers, "name").slice(0, 80), email: answerText(answers, "email").toLowerCase(), mobile: mobileDigits(answerText(answers, "mobile")) };
     const goal = steps.flatMap((s) => s.questions).find((q) => q.id === "goal")?.options?.find((o) => o.id === answerText(answers, "goal"))?.label ?? "";
-    const client = await clientFor({ ...who, city: answerText(answers, "city").slice(0, 60), goal });
+    const city = answerText(answers, "city").slice(0, 60), me = await getAccount();
+    // Signed in: it is theirs, whatever email they typed. Their own gaps are filled in on the way.
+    const own = me && (await store.change<Client>("client", me.client, (c) => (c?.account === me.id ? { ...c, mobile: c.mobile || who.mobile, city: c.city || city, goal: c.goal || goal } : undefined)));
+    const client = own?.account === me?.id && own ? own : await clientFor({ ...who, city, goal });
     await store.put<Booking>("booking", id, { id, createdAt: at, client: client.id, ...who, slot, wish: slot ? "" : answerText(answers, "other-time") || "Another time", state: "waiting", deposit: consultation.deposit, paid: false, order: "", meet: "", remind: [answers.remind ?? []].flat(), sent: [], answers, notes: "", from: "website", agreedAt: at });
     await log("Website", "New booking form");
     return { status: "saved", at };

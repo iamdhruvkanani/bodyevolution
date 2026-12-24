@@ -8,7 +8,7 @@ import { StorageError } from "@/server/store";
 export class Oops extends Error {}
 
 /** Every admin action goes through here: checks who is asking, then turns problems into a message */
-export async function act(area: Area | undefined, fn: (me: Me) => Promise<void | Partial<{ id: string; note: string }>>): Promise<Result> {
+export async function act(area: Area | undefined, fn: (me: Me) => Promise<void | Partial<{ id: string; note: string; secret: string }>>): Promise<Result> {
   const me = await need(area);
   try {
     return { ok: true, ...((await fn(me)) ?? {}) };

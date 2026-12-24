@@ -1,25 +1,28 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useMine } from "@/client/Mine";
+import { firstName } from "@/client/types";
 import { Card, CardTitle, DashHeading, Skeleton } from "@/components/dashboard/ui";
 import { WeightChart } from "@/components/dashboard/WeightChart";
 import { ArrowRight, Lock } from "@/components/ui/Icons";
-import { demoClient } from "@/content/demo-client";
+import { useT } from "@/i18n/client";
 import { fmtDate } from "@/lib/demo";
-import { addCheckin, addWeight, useDemo, useToday } from "@/lib/demo-store";
 import { weekKey } from "@/lib/progress";
 
 const FEELINGS = ["Tough", "Hard", "OK", "Good", "Great"];
 
 /** Progress: weight chart, log a weight, the weekly check-in, and private photo tiles. */
 export function ProgressView() {
-  const now = useToday();
-  const demo = useDemo();
+  const { now, state: demo, coach, sample, ...me } = useMine();
   const [kg, setKg] = useState("");
   const [kgErr, setKgErr] = useState("");
   const [rating, setRating] = useState(0);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState("");
+  const t = useT();
   if (!now) return <Skeleton />;
 
   const w = demo.weights;
@@ -27,22 +30,27 @@ export function ProgressView() {
   const wk = weekKey(now);
   const mine = demo.checkins.find((c) => c.week === wk);
 
-  function logWeight(e: FormEvent) {
+  async function logWeight(e: FormEvent) {
     e.preventDefault();
     const n = parseFloat(kg.replace(",", "."));
     if (!(n >= 30 && n <= 250)) return setKgErr("Enter a weight between 30 and 250 kg.");
-    addWeight(Math.round(n * 10) / 10);
-    setKg("");
-    setKgErr("");
+    setBusy(true);
+    const bad = await me.logWeight(Math.round(n * 10) / 10);
+    setBusy(false);
+    setKgErr(bad);
+    if (!bad) setKg("");
   }
-  function sendCheckin(e: FormEvent) {
+  async function sendCheckin(e: FormEvent) {
     e.preventDefault();
-    if (!rating) return;
-    addCheckin(wk, rating, note.trim());
-    setSent(true);
+    if (!rating || busy) return;
+    setBusy(true);
+    const bad = await me.checkIn(wk, rating, note.trim());
+    setBusy(false);
+    setFailed(bad);
+    setSent(!bad);
   }
 
-  const coachName = demoClient.coach.split(" ")[0];
+  const coachName = firstName(coach);
   const sentRating = mine?.rating ?? rating, sentNote = mine?.note ?? note;
 
   return (
@@ -63,7 +71,7 @@ export function ProgressView() {
                 <input id="kg" inputMode="decimal" autoComplete="off" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^0-9.,]/g, ""))} aria-invalid={!!kgErr} aria-describedby={kgErr ? "kg-err" : undefined} placeholder="75.4" className="min-h-12 w-full rounded-[3px] border border-line-strong bg-background px-4 pr-12 text-base outline-none focus:border-accent focus-visible:outline-offset-0 aria-invalid:border-accent" />
                 <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">kg</span>
               </div>
-              <button type="submit" className="btn-brick !min-h-12 !px-6">Log</button>
+              <button type="submit" disabled={busy} className="btn-brick !min-h-12 !px-6">Log</button>
             </div>
             {kgErr && <p id="kg-err" role="alert" className="mt-1.5 text-sm font-semibold text-accent-text">{kgErr}</p>}
           </form>
@@ -88,8 +96,8 @@ export function ProgressView() {
           {mine || sent ? (
             <div className="mt-4" role="status">
               <p className="font-semibold">You felt: {FEELINGS[sentRating - 1]}</p>
-              {sentNote && <p className="mt-1.5 text-muted">&ldquo;{sentNote}&rdquo;</p>}
-              <p className="mt-5 border-t border-line pt-4 text-sm text-muted">This is a preview, so nothing was sent. In the real app {coachName} reads this and replies here.</p>
+              {sentNote && <p className="mt-1.5 text-muted"><span translate="no">&ldquo;{sentNote}&rdquo;</span></p>}
+              <p className="mt-5 border-t border-line pt-4 text-sm text-muted">{sample ? "This is a preview, so nothing was sent." : t("{coach} reads this and replies in Messages.", { coach: t(coachName) })}</p>
             </div>
           ) : (
             <form onSubmit={sendCheckin} noValidate className="mt-5">
@@ -105,21 +113,22 @@ export function ProgressView() {
               <label htmlFor="note" className="mt-6 block text-sm font-semibold">Anything to tell {coachName}? <span className="font-normal text-muted">Optional</span></label>
               <textarea id="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={400} className="mt-2 block w-full rounded-[3px] border border-line-strong bg-background px-4 py-3 text-base outline-none focus:border-accent focus-visible:outline-offset-0" />
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <button type="submit" disabled={!rating} className="btn-brick !min-h-12 !px-6 disabled:opacity-50">Send check-in</button>
+                <button type="submit" disabled={!rating || busy} className="btn-brick !min-h-12 !px-6 disabled:opacity-50">Send check-in</button>
                 {!rating && <p className="text-sm text-muted">Pick how you felt first.</p>}
+                {failed && <p role="alert" className="text-sm font-semibold text-accent-text">{failed}</p>}
               </div>
             </form>
           )}
         </Card>
 
-        <Card i={3}>
+        {sample && <Card i={3}>
           <CardTitle>Progress photos</CardTitle>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Lock width={15} height={15} className="shrink-0 text-accent" />Only you and your coach can see these.</p>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {["At the start", "Now"].map((t) => <span key={t} className="grid aspect-[4/5] place-items-center rounded-xl border-2 border-dashed border-line-strong font-semibold text-muted">{t}</span>)}
+            {["At the start", "Now"].map((x) => <span key={x} className="grid aspect-[4/5] place-items-center rounded-xl border-2 border-dashed border-line-strong font-semibold text-muted">{x}</span>)}
           </div>
           <p className="mt-4 text-sm text-muted">You can add photos once accounts are ready.</p>
-        </Card>
+        </Card>}
       </div>
     </>
   );

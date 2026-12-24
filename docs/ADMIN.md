@@ -20,8 +20,8 @@ Open **`/admin`** on the website. It is in English, works on a phone and is hidd
 | --- | --- |
 | Today | Calls today, what is waiting for you, money in, what the website still needs |
 | Bookings | Booking forms, the deposit, the Meet link, ready-made reminder messages, notes, moving a call. Call times and days off are here too |
-| Clients | Details, weight, plans you write for them, notes, download or delete everything about one person |
-| Messages | One conversation per client. "Send" opens WhatsApp with the words filled in |
+| Clients | Details, weight, plans you write for them, notes, their website account (invite, new password link, switch off), download or delete everything about one person |
+| Messages | One conversation per client. Someone with an account reads and answers in their dashboard. For anyone else, "Send" opens WhatsApp with the words filled in |
 | Orders | What people paid, refunds, a spreadsheet |
 | Website | Every page's words, photos, prices, questions, articles, menus and Google titles |
 | Sanskrit verses | One verse for every section: change it, hide it, or make it softer or stronger |
@@ -35,12 +35,15 @@ Saving puts a change on the website at once. Every edit screen has **Earlier ver
 
 **Booking forms:** Settings, "Keep booking forms" starts off. While it is off the public form is a preview and sends nothing. While it is on, forms arrive in Bookings and the time is held. No money is taken: ask for the deposit yourself and press "Mark as paid".
 
+**Client accounts:** Settings, "Anyone can sign up". Invites, matching new accounts to people you know, and Google sign-in: [SIGN-IN.md](SIGN-IN.md).
+
 ## Host settings
 
 | Name | What for |
 | --- | --- |
 | `DATABASE_URL` | Any Postgres. Steps for Supabase: [DATABASE.md](DATABASE.md). Always encrypted. **Needed on hosts that do not keep files, such as Vercel.** Tables are made by themselves. Make it available while building too, so a new deploy starts with your latest words |
 | `DATA_KEY` | Locks clients, bookings, orders and messages before they are stored. Needed with a database. 32 characters or more, for example from `openssl rand -base64 32`. **Keep a copy somewhere safe: without it that data cannot be read** |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on Continue with Google for clients. Steps: [SIGN-IN.md](SIGN-IN.md) |
 | `ADMIN_SETUP_KEY` | Lets you make the first account |
 | `DATA_DIR` | Only without a database: the folder for files (starts as `.data`, never in git) |
 
@@ -50,7 +53,6 @@ After a restart or a new deploy a page can show older words for up to ten minute
 
 - Online payment (Razorpay). Start in `src/server/actions/booking.ts`.
 - Automatic email and WhatsApp. Reminders are written for you, but you press send.
-- Client sign-in. Clients cannot yet see the messages and plans you save for them, and the client dashboard still shows a sample person.
 
 ## For developers
 

@@ -134,7 +134,7 @@ export function Header() {
               <Bag width={20} height={20} />
               {count > 0 && <span className="absolute right-0.5 top-0.5 grid size-4.5 place-items-center rounded-[2px] bg-accent text-[0.6875rem] font-extrabold text-white">{count}</span>}
             </Link>
-            <Link href="/login" aria-label="Log in" className="icon-btn !hidden !size-11 sm:!grid">
+            <Link href="/login" aria-label="Your account" className="icon-btn !hidden !size-11 sm:!grid">
               <User width={20} height={20} />
             </Link>
             <Link href="/book-consultation" className="btn-brick ml-2 hidden whitespace-nowrap sm:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>

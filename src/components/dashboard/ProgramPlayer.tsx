@@ -5,12 +5,11 @@ import { useT } from "@/i18n/client";
 import Link from "@/i18n/Link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Bar, Card, CardTitle, Skeleton, order } from "@/components/dashboard/ui";
+import { useMine } from "@/client/Mine";
+import { Bar, Card, CardTitle, DashHeading, Skeleton, order } from "@/components/dashboard/ui";
 import { ArrowRight, Check, Lock, Play } from "@/components/ui/Icons";
-import { demoClient } from "@/content/demo-client";
 import type { Program } from "@/content/programs";
 import { currentWeek, doneKey, fmtDate, sessionDate, weekdayIndex } from "@/lib/demo";
-import { toggleDone, useDemo, useToday } from "@/lib/demo-store";
 import { DAY_NAMES, doneCount, startedAgo, totalSessions } from "@/lib/progress";
 
 /**
@@ -19,15 +18,21 @@ import { DAY_NAMES, doneCount, startedAgo, totalSessions } from "@/lib/progress"
  * is part of the plan, to discourage sharing).
  */
 export function ProgramPlayer({ program: p }: { program: Program }) {
-  const now = useToday();
-  const demo = useDemo();
+  const { now, state: demo, programs, library, email, sample, toggle } = useMine();
   const t = useT();
   // The chosen session lives in the address (?w=4&d=0), so links, refresh and Back all agree
   const q = useSearchParams();
   const [opened, setOpened] = useState<{ at: string; w: number } | null>(null);
   if (!now) return <Skeleton />;
 
-  const ago = startedAgo(p.id);
+  if (!library && !programs.some((o) => o.id === p.id)) return (
+    <>
+      <DashHeading title={p.name} sub="This program is not in your account yet." />
+      <div className="flex flex-wrap gap-3"><Link href={`/workout-programs/${p.id}`} className="btn-brick !min-h-12">See the program <ArrowRight width={16} height={16} /></Link><Link href="/dashboard/programs" className="btn-brick btn-brick--outline !min-h-12">Your programs</Link></div>
+    </>
+  );
+
+  const ago = startedAgo(programs, p.id, now);
   const cur = currentWeek(ago, p.weeks, now);
   const locked = (w: number) => !!p.weeklyUnlock && w > cur;
   const qw = Number(q.get("w")), qd = q.get("d") === null ? NaN : Number(q.get("d"));
@@ -64,19 +69,19 @@ export function ProgramPlayer({ program: p }: { program: Program }) {
         <div className="dash-in relative mt-6 aspect-video overflow-clip rounded-2xl bg-[#04122a] text-white" style={order(1)}>
           {p.photo && <Image src={p.photo} alt="" fill preload sizes="(min-width: 1280px) 50vw, 100vw" className="dash-photo object-cover opacity-55" style={{ objectPosition: p.photoPosition }} />}
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#04122a] via-[#04122a]/40 to-[#04122a]/30" />
-          <p aria-hidden="true" translate="no" className="pointer-events-none absolute left-[8%] top-[16%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
-          <p aria-hidden="true" translate="no" className="pointer-events-none absolute bottom-[26%] right-[8%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{demoClient.email}</p>
+          <p aria-hidden="true" translate="no" className="pointer-events-none absolute left-[8%] top-[16%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{email}</p>
+          <p aria-hidden="true" translate="no" className="pointer-events-none absolute bottom-[26%] right-[8%] -rotate-12 select-none text-sm font-bold text-white/20 md:text-lg">{email}</p>
           <div className="absolute inset-0 grid place-items-center text-center">
             <div>
               <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent md:size-20"><Play width={28} height={28} className="ml-1" /></span>
-              <p className="mt-3 px-6 text-sm font-semibold text-white/85">The video plays here once it is connected</p>
+              <p className="mt-3 px-6 text-sm font-semibold text-white/85">{sample ? "The video plays here once it is connected" : "The video for this workout is coming soon"}</p>
             </div>
           </div>
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden items-center gap-3 px-5 pb-4 text-sm tabular-nums text-white/75 sm:flex"><span>0:00</span><span className="h-1 flex-1 rounded-full bg-white/25" /><span>{p.minutes}:00</span></div>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" onClick={() => toggleDone(key)} aria-pressed={isDone} className={`btn-brick !min-h-14 w-full sm:w-auto sm:!px-8 ${isDone ? "btn-brick--outline" : ""}`}>
+          <button type="button" onClick={() => toggle("done", key)} aria-pressed={isDone} className={`btn-brick !min-h-14 w-full sm:w-auto sm:!px-8 ${isDone ? "btn-brick--outline" : ""}`}>
             <Check key={String(isDone)} width={18} height={18} strokeWidth={3} className={isDone ? "dash-tick text-accent" : ""} />{isDone ? "Done. Tap to undo" : "Mark workout done"}
           </button>
           {nextS && (

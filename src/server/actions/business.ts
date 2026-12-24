@@ -7,6 +7,7 @@ import { isEmail, isMobile, mobileDigits } from "@/lib/booking";
 import { act, moment, Oops, text } from "@/server/act";
 import { log, newId, type Me } from "@/server/auth";
 import { allBookings, allOrders, catalogue, clientFor, depositItem, emptyClient, freeSlot, holdSlot, makeOrder } from "@/server/business";
+import { removeAccount } from "@/server/clients";
 import { store } from "@/server/store";
 
 const done = (me: Me, what: string) => log(me.name, what).then(() => refresh());
@@ -180,7 +181,9 @@ export async function deleteClient(id: string): Promise<Result> {
       await store.remove("booking", b.id);
     }
     for (const o of (await allOrders()).filter((x) => x.client === id)) await store.put<Order>("order", o.id, { ...o, client: "", name: "Removed client", note: "" });
-    await store.remove("thread", String(id));
+    const c = await store.get<Client>("client", String(id));
+    if (c?.account) await removeAccount(c.account);
+    for (const k of ["thread", "track", "invite"] as const) await store.remove(k, String(id));
     await store.remove("client", String(id));
     await done(me, "Deleted a client and their details");
   });
@@ -191,8 +194,9 @@ export async function writeMessage(client: string, message: string, from: "coach
   return act("business", async (me) => {
     const t = text(message, 4000);
     if (!t) throw new Oops("Write something first.");
-    if (!(await store.get("client", String(client)))) throw new Oops("This client no longer exists.");
-    await store.change<Thread>("thread", String(client), (o) => ({ ...(o ?? { client }), items: [...(o?.items ?? []), { at: Date.now(), from: from === "client" ? ("client" as const) : ("coach" as const), text: t, ...(from !== "client" && { by: me.name }), via: "WhatsApp" }].slice(-2000), unread: from === "client" }));
+    const c = await store.get<Client>("client", String(client));
+    if (!c) throw new Oops("This client no longer exists.");
+    await store.change<Thread>("thread", String(client), (o) => ({ ...(o ?? { client }), items: [...(o?.items ?? []), { at: Date.now(), from: from === "client" ? ("client" as const) : ("coach" as const), text: t, ...(from !== "client" && { by: me.name }), via: c.account ? "Website" : "WhatsApp" }].slice(-2000), unread: from === "client" }));
     refresh();
   });
 }

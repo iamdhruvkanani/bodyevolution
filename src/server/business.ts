@@ -20,7 +20,9 @@ export const emptyClient = (over: Partial<Client>): Client => ({ id: newId(), cr
 export async function clientFor(who: { name: string; email: string; mobile: string; city?: string; goal?: string; sample?: boolean }) {
   const email = who.email.trim().toLowerCase();
   const mobile = mobileDigits(who.mobile);
-  const known = (await allClients()).find((c) => !c.sample && ((email && c.email === email) || (mobile && c.mobile === mobile && c.name.toLowerCase() === who.name.trim().toLowerCase())));
+  // Never someone who only typed this email when signing up: it may not be theirs. And someone with an
+  // account can type any mobile number into it, so a number alone does not lead to them.
+  const known = (await allClients()).find((c) => !c.sample && !c.unproven && ((email && c.email === email) || (mobile && !c.account && c.mobile === mobile && c.name.toLowerCase() === who.name.trim().toLowerCase())));
   if (known) return known;
   const c = emptyClient({ name: who.name.trim(), email, mobile, city: who.city ?? "", goal: who.goal ?? "", ...(who.sample && { sample: true }) });
   await store.put("client", c.id, c);

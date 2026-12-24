@@ -48,6 +48,14 @@ export type Client = {
   notes: { at: number; by: string; text: string }[];
   weights: { d: string; kg: number }[];
   sample?: boolean;
+  /** Their sign-in, once they have one (kind "account") */
+  account?: string;
+  /** They signed up by themselves */
+  selfMade?: boolean;
+  /** Signed up with an email address nobody has checked yet, so nothing may be joined to them by email alone */
+  unproven?: boolean;
+  /** Another client who may be the same person: the coach decides */
+  maybe?: string;
 };
 
 export const orderStates = { paid: "Paid", waiting: "Waiting", refunded: "Refunded", cancelled: "Cancelled" } as const;
@@ -69,7 +77,8 @@ export type Order = {
 export const payMethods = ["UPI", "Cash", "Bank transfer", "Card", "Razorpay"];
 
 export type Message = { at: number; from: "coach" | "client"; text: string; by?: string; via?: string };
-export type Thread = { client: string; items: Message[]; unread: boolean; sample?: boolean };
+/** `seen`: when the client last opened the conversation */
+export type Thread = { client: string; items: Message[]; unread: boolean; seen?: number; sample?: boolean };
 
-export type Result = { ok: true; id?: string; note?: string } | { ok: false; error: string };
+export type Result = { ok: true; id?: string; note?: string; secret?: string } | { ok: false; error: string };
 export const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;

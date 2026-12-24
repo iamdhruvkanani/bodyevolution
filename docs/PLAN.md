@@ -24,7 +24,7 @@ Source: "Your Transformation Website: Feature Overview" (Oct 2026). Target: abou
 
 ### Phase 1: Store (weeks 3 to 5, go live)
 - Accounts: sign up / login with mobile OTP or email
-  - The `/login` page is built as a preview: it sends no code and signs nobody in. Connect it in `src/lib/auth.ts`. Until then `/dashboard` is open to anyone and must only ever show sample data.
+  - Client accounts are **built**: sign-up, sign-in, Google, private links. See [SIGN-IN.md](SIGN-IN.md).
 - Catalog: Diet Plans list (filters) and detail pages, Workout Programs list and detail pages, Membership comparison
 - Checkout with Razorpay; coupons, bundles, referral codes; invoices and receipts by email
 - Client dashboard: Home, My Plans (online view + PDF), My Programs (video by week/day, resume, mark done), Orders, Membership

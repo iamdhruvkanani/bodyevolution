@@ -9,16 +9,21 @@ import { Empty, inputCls, Panel, smallBtn, useAct } from "@/components/admin/kit
 import { ArrowRight, Whatsapp } from "@/components/ui/Icons";
 import { markRead, writeMessage } from "@/server/actions/business";
 
-export type Talk = { client: string; name: string; mobile: string; unread: boolean; last: string; lastWhen: string; items: { at: number; when: string; from: "coach" | "client"; text: string; by: string }[] };
+export type Talk = { client: string; name: string; mobile: string; unread: boolean; last: string; lastWhen: string; items: { at: number; when: string; from: "coach" | "client"; text: string; by: string }[]; /** When they saw your last message */ seen: string };
 
-/** The record of what was said. Until clients can sign in, messages travel by WhatsApp: this opens it with the words filled in. */
-export function Messages({ talks, clients, at }: { talks: Talk[]; clients: { id: string; name: string; mobile: string }[]; at: string }) {
+/** Every conversation. A client with an account reads it in their dashboard; for anyone else this opens WhatsApp with the words filled in. */
+export function Messages({ talks, clients, at }: { talks: Talk[]; clients: { id: string; name: string; mobile: string; on: boolean }[]; at: string }) {
   const [busy, run] = useAct();
   const router = useRouter();
   const [text, setText] = useState("");
   const [theirs, setTheirs] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const who = clients.find((c) => c.id === at);
+  // New messages show up by themselves
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === "visible") router.refresh(); }, 20_000);
+    return () => clearInterval(t);
+  }, [router]);
   const talk = talks.find((t) => t.client === at);
   useEffect(() => { if (end.current) end.current.scrollTop = end.current.scrollHeight; }, [at, talk?.items.length]);
   const send = (open: boolean) => {
@@ -26,7 +31,7 @@ export function Messages({ talks, clients, at }: { talks: Talk[]; clients: { id:
     if (!t || !who) return;
     // Opened straight from the tap, or the browser would block it
     if (open) window.open(waLink(who.mobile, t), "_blank", "noopener");
-    run(() => writeMessage(at, t, theirs ? "client" : "coach"), "Saved", () => { setText(""); setTheirs(false); });
+    run(() => writeMessage(at, t, theirs ? "client" : "coach"), who.on && !theirs ? "Sent" : "Saved", () => { setText(""); setTheirs(false); });
   };
   const newOnes = clients.filter((c) => !talks.some((t) => t.client === c.id));
   if (!clients.length) return <Empty>Add a client first, then keep your messages with them here.</Empty>;
@@ -60,14 +65,15 @@ export function Messages({ talks, clients, at }: { talks: Talk[]; clients: { id:
                 <span className="mt-1 text-xs text-muted">{m.when}{m.by && `, ${m.by}`}</span>
               </div>
             ))}
+            {talk?.seen && <p className="text-right text-xs font-semibold text-muted">Seen {talk.seen}</p>}
           </div>
-          <form className="border-t border-line p-4 md:px-6" onSubmit={(e) => { e.preventDefault(); send(!theirs && !!who.mobile); }}>
+          <form className="border-t border-line p-4 md:px-6" onSubmit={(e) => { e.preventDefault(); send(!theirs && !who.on && !!who.mobile); }}>
             <textarea aria-label={theirs ? "What they wrote" : "Your message"} placeholder={theirs ? "Paste what they wrote" : "Write a message"} rows={2} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} className={`${inputCls} block resize-none py-3 [field-sizing:content]`} />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-semibold"><input type="checkbox" checked={theirs} onChange={(e) => setTheirs(e.target.checked)} className="size-4 accent-[#db4642]" />This is what they wrote to me</label>
               <div className="flex gap-2">
-                {!theirs && who.mobile && <button type="button" disabled={busy || !text.trim()} onClick={() => send(false)} className={smallBtn}>Only save</button>}
-                <button disabled={busy || !text.trim()} className="btn-brick disabled:opacity-50">{!theirs && who.mobile ? <><Whatsapp width={17} height={17} />Send on WhatsApp</> : "Save"}</button>
+                {!theirs && who.mobile && <button type="button" disabled={busy || !text.trim()} onClick={() => send(who.on)} className={smallBtn}>{who.on ? "Also on WhatsApp" : "Only save"}</button>}
+                <button disabled={busy || !text.trim()} className="btn-brick disabled:opacity-50">{!theirs && who.on ? "Send" : !theirs && who.mobile ? <><Whatsapp width={17} height={17} />Send on WhatsApp</> : "Save"}</button>
               </div>
             </div>
           </form>

@@ -220,8 +220,8 @@ export const screens: Screen[] = [
     parts: [{ key: "faqs", title: "Questions", help: "The membership page shows the ones marked Membership. Words in {braces} only show while diet plans are on sale.", list: { type: "list", title: "q", add: "Add a question", keep: ["link"], make: { category: "membership" }, fields: [t("q", "Question", { required: true }), t("a", "Answer", { long: true, required: true }), { type: "pick", name: "category", label: "About", options: [["buying", "Buying"], ["content", "Plans and videos"], ["membership", "Membership"], ["consult", "Consultations"], ["health", "Health and privacy"]] }] } }],
   },
   {
-    id: "login", title: "Sign-in page", about: "What clients see when they sign in", group: "pages", path: "/login",
-    parts: [{ key: "login", title: "Sign-in page", fields: [t("title", "Heading", { required: true }), t("intro", "Line under it"), t("codeTitle", "Heading when asking for the code"), t("panelTitle", "Words on the photo"), { type: "photo", name: "photo", label: "Photo", required: true, focus: "photoPosition" }] }],
+    id: "login", title: "Sign-in and sign-up", about: "What clients see when they sign in or make an account", group: "pages", path: "/login",
+    parts: [{ key: "login", title: "Sign-in page", fields: [t("title", "Heading", { required: true }), t("intro", "Line under it"), t("signUpTitle", "Heading on the sign-up page", { required: true }), t("signUpIntro", "Line under that"), t("panelTitle", "Words on the photo"), { type: "photo", name: "photo", label: "Photo", required: true, focus: "photoPosition" }] }],
   },
   /* -------------------------------------------------------- details */
   {

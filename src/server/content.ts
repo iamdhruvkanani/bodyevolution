@@ -131,7 +131,7 @@ const own: Record<string, (v: Obj) => { value: unknown; problems: F.Problems }> 
     const daysOff = [...new Set((Array.isArray(v.daysOff) ? v.daysOff : []).filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(0, 200);
     return { value: { confirmed: v.confirmed === true, callMinutes: num("callMinutes", 10, 180, "Length of a call"), gapMinutes: num("gapMinutes", 0, 120, "Break after a call"), noticeHours: num("noticeHours", 0, 336, "Notice"), daysAhead: num("daysAhead", 1, 90, "How far ahead"), weekly, daysOff }, problems };
   },
-  features: (v) => ({ value: { homeVersion: v.homeVersion === "v1" ? "v1" : "v2", headerVersion: v.headerVersion === "v1" ? "v1" : "v2", dietPlans: v.dietPlans === true, takeBookings: v.takeBookings === true }, problems: [] }),
+  features: (v) => ({ value: { homeVersion: v.homeVersion === "v1" ? "v1" : "v2", headerVersion: v.headerVersion === "v1" ? "v1" : "v2", dietPlans: v.dietPlans === true, takeBookings: v.takeBookings === true, signUp: v.signUp !== false }, problems: [] }),
   menus: (v) => ({ value: { hidden: (Array.isArray(v.hidden) ? v.hidden : []).filter((h) => typeof h === "string" && /^\/[a-z-]+$/.test(h) && h !== "/book-consultation").slice(0, 20) }, problems: [] }),
   seo(v) {
     const out: Obj = {};

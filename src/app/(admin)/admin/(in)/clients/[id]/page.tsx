@@ -8,6 +8,7 @@ import { Head } from "@/components/admin/kit";
 import { indiaDate } from "@/lib/slots";
 import { can } from "@/server/auth";
 import { accessOf, allBookings, allOrders } from "@/server/business";
+import type { Account, Track } from "@/server/clients";
 import { gate } from "@/server/gate";
 import { store } from "@/server/store";
 
@@ -19,6 +20,7 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
   if (!c) notFound();
   const now = Date.now(), today = indiaDate(now);
   const [bookings, orders] = await Promise.all([allBookings(), allOrders()]);
+  const [account, other, track] = await Promise.all([c.account ? store.get<Account>("account", c.account) : undefined, c.maybe ? store.get<Client>("client", c.maybe) : undefined, store.get<Track>("track", c.id)]);
   const mine = orders.filter((o) => o.client === c.id);
   return (
     <>
@@ -29,6 +31,9 @@ export default gate<{ params: Promise<{ id: string }> }>("business", async (me, 
         notes: c.notes.map((n) => ({ ...n, when: when(n.at, now) })), weights: c.weights,
         calls: bookings.filter((b) => b.client === c.id).reverse().map((b) => ({ id: b.id, when: when(b.slot, now), state: bookingStates[b.state], tone: tone(b.state) })),
         access: accessOf(mine, now).map((a) => ({ name: a.name, open: a.open, until: a.until ? `${a.open ? "until" : "ended"} ${date(a.until)}` : `since ${date(a.since)}` })),
+        signIn: account ? { email: account.email, how: [account.pass && "Password", account.google && "Google"].filter(Boolean).join(" and "), seen: when(account.seen, now), since: date(account.createdAt), off: account.off, checked: !!account.proven } : null,
+        maybe: other ? { id: other.id, name: other.name, about: [other.mobile && `+91 ${other.mobile}`, other.email].filter(Boolean).join(", "), stuck: !!other.account } : null, sample: !!c.sample,
+        did: track ? { workouts: track.done.length, last: track.checkins.at(-1) ?? null } : null,
         orders: can(me, "money") ? mine.map((o) => ({ id: o.id, number: o.number, when: date(o.at), what: o.items.map((i) => i.name).join(", "), total: rupee(o.total), state: orderStates[o.state], tone: tone(o.state) })) : null,
       }} />
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoginLabel } from "@/components/auth/LoginLabel";
 import Link from "@/i18n/Link";
 import { useRef, type CSSProperties } from "react";
 import { LangRow } from "@/components/LangSwitch";
@@ -50,7 +51,7 @@ export function MobileMenu() {
             <div className="hd-item mt-4 flex items-center justify-between" style={i(n)}>
               <Link href="/blog" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Blog</Link>
               <Link href="/contact" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Contact</Link>
-              <Link href="/login" onClick={close} className="flex min-h-12 items-center gap-2 font-semibold text-white/80"><User width={18} height={18} /> Log in</Link>
+              <Link href="/login" onClick={close} className="flex min-h-12 items-center gap-2 font-semibold text-white/80"><User width={18} height={18} /> <LoginLabel>Log in</LoginLabel></Link>
               <span className="[&_.theme-toggle]:!text-white"><ThemeToggle /></span>
             </div>
             <LangRow onPick={close} className="hd-item mt-3 -ml-3.5" />

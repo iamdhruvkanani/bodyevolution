@@ -10,7 +10,7 @@ import type { DatabaseCheck } from "@/server/connect";
 import { addStaff, changeStaff, checkStorage, clearSamples, loadSamples, removeStaff } from "@/server/actions/settings";
 
 type Role = "owner" | "coach" | "editor";
-export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean };
+export type Switches = { homeVersion: "v1" | "v2"; headerVersion: "v1" | "v2"; dietPlans: boolean; takeBookings: boolean; signUp: boolean };
 export type Person = { id: string; name: string; email: string; role: Role; active: boolean; me: boolean };
 export type Props = {
   me: { name: string; email: string };
@@ -22,6 +22,7 @@ export type Props = {
     storage: { where: string; ok: boolean; private: boolean; problem?: string };
     samples: boolean;
     legalDraft: boolean;
+    google: boolean;
   };
 };
 
@@ -30,7 +31,7 @@ export function Settings({ me, owner, start }: Props & { start: string }) {
   return (
     <>
       {owner && <div className="mb-6"><Pills label="Settings" value={tab} onChange={setTab} options={[["switches", "Switches"], ["people", "People"], ["data", "Data and backup"], ["log", "Activity"], ["me", "My account"]]} /></div>}
-      {owner && tab === "switches" && <SwitchPanel start={owner.switches} legalDraft={owner.legalDraft} />}
+      {owner && tab === "switches" && <SwitchPanel start={owner.switches} legalDraft={owner.legalDraft} google={owner.google} />}
       {owner && tab === "people" && <People people={owner.people} roles={owner.roles} />}
       {owner && tab === "data" && <Data storage={owner.storage} samples={owner.samples} />}
       {owner && tab === "log" && <Panel title="Activity"><ul className="-my-3 divide-y divide-line">{owner.log.map((l, i) => <li key={i} className="flex flex-wrap justify-between gap-x-6 py-3"><span><strong>{l.who}</strong> {l.what.charAt(0).toLowerCase() + l.what.slice(1)}</span><span className="text-sm text-muted">{l.when}</span></li>)}</ul></Panel>}
@@ -39,7 +40,7 @@ export function Settings({ me, owner, start }: Props & { start: string }) {
   );
 }
 
-function SwitchPanel({ start, legalDraft }: { start: Switches; legalDraft: boolean }) {
+function SwitchPanel({ start, legalDraft, google }: { start: Switches; legalDraft: boolean; google: boolean }) {
   const [v, setV] = useState(start);
   const [busy, run] = useAct();
   // Each switch saves by itself. If that fails, it goes back.
@@ -57,7 +58,13 @@ function SwitchPanel({ start, legalDraft }: { start: Switches; legalDraft: boole
           {legalDraft && <p className="rounded-[3px] bg-accent/10 p-4 text-sm leading-relaxed">Your legal pages are still a draft. Finish them before you keep health answers.</p>}
         </div>
       </Panel>
-      <Panel title="Design" i={1}>
+      <Panel title="Client accounts" i={1}>
+        <div className="grid gap-6">
+          <Toggle label="Anyone can sign up" hint="Off means only clients you invite can make an account. You invite someone from their page under Clients." on={v.signUp} disabled={busy} onChange={(on) => put({ signUp: on }, on ? "Anyone can sign up now" : "Only invited clients can sign up now")} />
+          <p className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5"><strong>Continue with Google</strong><Tag tone={google ? "good" : "wait"}>{google ? "On" : "Not set up"}</Tag>{!google && <span className="w-full text-sm leading-relaxed text-muted">The button shows once two values from Google are in your hosting settings. The steps are in docs/SIGN-IN.md.</span>}</p>
+        </div>
+      </Panel>
+      <Panel title="Design" i={2}>
         <div className="grid gap-6">
           <Toggle label="New Home page" hint="Off brings back the first Home page." on={v.homeVersion === "v2"} disabled={busy} onChange={(on) => put({ homeVersion: on ? "v2" : "v1" }, "Home page changed")} />
           <Toggle label="New header" hint="Off brings back the first header." on={v.headerVersion === "v2"} disabled={busy} onChange={(on) => put({ headerVersion: on ? "v2" : "v1" }, "Header changed")} />

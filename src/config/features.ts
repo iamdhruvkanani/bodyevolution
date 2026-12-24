@@ -21,6 +21,8 @@ type Features = {
    * nothing is sent. No money is taken either way until payments are connected.
    */
   takeBookings: boolean;
+  /** People can make their own account. false = only clients you invite can. */
+  signUp: boolean;
 };
 
 export const features: Features = live("features", {
@@ -28,4 +30,5 @@ export const features: Features = live("features", {
   headerVersion: "v2",
   dietPlans: false,
   takeBookings: false,
+  signUp: true,
 });

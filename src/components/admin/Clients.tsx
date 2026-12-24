@@ -9,6 +9,7 @@ import { AddCall } from "@/components/admin/Bookings";
 import { Area, Dialog, Empty, inputCls, Panel, Pills, Select, smallBtn, stateTone, Sure, Tag, Text, useAct } from "@/components/admin/kit";
 import { WeightChart } from "@/components/dashboard/WeightChart";
 import { ArrowRight, Calendar, Chat, Phone, Plus, Whatsapp } from "@/components/ui/Icons";
+import { SamePerson, SignIn } from "@/components/admin/Access";
 import { addNote, addWeight, deleteClient, removeNote, removeWeight, saveClient, savePlan, setFollowUp } from "@/server/actions/business";
 
 export type Card = { id: string; name: string; mobile: string; email: string; city: string; goal: string; state: ClientState; next: string; followUp: string; due: boolean; sample: boolean };
@@ -74,6 +75,10 @@ export type Profile = Basics & {
   weights: { d: string; kg: number }[];
   calls: { id: string; when: string; state: string; tone: "good" | "wait" | "bad" | "plain" }[];
   access: { name: string; until: string; open: boolean }[];
+  signIn: { email: string; how: string; seen: string; since: string; off: boolean; checked: boolean } | null;
+  maybe: { id: string; name: string; about: string; stuck: boolean } | null;
+  did: { workouts: number; last: { week: string; rating: number; note: string } | null } | null;
+  sample: boolean;
   orders: { id: string; number: string; when: string; what: string; total: string; state: string; tone: "good" | "wait" | "bad" | "plain" }[] | null;
 };
 
@@ -89,6 +94,7 @@ export function ClientProfile({ c }: { c: Profile }) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
       <div className="grid gap-5">
+        {c.maybe && <SamePerson c={c} maybe={c.maybe} />}
         <section className="dash-in rounded-2xl bg-[#071c37] p-5 text-white md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3"><p className="max-w-md font-display text-xl font-extrabold tracking-tight md:text-2xl">{c.goal || "No goal written yet"}</p><span className="rounded-[3px] bg-white/15 px-3 py-1.5 text-sm font-bold">{clientStates[c.state]}</span></div>
           <p className="mt-3 text-white/75 [overflow-wrap:anywhere]">{[c.mobile && `+91 ${c.mobile}`, c.email, c.city].filter(Boolean).join(", ")}</p>
@@ -105,7 +111,7 @@ export function ClientProfile({ c }: { c: Profile }) {
           {c.plan.at ? (
             <div className="grid gap-6 md:grid-cols-2">
               {([["Food", c.plan.food], ["Training", c.plan.training]] as const).map(([t, text]) => <section key={t}><h3 className="mb-1.5 text-sm font-bold text-accent-text">{t}</h3><p className="whitespace-pre-wrap leading-relaxed">{text || "Nothing yet"}</p></section>)}
-              <p className="text-sm text-muted md:col-span-2">Written {c.plan.at}. Clients cannot see this on the website yet, so send it to them.</p>
+              <p className="text-sm text-muted md:col-span-2">Written {c.plan.at}. {c.signIn ? `${c.name.split(" ")[0]} sees this under Plans in their dashboard.` : "They see it in their dashboard once they have an account. Until then, send it to them."}</p>
             </div>
           ) : <p className="text-muted">No plan yet. Write what they should eat and how they should train.</p>}
         </Panel>
@@ -132,12 +138,14 @@ export function ClientProfile({ c }: { c: Profile }) {
           <Text label="Remind me on" type="date" value={c.followUp} onChange={(e) => run(() => setFollowUp(c.id, e.target.value), "Reminder set")} disabled={busy} />
           {c.followUp && <button type="button" disabled={busy} onClick={() => run(() => setFollowUp(c.id, ""), "Done")} className={`${smallBtn} mt-3`}>Done, clear it</button>}
         </Panel>
+        <SignIn c={c} />
+        {c.did && <Panel title="In their dashboard" i={2}><p className="font-semibold">{c.did.workouts} {c.did.workouts === 1 ? "workout" : "workouts"} done</p>{c.did.last && <p className="mt-2 text-muted [overflow-wrap:anywhere]">Last check-in: {["Tough", "Hard", "OK", "Good", "Great"][c.did.last.rating - 1]}{c.did.last.note && `. "${c.did.last.note}"`}</p>}</Panel>}
         <Panel title="Calls" i={2}>{c.calls.length ? <ul className="-my-2 divide-y divide-line">{c.calls.map((b) => <li key={b.id}><Link href={`/admin/bookings/${b.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 font-semibold hover:text-accent-text">{b.when}<Tag tone={b.tone}>{b.state}</Tag></Link></li>)}</ul> : <p className="text-muted">No calls yet.</p>}</Panel>
         {c.access.length > 0 && <Panel title="Has access to" i={3}><ul className="-my-2 divide-y divide-line">{c.access.map((a, i) => <li key={i} className="flex min-h-12 items-center justify-between gap-3 py-2"><span className="font-semibold">{a.name}</span><span className="text-right text-sm text-muted">{a.until}</span></li>)}</ul></Panel>}
         {c.orders && <Panel title="Orders" i={4} right={<Link href={`/admin/orders?client=${c.id}`} className={smallBtn}><Plus width={15} height={15} />Add</Link>}>{c.orders.length ? <ul className="-my-2 divide-y divide-line">{c.orders.map((o) => <li key={o.id} className="flex items-center justify-between gap-3 py-3"><span className="min-w-0"><span className="block truncate font-semibold">{o.what}</span><span className="block text-sm text-muted">{o.number}, {o.when}</span></span><span className="shrink-0 text-right"><span className="block font-bold tabular-nums">{o.total}</span><Tag tone={o.tone}>{o.state}</Tag></span></li>)}</ul> : <p className="text-muted">Nothing bought yet.</p>}</Panel>}
         <div className="flex flex-wrap gap-2">
           <a download href={`/admin/export?what=client&id=${c.id}`} className={smallBtn}>Download their details</a>
-          <Sure ask={`This deletes ${c.name}'s details, bookings, answers, plan, notes and messages for good. Payments stay in Orders without the name.`} yes="Delete for good" onYes={() => run(() => deleteClient(c.id), "Client deleted", () => router.push("/admin/clients"))}>Delete client</Sure>
+          <Sure ask={`This deletes ${c.name}'s details, bookings, answers, plan, notes, messages and sign-in for good. Payments stay in Orders without the name.`} yes="Delete for good" onYes={() => run(() => deleteClient(c.id), "Client deleted", () => router.push("/admin/clients"))}>Delete client</Sure>
         </div>
       </div>
 

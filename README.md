@@ -30,7 +30,7 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | --- | --- |
 | Home page words, FAQs, which programs show | `src/content/home.ts` (layout: `src/components/home-v2/`) |
 | Header links | `headerNav` in `src/config/site.ts` (layout: `src/components/Header.tsx`, phone menu: `src/components/header/MobileMenu.tsx`) |
-| Login page words and photo | `src/content/login.ts`. Connect real sign-in in `src/lib/auth.ts` |
+| Login page words and photo | `src/content/login.ts`. How client accounts and Google sign-in work: [docs/SIGN-IN.md](docs/SIGN-IN.md) |
 | Scroll movement | Parallax: `src/app/parallax.css`. Reveals: `src/app/motion.css` and `src/components/motion/RevealRoot.tsx`. Dashboard: `src/app/dashboard.css` |
 | Consultation: deposit, form questions, consent wording | `src/content/booking.ts` (checks: `src/lib/booking.ts`) |
 | Coach: photo, message, qualifications | `src/content/coach.ts` |
@@ -60,7 +60,7 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | Pictures shown when a link is shared | `src/app/share/[name]/route.tsx` |
 | Header and footer around every public page | `src/components/SiteFrame.tsx` |
 | Wrong addresses | `src/components/ui/SoonPage.tsx` |
-| Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (sample only; real data comes from the backend later). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
+| Client dashboard (sample client, what they own, orders, grocery list) | `src/content/demo-client.ts` (only what "See a sample dashboard" shows; real accounts come from `src/server/mine.ts`). Screens: `src/components/dashboard/`, routes: `src/app/(app)/dashboard/` |
 | Original Home page: hero words, goal buttons, photo | `src/content/hero.ts` |
 | Sanskrit verse behind each section | `src/content/verses.ts` (guide: `docs/QUOTES.md`) |
 | Colours (light and dark) | CSS variables at the top of `src/app/globals.css` |

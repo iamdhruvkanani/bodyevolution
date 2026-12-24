@@ -1,5 +1,6 @@
 "use client";
 
+import { LoginLabel } from "@/components/auth/LoginLabel";
 import Link from "@/i18n/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -99,7 +100,7 @@ export function HeaderV1() {
             <li aria-hidden="true" className="h-3.5 w-px bg-white/25" />
             <li>
               <Link href="/login" className="strip-link flex items-center gap-1.5 pb-0.5 whitespace-nowrap !text-white">
-                <User width={14} height={14} /> Log in
+                <User width={14} height={14} /> <LoginLabel>Log in</LoginLabel>
               </Link>
             </li>
           </ul>

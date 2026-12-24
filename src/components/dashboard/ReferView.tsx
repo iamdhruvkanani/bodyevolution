@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMine } from "@/client/Mine";
 import { DashHeading, order } from "@/components/dashboard/ui";
 import { Check, Copy, Whatsapp } from "@/components/ui/Icons";
 import { referral, referSteps, sampleCodes, sampleInvites } from "@/content/referral";
@@ -11,6 +12,7 @@ import { whatsappLink } from "@/lib/share";
 /** The client's own code: copy it, share it, and see who used it. Amounts: src/content/referral.ts */
 export function ReferView() {
   const t = useT();
+  const { sample } = useMine();
   const lang = useLang();
   const [copied, setCopied] = useState(false);
   const code = sampleCodes[0];
@@ -29,6 +31,7 @@ export function ReferView() {
     window.open(whatsappLink(t("I train with Body Evolution. Use my link and get ₹{amount} off your first program or membership: {link}", { amount: referral.friendGets, link: link() })), "_blank", "noopener");
   }
 
+  if (!sample) return <DashHeading title="Refer a friend" sub="Your code will appear here soon." />;
   return (
     <>
       <DashHeading title="Refer a friend" />
