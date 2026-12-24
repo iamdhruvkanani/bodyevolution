@@ -29,7 +29,7 @@ Almost everything below can be changed at `/admin` without touching code. Guide:
 | What | File |
 | --- | --- |
 | Home page words, FAQs, which programs show | `src/content/home.ts` (layout: `src/components/home-v2/`) |
-| Header links | `headerNav` in `src/config/site.ts` (layout: `src/components/Header.tsx`, phone menu: `src/components/header/MobileMenu.tsx`) |
+| Header links | `headerNav` in `src/config/site.ts` (layout: `src/components/Header.tsx`, phone menu: `src/components/header/MobileMenu.tsx`, language and theme strip on phones: `src/components/header/TopStrip.tsx`) |
 | Login page words and photo | `src/content/login.ts`. How client accounts and Google sign-in work: [docs/SIGN-IN.md](docs/SIGN-IN.md) |
 | Scroll movement | Parallax: `src/app/parallax.css`. Reveals: `src/app/motion.css` and `src/components/motion/RevealRoot.tsx`. Dashboard: `src/app/dashboard.css` |
 | Consultation: deposit, form questions, consent wording | `src/content/booking.ts` (checks: `src/lib/booking.ts`) |

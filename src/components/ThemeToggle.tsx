@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type MouseEvent } from "react";
+import { useId, useSyncExternalStore, type MouseEvent } from "react";
 
 type Theme = "light" | "dark";
 
@@ -61,6 +61,7 @@ function playRipple(x: number, y: number, radius: number) {
  * moon. Falls back to an instant switch where unsupported or for reduced motion.
  */
 export function ThemeToggle() {
+  const mask = useId(); // a page can hold two of these, one of them hidden
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
 
   function toggle(e: MouseEvent<HTMLButtonElement>) {
@@ -102,12 +103,12 @@ export function ThemeToggle() {
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" className="tt-icon">
         <defs>
-          <mask id="tt-moon-mask">
+          <mask id={mask}>
             <rect x="0" y="0" width="24" height="24" fill="#fff" />
             <circle className="tt-moon-cut" cx="19" cy="5" r="6.5" fill="#000" />
           </mask>
         </defs>
-        <g mask="url(#tt-moon-mask)">
+        <g mask={`url(#${mask})`}>
           <circle className="tt-core" cx="12" cy="12" r="8" fill="currentColor" />
         </g>
         <g className="tt-rays" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

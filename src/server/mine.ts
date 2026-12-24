@@ -21,6 +21,12 @@ export async function opens(client: string, now = Date.now()) {
   return { orders, programs: has("program", programs), plans: has("plan", plans), membership: runs[0] ?? null };
 }
 
+/** How many of the coach's messages the client has not opened or answered yet */
+export function unreadIn(talk: Thread | null | undefined) {
+  const items = talk?.items ?? [], lastMine = items.map((m) => m.from).lastIndexOf("client");
+  return items.filter((x, i) => x.from === "coach" && i > lastMine && x.at > (talk?.seen ?? 0)).length;
+}
+
 /** Everything the signed-in person sees, and nothing about anyone else */
 export async function mineOf(a: Account): Promise<Mine | null> {
   const now = Date.now();
@@ -30,7 +36,6 @@ export async function mineOf(a: Account): Promise<Mine | null> {
   const t = { ...noTrack, ...saved };
   const call = bookings.find((b) => b.client === c.id && b.slot && slotEnd(b.slot) > now && (b.state === "confirmed" || b.state === "waiting"));
   const items = talk?.items ?? [];
-  const lastMine = items.map((m) => m.from).lastIndexOf("client");
   const m = own.membership;
   return {
     sample: false, name: c.name || a.name, email: a.email, mobile: c.mobile, coach: coach.name, active: c.state === "active",
@@ -42,7 +47,7 @@ export async function mineOf(a: Account): Promise<Mine | null> {
     call: call ? { at: Date.parse(call.slot), state: call.state as "waiting" | "confirmed", meet: call.state === "confirmed" ? call.meet : "" } : null,
     orders: own.orders.filter((o) => o.state !== "cancelled").sort((x, y) => y.at - x.at).map((o) => ({ id: o.number, at: o.at, items: o.items.map((i) => i.name), total: o.total, state: o.state === "waiting" ? "Payment due" : o.state === "refunded" ? "Refunded" : "Paid" })),
     thread: items.map((x) => ({ from: x.from === "client" ? "me" as const : "coach" as const, at: x.at, text: x.text, own: true })),
-    unread: items.filter((x, i) => x.from === "coach" && i > lastMine && x.at > (talk?.seen ?? 0)).length,
+    unread: unreadIn(talk),
     state: { done: t.done, meals: t.meals, groceries: t.groceries, weights: c.weights, checkins: t.checkins },
     login: { password: !!a.pass, google: !!a.google, canGoogle: googleOn(), confirm: !a.proven && mailOn() },
   };

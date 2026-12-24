@@ -8,14 +8,17 @@ import { Check, Globe } from "@/components/ui/Icons";
 import { useLang } from "@/i18n/client";
 import { languages, localPath, splitLang } from "@/i18n/config";
 
-/** The languages in a row, each in its own script. On the site they are links to the same page; in the dashboard they switch in place. */
-export function LangRow({ onPick, inPlace = false, className = "" }: { onPick?: () => void; inPlace?: boolean; className?: string }) {
+/** The languages in a row, each in its own script, the current one on a brick or (look="line") underlined. On the site they are links to the same page; in the dashboard they switch in place. */
+export function LangRow({ onPick, inPlace = false, look = "brick", className = "" }: { onPick?: () => void; inPlace?: boolean; look?: "brick" | "line"; className?: string }) {
   const lang = useLang();
   const { path } = splitLang(usePathname());
   return (
     <ul aria-label="Language" className={`flex gap-1.5 ${className}`}>
       {languages.map((l) => {
-        const cls = `flex min-h-11 items-center rounded-[3px] px-3.5 font-semibold transition-colors ${l.id === lang ? "bg-accent text-white" : "hover:bg-current/10"}`;
+        const on = l.id === lang;
+        const cls = look === "line"
+          ? `relative flex h-11 items-center px-2.5 ${on ? "font-bold after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:bg-[#ef7873]" : "font-semibold text-white/80"}`
+          : `flex min-h-11 items-center rounded-[3px] px-3.5 font-semibold transition-colors ${on ? "bg-accent text-white" : "hover:bg-current/10"}`;
         return (
           <li key={l.id} lang={l.id}>
             {inPlace ? (

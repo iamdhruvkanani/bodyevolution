@@ -1,18 +1,15 @@
 "use client";
 
-import { LoginLabel } from "@/components/auth/LoginLabel";
 import Link from "@/i18n/Link";
 import { useRef, type CSSProperties } from "react";
-import { LangRow } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowRight, Close, Whatsapp, User } from "@/components/ui/Icons";
+import { ArrowRight, Close, Whatsapp } from "@/components/ui/Icons";
 import { VerseGhost } from "@/components/ui/VerseGhost";
 import { headerNav, siteConfig } from "@/config/site";
 
 const i = (n: number) => ({ ["--i" as string]: n }) as CSSProperties;
 
-/** Phones and tablets: a full-screen navy menu. A native dialog, so focus and the Escape key are handled by the browser. */
+/** Phones and tablets: a full-screen navy menu with pages only. Account, language and theme are outside, in the header.  A native dialog, so focus and the Escape key are handled by the browser. */
 export function MobileMenu() {
   const box = useRef<HTMLDialogElement>(null);
   const close = () => box.current?.close();
@@ -48,13 +45,10 @@ export function MobileMenu() {
                 </li>
               ))}
             </ul>
-            <div className="hd-item mt-4 flex items-center justify-between" style={i(n)}>
+            <div className="hd-item mt-4 flex items-center gap-8" style={i(n)}>
               <Link href="/blog" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Blog</Link>
               <Link href="/contact" onClick={close} className="flex min-h-12 items-center font-semibold text-white/80">Contact</Link>
-              <Link href="/login" onClick={close} className="flex min-h-12 items-center gap-2 font-semibold text-white/80"><User width={18} height={18} /> <LoginLabel>Log in</LoginLabel></Link>
-              <span className="[&_.theme-toggle]:!text-white"><ThemeToggle /></span>
             </div>
-            <LangRow onPick={close} className="hd-item mt-3 -ml-3.5" />
           </nav>
 
           <div className="container-page hd-item relative mt-auto grid gap-2.5 pb-8 pt-10" style={i(n + 1)}>

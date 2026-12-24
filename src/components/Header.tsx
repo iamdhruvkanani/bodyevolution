@@ -5,6 +5,8 @@ import Link from "@/i18n/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { MobileMenu } from "@/components/header/MobileMenu";
+import { TopStrip } from "@/components/header/TopStrip";
+import { useNews } from "@/components/header/useNews";
 import { LangMenu } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -24,11 +26,13 @@ const panelCls = "hd-panel absolute hidden xl:block inset-x-0 top-full border-t 
  * One slim bar. It starts tall and part of the page, then tightens and lifts
  * once you scroll. A coral brick slides to the link you point at, and a coral
  * line along the bottom shows how far down the page you are.
+ * Phones also get a slim strip above it with the languages and the theme (TopStrip).
  * Links: headerNav in src/config/site.ts. The first header is HeaderV1.tsx.
  */
 export function Header() {
   const path = splitLang(usePathname()).path;
   const count = useCart().items.length;
+  const news = useNews();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [brick, setBrick] = useState<{ x: number; w: number } | null>(null);
@@ -85,6 +89,8 @@ export function Header() {
 
   const solid = scrolled || open !== null;
   return (
+    <>
+    <TopStrip />
     <header
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !open) return;
@@ -100,7 +106,7 @@ export function Header() {
         className={`pointer-events-auto relative transition-[background-color,box-shadow] duration-300 ${solid ? "bg-background shadow-[0_14px_30px_-22px_rgb(7_28_55/0.7)]" : "bg-surface"}`}
       >
         <div className={`container-page flex items-center gap-3 transition-[height] duration-300 ${solid ? "h-16" : "h-16 lg:h-22"}`}>
-          <Link href="/" aria-label="Body Evolution home" className="shrink-0"><Logo className="h-7 w-auto lg:h-8" id="hl-header" /></Link>
+          <Link href="/" aria-label="Body Evolution home" className="shrink-0"><Logo className="h-7 w-auto max-[359px]:h-6 lg:h-8" id="hl-header" /></Link>
 
           <nav aria-label="Main" className="mx-auto hidden h-full xl:block">
             <ul ref={list} className="relative flex h-full items-center">
@@ -127,17 +133,18 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 xl:ml-0">
+          <div className="ml-auto flex items-center gap-1 max-[359px]:-mr-2.5 max-[359px]:gap-0 xl:ml-0">
             <span className="hidden sm:block"><LangMenu /></span>
             <span className="hidden sm:block"><ThemeToggle /></span>
             <Link href="/cart" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="icon-btn !size-11">
               <Bag width={20} height={20} />
               {count > 0 && <span className="absolute right-0.5 top-0.5 grid size-4.5 place-items-center rounded-[2px] bg-accent text-[0.6875rem] font-extrabold text-white">{count}</span>}
             </Link>
-            <Link href="/login" aria-label="Your account" className="icon-btn !hidden !size-11 sm:!grid">
+            <Link href="/login" aria-label={news ? "Your account, new message" : "Your account"} className="icon-btn !size-11">
               <User width={20} height={20} />
+              {news && <span className="absolute right-2 top-2 size-2.5 rounded-[2px] bg-accent ring-2 ring-background sm:hidden" />}
             </Link>
-            <Link href="/book-consultation" className="btn-brick ml-2 hidden whitespace-nowrap sm:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>
+            <Link href="/book-consultation" className="btn-brick ml-2 hidden whitespace-nowrap md:inline-flex">Book consultation <ArrowRight width={16} height={16} /></Link>
             <MobileMenu />
           </div>
         </div>
@@ -184,5 +191,6 @@ export function Header() {
         </div>
       </div>
     </header>
+    </>
   );
 }
