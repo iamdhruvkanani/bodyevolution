@@ -85,7 +85,11 @@ select cron.schedule(
 );
 ```
 
-After ten minutes, Settings, **Emails** says **Reminder clock: On**. To stop it:
+After ten minutes, Settings, **Emails** says **Reminder clock: On**. You are done here.
+
+## If you ever want to stop the reminders
+
+This is not part of the setup. It switches the clock off, and clients no longer get reminders by themselves. To start again, run **Start the clock** from part 4.
 
 ```sql
 select cron.unschedule('body-evolution-reminders');
